@@ -9,6 +9,9 @@
       this.segments = [...segments];
       this.rotation = 0;
       this.spinning = false;
+      this.selectedIndex = null;
+      this.highlightFrame = null;
+      this.highlightHue = 0;
       this.draw();
       window.addEventListener("resize", () => this.draw());
     }
@@ -31,12 +34,37 @@
         const start = -Math.PI / 2 + index * arc;
         const end = start + arc;
         ctx.beginPath(); ctx.moveTo(center, center); ctx.arc(center, center, radius, start, end); ctx.closePath();
-        ctx.fillStyle = value === 100 ? "#facc15" : palette[index % palette.length]; ctx.fill();
-        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.82)"; ctx.stroke();
+        const selected = index === this.selectedIndex;
+        ctx.fillStyle = selected ? `hsl(${this.highlightHue} 85% 42%)` : value === 100 ? "#facc15" : palette[index % palette.length]; ctx.fill();
+        ctx.lineWidth = selected ? 6 : 3; ctx.strokeStyle = selected ? "#fff" : "rgba(255,255,255,.82)"; ctx.stroke();
         ctx.save(); ctx.translate(center, center); ctx.rotate(start + arc / 2); ctx.textAlign = "right"; ctx.textBaseline = "middle";
-        ctx.fillStyle = value === 100 ? "#3b1700" : "#fff"; ctx.font = `800 ${Math.max(17, size * .043)}px 'Barlow Condensed', sans-serif`; ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 4; ctx.fillText(String(value), radius - 22, 0); ctx.restore();
+        ctx.fillStyle = !selected && value === 100 ? "#3b1700" : "#fff"; ctx.font = `800 ${Math.max(17, size * .043)}px 'Barlow Condensed', sans-serif`; ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 4; ctx.fillText(String(value), radius - 22, 0); ctx.restore();
       });
       ctx.beginPath(); ctx.arc(center, center, radius, 0, Math.PI * 2); ctx.lineWidth = 8; ctx.strokeStyle = "#fff"; ctx.stroke();
+    }
+
+    stopWinningAnimation() {
+      if (this.highlightFrame !== null) cancelAnimationFrame(this.highlightFrame);
+      this.highlightFrame = null;
+      this.selectedIndex = null;
+    }
+
+    animateWinner(index) {
+      this.stopWinningAnimation();
+      this.selectedIndex = index;
+      let lastDraw = -Infinity;
+      const update = (now) => {
+        if (this.selectedIndex === null) return;
+        if (!document.hidden && this.canvas.getClientRects().length && now - lastDraw >= 33) {
+          this.highlightHue = (now / 20) % 360;
+          this.draw();
+          lastDraw = now;
+        }
+        this.highlightFrame = requestAnimationFrame(update);
+      };
+      this.highlightHue = (performance.now() / 20) % 360;
+      this.draw();
+      this.highlightFrame = requestAnimationFrame(update);
     }
 
     bindSpin(onSpin, canSpin) {
@@ -102,6 +130,8 @@
 
     spin(power) {
       if (this.spinning) return Promise.resolve(null);
+      this.stopWinningAnimation();
+      this.draw();
       this.spinning = true;
       this.button.disabled = true;
       const selectedIndex = Math.floor(Math.random() * this.segments.length);
@@ -114,13 +144,23 @@
       this.canvas.style.transform = `rotate(${this.rotation}deg)`;
       return new Promise((resolve) => {
         let settled = false;
-        const done = () => { if (settled) return; settled = true; clearTimeout(fallback); this.canvas.removeEventListener("transitionend", done); this.spinning = false; resolve(this.segments[selectedIndex]); };
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(fallback);
+          this.canvas.removeEventListener("transitionend", done);
+          this.spinning = false;
+          TC.stopWheelTicks?.();
+          this.animateWinner(selectedIndex);
+          TC.playFeedbackSound?.("selection");
+          resolve(this.segments[selectedIndex]);
+        };
         const fallback = setTimeout(done, 5200);
         this.canvas.addEventListener("transitionend", done, { once: true });
       });
     }
 
-    reset() { this.cancelCharge(); this.button.disabled = false; this.draw(); }
+    reset() { this.cancelCharge(); this.stopWinningAnimation(); this.button.disabled = false; this.draw(); }
   }
 
   TC.PointsWheel = PointsWheel;

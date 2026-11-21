@@ -31,6 +31,12 @@
 
   const STORE_KEY = "fpTeacherClassroomV1";
   const PICKER_PICTURES_KEY = "fpTeacherPointPickerPicturesV1";
+  const STUDENT_GENDERS_KEY = "fpTeacherStudentGendersV1";
+  let studentGenders = {};
+  try {
+    const stored = JSON.parse(localStorage.getItem(STUDENT_GENDERS_KEY) || "{}");
+    if (stored && typeof stored === "object" && !Array.isArray(stored)) studentGenders = stored;
+  } catch { /* Keep gender controls usable when storage is unavailable. */ }
   const CLOUD_STORE_KEY = "fpTeacherCloudClassroomsV1";
   const CLASS_LOCK_KEY = "fpTeacherActiveClassLockV1";
   const TUTORIAL_DISMISSED_KEY = "fpTeacherControlTutorialDismissedV1";
@@ -490,6 +496,14 @@
     .tc-editor-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .tc-editor-row input { min-width: 0; padding: 12px 14px; border: 1px solid #2b4084; border-radius: 12px; background: #0a142f; color: #f4f7ff; font-size: 16px; font-weight: 800; }
     .tc-editor-row input:focus { outline: 2px solid var(--u2-gold, #ffd84d); }
+    .tc-student-name-field { position: relative; min-width: 0; }
+    .tc-student-name-field input { box-sizing: border-box; width: 100%; padding-right: 94px; }
+    .tc-gender-controls { display: inline-flex; flex: 0 0 auto; gap: 5px; }
+    .tc-student-name-field > .tc-gender-controls { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+    .tc-gender-button { width: 32px; height: 32px; padding: 0; border: 1px solid #64748b; border-radius: 8px; background: #14213b; color: #e2e8f0; font: 800 15px Arial, sans-serif; cursor: pointer; }
+    .tc-gender-button[aria-pressed="true"] { border-color: #ffd84d; background: #ffd84d; color: #17213b; }
+    .tc-avatar-picker-heading { display: flex; align-items: center; gap: 14px; margin: 0 36px 12px 0; }
+    .tc-avatar-picker-heading .tc-title { margin: 0; }
     .tc-remove { width: 44px; border: 1px solid rgba(255, 128, 102, .64); border-radius: 12px; background: rgba(255, 128, 102, .08); color: #ffab9b; font-weight: 900; cursor: pointer; }
     .tc-roster-keyboard { display: none; gap: 6px; margin-top: 14px; padding: 12px; border: 1px solid rgba(43, 64, 132, .82); border-radius: 14px; background: #09132c; }
     .tc-roster-keyboard.is-visible { display: grid; }
@@ -538,6 +552,8 @@
     .tc-announcement-label { margin: 0; color: #9db2e3; font-family: var(--font-display, sans-serif); font-size: 14px; font-weight: 900; letter-spacing: .16em; }
     .tc-random-preview { display: grid; place-items: center; gap: 10px; min-height: 220px; animation: tcRandomFlash .08s ease-out; }
     .tc-random-preview strong { color: var(--u2-gold, #ffd84d); font-family: var(--font-display, sans-serif); font-size: clamp(38px, 6vw, 64px); font-weight: 800; letter-spacing: .06em; }
+    .tc-random-card .tc-random-preview { width: 88%; min-width: 0; }
+    .tc-random-preview strong { max-width: 100%; min-width: 0; white-space: nowrap; overflow: hidden; }
     @keyframes tcRandomFlash { from { opacity: .2; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
     .tc-card.tc-random-card { box-sizing: border-box; width: min(900px, 96vw); max-width: 100%; }
     .tc-random-card .tc-announcement { width: 100%; gap: 12px; }
@@ -551,6 +567,10 @@
     .tc-roulette:not(.is-lite) .is-winner::after { content: ''; position: absolute; inset: -20%; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255, 241, 180, .65) 50%, transparent 65%); animation: tcRouletteShine 650ms ease-out both; }
     .tc-roulette.is-lite .tc-roulette-card { box-shadow: none; transition: none; }
     @keyframes tcRouletteShine { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+    @media (prefers-reduced-motion: no-preference) {
+      .tc-roulette:not(.is-lite) .tc-roulette-card.is-winner strong { background-color: #ffd84d; background-image: linear-gradient(90deg, transparent 35%, #fff4be 45%, #fff 50%, #fff4be 55%, transparent 65%); background-size: 250% 100%; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; animation: tcRandomNameShine 650ms ease-out both; }
+    }
+    @keyframes tcRandomNameShine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
     .tc-announcement strong { color: var(--u2-gold, #ffd84d); font-family: var(--font-display, sans-serif); font-size: clamp(42px, 7vw, 76px); font-weight: 800; letter-spacing: .06em; }
     .tc-announcement span { margin-top: 10px; color: #f4f7ff; font-family: var(--font-display, sans-serif); font-size: clamp(24px, 3vw, 36px); font-weight: 800; letter-spacing: .04em; }
     .tc-profile-summary { position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 20px; margin-top: 8px; }
@@ -638,7 +658,8 @@
     name: typeof student?.name === "string" ? student.name.trim() : "",
     points: Number.isFinite(Number(student?.points)) ? Number(student.points) : 0,
     stars: Math.max(0, Math.floor(Number(student?.stars) || 0)),
-    avatarPath: typeof student?.avatarPath === "string" ? normalizeAvatarPath(student.avatarPath) : ""
+    avatarPath: typeof student?.avatarPath === "string" ? normalizeAvatarPath(student.avatarPath) : "",
+    gender: getStudentGender(student)
   });
 
   function createClassroom(name = "MY CLASS", source = {}) {
@@ -1085,6 +1106,10 @@
   function persistLocal() {
     if (guidedTutorial?.restoreState) return;
     commitActiveClassroom();
+    (state.classrooms || []).forEach((classroom) => (classroom.roster || []).forEach((student) => {
+      if (student.gender === "M" || student.gender === "F") studentGenders[student.id] = student.gender;
+    }));
+    try { localStorage.setItem(STUDENT_GENDERS_KEY, JSON.stringify(studentGenders)); } catch { /* local storage unavailable */ }
     const storageKey = cloudClassroomsEnabled() ? CLOUD_STORE_KEY : STORE_KEY;
     try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* local storage unavailable */ }
   }
@@ -1380,6 +1405,7 @@
   }
 
   function closeGuidedTutorial() {
+    const previousHudSize = guidedTutorial?.hudSize;
     const restoreState = guidedTutorial?.restoreState;
     const cloudSnapshot = guidedTutorial?.cloudSnapshot;
     clearTutorialFocus();
@@ -1387,6 +1413,7 @@
     document.querySelector(".tc-tutorial-exit")?.remove();
     closeOverlays();
     guidedTutorial = null;
+    if (Number.isInteger(previousHudSize)) setHudSize(previousHudSize, false);
     if (restoreState) {
       state.classrooms = restoreState.classrooms;
       state.activeClassroomId = restoreState.activeClassroomId;
@@ -1458,6 +1485,8 @@
 
   function renderGuidedTutorial() {
     if (!guidedTutorial) return;
+    if (!Number.isInteger(guidedTutorial.hudSize)) guidedTutorial.hudSize = hudSize;
+    if (hudSize !== 0) setHudSize(0, false);
     if (!document.querySelector(".tc-tutorial-exit")) {
       const exit = el("button", "tc-tutorial-exit", "×");
       exit.type = "button";
@@ -1542,7 +1571,7 @@
     const allowed =
       (step === 1 && target.closest(".tc-roster")) ||
       (step === 2 && target.closest(".tc-add-student")) ||
-      (step === 3 && (target.closest(".tc-editor-row input, .tc-key, .tc-name-suggestion") || (target.closest(".tc-add-student") && document.querySelectorAll(".tc-editor-row").length < 2) || (target.closest(".tc-save-roster") && [...document.querySelectorAll(".tc-editor-row input")].length === 2 && [...document.querySelectorAll(".tc-editor-row input")].every((input) => input.value.trim())))) ||
+      (step === 3 && (target.closest(".tc-editor-row input, .tc-gender-button, .tc-key, .tc-name-suggestion") || (target.closest(".tc-add-student") && document.querySelectorAll(".tc-editor-row").length < 2) || (target.closest(".tc-save-roster") && [...document.querySelectorAll(".tc-editor-row input")].length === 2 && [...document.querySelectorAll(".tc-editor-row input")].every((input) => input.value.trim())))) ||
       (step === 4 && target.closest(".tc-tutorial-next")) ||
       (step === 5 && target.closest(".tc-tutorial-next")) ||
       (step === 6 && (target.closest(".tc-plus") || target.closest(".tc-student-grid .tc-student"))) ||
@@ -1550,7 +1579,7 @@
       (step === 8 && target.closest(".tc-roster")) ||
       (step === 9 && target.closest(".tc-student-grid .tc-student")) ||
       (step === 10 && target.closest(".tc-profile-avatar")) ||
-      (step === 11 && target.closest(".tc-avatar-choice")) ||
+      (step === 11 && target.closest(".tc-avatar-choice, .tc-gender-button")) ||
       (step === 12 && target.closest(".tc-tutorial-next"));
     if (!allowed) {
       event.preventDefault();
@@ -2310,14 +2339,14 @@
   }
 
   function studentCard(student, options = {}) {
-    const showAvatar = Boolean(options.showAvatar && student.avatarPath);
+    const showAvatar = Boolean(options.showAvatar);
     const item = el(options.static ? "div" : "button", `tc-student${student.id === state.selectedStudentId ? " is-selected" : ""}${options.ranked ? studentRankClass(effectiveScore(student)) : ""}${showAvatar ? " has-avatar" : ""}${isAbsent(student) ? " is-absent" : ""}`);
     if (!options.static) item.type = "button";
     appendRankEdgeLight(item, student);
     const details = el("div", "tc-student-details");
     const nameRow = el("div", "tc-student-name-row");
     nameRow.append(el("strong", "", student.name));
-    if (!showAvatar) nameRow.append(createLevelBadge(student, true));
+    if (!showAvatar || !student.avatarPath) nameRow.append(createLevelBadge(student, true));
     details.append(nameRow, el("span", "", `${student.points} PTS`));
     if (options.showLevelProgress) {
       const nextLevel = nextLevelStart(student);
@@ -2339,13 +2368,44 @@
     return item;
   }
 
+  function getStudentGender(student) {
+    const gender = student?.gender || studentGenders[student?.id];
+    return gender === "M" || gender === "F" ? gender : "";
+  }
+
+  function noPhotoAvatarPath(student) {
+    return new URL(getStudentGender(student) === "F" ? "../images/avatar_outline_female.webp?v=2" : "../images/avatar_outline.webp?v=2", controlScriptUrl).href;
+  }
+
+  function createGenderControls(student, onChange) {
+    const controls = el("div", "tc-gender-controls");
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "Student gender");
+    ["M", "F"].forEach((gender) => {
+      const button = el("button", "tc-gender-button", gender);
+      button.type = "button";
+      button.title = gender === "M" ? "Male" : "Female";
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute("aria-pressed", String(getStudentGender(student) === gender));
+      button.addEventListener("click", () => {
+        onChange(gender);
+        [...controls.children].forEach((choice) => choice.setAttribute("aria-pressed", String(choice.textContent === getStudentGender(student))));
+      });
+      controls.append(button);
+    });
+    return controls;
+  }
+
   function createStudentAvatar(student, className, showChooseCopy = false, showLevel = true) {
     const frame = el("div", className || "tc-avatar-media");
     if (!student.avatarPath) {
-      if (showChooseCopy) {
-        frame.classList.add("tc-avatar-choose-copy");
-        ["CLICK", "TO", "CHOOSE", "AVATAR"].forEach((word) => frame.append(el("span", "", word)));
-      }
+      const imageCrop = el("div", "tc-avatar-image-crop");
+      const image = document.createElement("img");
+      image.src = noPhotoAvatarPath(student);
+      image.dataset.noPhotoStudentId = student.id;
+      image.alt = "No photo";
+      imageCrop.append(image);
+      frame.append(imageCrop);
       return frame;
     }
     const levelBadge = showLevel ? createLevelBadge(student) : null;
@@ -2459,6 +2519,18 @@
     const card = makeOverlay("CLASSROOM", "CHOOSE AVATAR", "Tap an avatar to save it for this student.", avatarOrigin, onBack);
     card.closest(".tc-overlay").classList.add("tc-avatar-picker-overlay");
     const classroomId = state.activeClassroomId;
+    const title = card.querySelector(".tc-title");
+    const heading = el("div", "tc-avatar-picker-heading");
+    title.replaceWith(heading);
+    heading.append(title, createGenderControls(student, (gender) => {
+      if (state.activeClassroomId !== classroomId || getStudent(studentId) !== student) return;
+      student.gender = gender;
+      document.querySelectorAll("img[data-no-photo-student-id]").forEach((image) => {
+        if (image.dataset.noPhotoStudentId === String(student.id)) image.src = noPhotoAvatarPath(student);
+      });
+      save();
+      updateHud();
+    }));
     const isAvatarTaken = (avatar) => {
       if (avatar.noPhoto) return false;
       const path = resolveAvatarPath(avatar.path);
@@ -2492,7 +2564,11 @@
         option.setAttribute("aria-disabled", isLocked ? "true" : "false");
         if (avatar.noPhoto) {
           option.classList.add("is-no-photo");
-          option.append(el("div", "tc-no-photo-frame"), document.createTextNode(avatar.name));
+          const image = document.createElement("img");
+          image.src = noPhotoAvatarPath(student);
+          image.dataset.noPhotoStudentId = student.id;
+          image.alt = avatar.name;
+          option.append(image, document.createTextNode(avatar.name));
         } else {
           const image = document.createElement("img");
           image.src = resolveAvatarPath(avatar.path);
@@ -2779,7 +2855,9 @@
             renderRows();
           });
         });
-        row.append(input, remove);
+        const nameField = el("div", "tc-student-name-field");
+        nameField.append(input, createGenderControls(student, (gender) => { student.gender = gender; }));
+        row.append(nameField, remove);
         list.append(row);
       });
     }
@@ -2828,6 +2906,44 @@
 
   function animateRandomPick(card, announcement, availableStudents, student, onComplete) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (hudLite) {
+      const queue = shuffleStudents(availableStudents);
+      const started = performance.now();
+      const duration = reduced || availableStudents.length === 1 ? 0 : 1000;
+      let index = 0;
+      const show = (entry) => {
+        const preview = el("div", "tc-random-preview");
+        if (reduced) preview.style.animation = "none";
+        const avatarStudent = entry.avatarPath ? entry : { ...entry, avatarPath: noPhotoAvatarPath(entry) };
+        const name = el("strong", "", entry.name);
+        preview.append(createStudentAvatar(avatarStudent, "tc-announcement-avatar", false, false), name);
+        announcement.replaceChildren(preview);
+        if (name.scrollWidth > name.clientWidth && name.clientWidth > 0) {
+          name.style.fontSize = `${parseFloat(getComputedStyle(name).fontSize) * name.clientWidth / name.scrollWidth * .98}px`;
+        }
+      };
+      const tick = () => {
+        if (!card.isConnected || card.closest(".tc-overlay").classList.contains("tc-overlay-closing")) {
+          isRandomDrawing = false;
+          randomButton.disabled = false;
+          randomHistory.drawnIds = randomHistory.drawnIds.filter(id => id !== student.id);
+          return;
+        }
+        const elapsed = performance.now() - started;
+        if (elapsed >= duration) {
+          show(student);
+          announcement.setAttribute("aria-label", `Chosen student: ${student.name}`);
+          announcement.setAttribute("role", "status");
+          onComplete();
+          return;
+        }
+        show(queue[index % queue.length]);
+        playRandomBeep(++index);
+        window.setTimeout(tick, Math.min(80, duration - elapsed));
+      };
+      tick();
+      return;
+    }
     const simple = hudLite || reduced || availableStudents.length === 1;
     const finalIndex = reduced || availableStudents.length === 1 ? 2 : simple ? 5 : 18;
     const duration = reduced || availableStudents.length === 1 ? 0 : simple ? 650 : 2100;
@@ -2846,7 +2962,7 @@
     for (let index = 0; index < finalIndex + 3; index += 1) {
       const entry = entries[index];
       const tile = el("div", "tc-roulette-card");
-      const avatarStudent = entry.avatarPath ? entry : { ...entry, avatarPath: new URL("../images/avatar_outline.webp?v=2", controlScriptUrl).href };
+      const avatarStudent = entry.avatarPath ? entry : { ...entry, avatarPath: noPhotoAvatarPath(entry) };
       const avatar = createStudentAvatar(avatarStudent, "tc-announcement-avatar", false, false);
       tile.append(avatar, el("strong", "", entry.name));
       track.append(tile);
@@ -2868,6 +2984,7 @@
     const started = performance.now();
     let lastIndex = -1;
     let lastWidth = 0;
+    let tileOffsets = [];
     function frame(now) {
       if (!card.isConnected || overlay.classList.contains("tc-overlay-closing")) {
         isRandomDrawing = false;
@@ -2882,11 +2999,24 @@
       if (!simple || nearest !== lastIndex) {
         const width = tiles[0].offsetWidth;
         if (width !== lastWidth) { fitNames(); lastWidth = width; }
-        track.style.transform = `translate(${-(center * (width + 16) + width / 2)}px, -50%)`;
-        tiles.forEach((tile, index) => {
+        const geometry = tiles.map((tile, index) => {
           const distance = Math.abs(index - center);
+          const angle = simple ? 0 : Math.max(-56, Math.min(56, (index - center) * 28));
+          const scale = simple ? 1 : Math.max(.72, 1 - distance * .13);
+          return { distance, angle, scale, width: width * Math.cos(angle * Math.PI / 180) * scale };
+        });
+        const centers = [width / 2];
+        for (let index = 1; index < tiles.length; index += 1) {
+          centers[index] = centers[index - 1] + (geometry[index - 1].width + geometry[index].width) / 2 + 16;
+        }
+        const left = Math.floor(center);
+        const anchor = centers[left] + (centers[left + 1] - centers[left]) * (center - left);
+        track.style.transform = `translate(${-anchor}px, -50%)`;
+        tileOffsets = centers.map((position, index) => position - (index * (width + 16) + width / 2));
+        tiles.forEach((tile, index) => {
+          const { distance, angle, scale } = geometry[index];
           tile.style.opacity = String(simple ? Number(index === nearest) : Math.max(0, 1 - distance * .38));
-          tile.style.transform = `scale(${simple ? 1 : Math.max(.72, 1 - distance * .13)})`;
+          tile.style.transform = `translateX(${tileOffsets[index]}px) perspective(700px) rotateY(${angle}deg) scale(${scale})`;
         });
         if (nearest !== lastIndex && !reduced && duration) playRandomBeep(nearest);
         lastIndex = nearest;
@@ -2895,7 +3025,7 @@
       viewport.classList.add("is-revealed");
       tiles.forEach((tile, index) => {
         tile.style.opacity = index === finalIndex ? "1" : "0";
-        tile.style.transform = index === finalIndex ? (simple ? "scale(1)" : "scale(1.08)") : "scale(.72)";
+        if (index === finalIndex) tile.style.transform = `translateX(${tileOffsets[index] || 0}px) scale(${simple ? 1 : 1.08})`;
       });
       tiles[finalIndex].classList.add("is-winner");
       announcement.setAttribute("aria-label", `Chosen student: ${student.name}`);
@@ -2946,6 +3076,11 @@
       if (guidedTutorial?.step === 7) setGuidedTutorialStep(8);
       randomSelectedAudio.currentTime = 0;
       randomSelectedAudio.play().catch(() => {});
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const winner = card.querySelector(".tc-roulette-card.is-winner, .tc-random-preview");
+        const baseTransform = winner?.style.transform || "scale(1)";
+        winner?.animate?.([{ transform: baseTransform }, { transform: `${baseTransform} scale(1.12)` }, { transform: baseTransform }], { duration: 440, iterations: 2, easing: "ease-in-out" });
+      }
       window.setTimeout(closeResult, 1000);
     });
   }
@@ -3598,7 +3733,7 @@
     if (savedSize >= 0) hudSize = savedSize;
   } catch { /* Use full controls when local storage is unavailable. */ }
 
-  function setHudSize(size) {
+  function setHudSize(size, persist = true) {
     hudSize = size;
     hud.classList.toggle("is-compact", hudSize > 0);
     hud.classList.toggle("is-collapsed", hudSize === 2);
@@ -3609,7 +3744,7 @@
       : hudSize === 2 ? "Show compact teacher controls" : "Hide teacher controls";
     collapseButton.setAttribute("aria-label", collapseButton.title);
     collapseButton.setAttribute("aria-expanded", String(hudSize < 2));
-    try { localStorage.setItem(HUD_SIZE_KEY, hudSizes[hudSize]); }
+    try { if (persist) localStorage.setItem(HUD_SIZE_KEY, hudSizes[hudSize]); }
     catch { /* Keep the current size when local storage is unavailable. */ }
     updateHudControlsWidth();
   }

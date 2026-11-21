@@ -5,7 +5,8 @@
     wrong: new Audio("sounds/wrong.mp3"),
     cheer: new Audio("sounds/cheer.mp3"),
     cheer2: new Audio("sounds/cheer2.mp3"),
-    final: new Audio("sounds/final.mp3")
+    final: new Audio("sounds/final.mp3"),
+    selection: new Audio("../sounds/randomselected.wav")
   };
   const timerSound = new Audio("sounds/timer.mp3");
   Object.values(feedbackSounds).concat(timerSound).forEach((sound) => { sound.preload = "auto"; });

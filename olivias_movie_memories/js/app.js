@@ -142,7 +142,7 @@ function prepareFriendMode() {
   groupCount = 2;
   groupNames = [playerName, friendName];
   setupGroups = [[{ name: playerName, avatarPath: `../word_overlord/avatars/AV_Anime_${profile.avatar}_head.webp`, level: profile.level }], [{ name: friendName }], []];
-  $(".brand-lockup .eyebrow").textContent = "AdilHoca - Student Multiplayer";
+  $("#setup-title").insertAdjacentHTML("beforebegin", '<p class="eyebrow">AdilHoca - Student Multiplayer</p>');
   document.querySelectorAll(".setup-card").forEach((card) => { if (!card.classList.contains("settings-card")) card.hidden = true; });
   $(".settings-card > .eyebrow").textContent = `${playerName} vs ${friendName}`;
   $(".rules-list").hidden = false;
