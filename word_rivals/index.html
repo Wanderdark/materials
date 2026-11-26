@@ -3476,6 +3476,8 @@ function _getRvrHudAvatarSrc(name) {
     String(item.name || '').trim().toLocaleLowerCase('tr-TR') === String(name || '').trim().toLocaleLowerCase('tr-TR')
   );
   const path = String(student?.avatarPath || '').trim();
+  const hudAvatar = window.TeacherControl?.getStudentAvatarPath?.(student);
+  if (hudAvatar) return hudAvatar;
   if (!path) return '';
   if (/^(?:https?:)?\/\//i.test(path) || path.startsWith('/')) return path;
   return new URL('../func_presenter/' + path.replace(/^\/+/, ''), document.baseURI).href;

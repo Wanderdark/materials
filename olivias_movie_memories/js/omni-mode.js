@@ -33,11 +33,12 @@
       complete() { count += 1; save(); }, reset() { count = 0; save(); } };
   }
   function omniRegionPoints(angle) {
+    const radius = window.__oliviasMovieMemoriesFriendMode ? 87 : 96;
     const radians = angle * Math.PI / 180;
     const x = 300 + Math.sin(radians) * 170, y = 270 - Math.cos(radians) * 170;
     return Array.from({ length: 5 }, (_, index) => {
       const point = (angle + 90 + index * 72) * Math.PI / 180;
-      return { x: x + Math.cos(point) * 87, y: y + Math.sin(point) * 87 };
+      return { x: x + Math.cos(point) * radius, y: y + Math.sin(point) * radius };
     });
   }
   function resolveOmniSelection(angle, available, random = Math.random, played = [], layout = TYPES) {

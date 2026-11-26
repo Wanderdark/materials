@@ -25096,6 +25096,180 @@ evidenceEnd: "0:04.736",
   
 },
   {
+  id: "daily_life_ava_emma",
+  correctOptionQuestions: [{"sentence":"Emma : Ava, look, there's a ___ penguin!","target":"flying","choices":["flying","crying","trying","swimming"],"bonus":{"target":"uçmak","choices":["uçmak","yüzmek","koşmak","yürümek"],"word":"fly"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/daily_life_ava_emma.mp4",
+  title: "Bird Watching",
+  transcript: "Emma : Ava, look, there's a /flying/ penguin! Ava : Penguins can't /fly/, Emma, let me look! Ava : It's just a puffin, not a penguin, silly!",
+  answerOptions: [
+    { id: "a", text: "Emma : Ava, bak, /uçan/ bir penguen var! Ava : Penguenler /uçamaz/ Emma, bırak da bakayım! Ava : O sadece bir deniz papağanı, penguen değil, seni şapşal!" },
+    { id: "b", text: "Emma : Ava, bak, suda yüzen bir penguen var! Ava : Penguenler yüzemez Emma, bırak da bakayım! Ava : O sadece deniz papağanı, penguen değil, seni şapşal!" }
+  ],
+  easyDistractor: "Emma : Kuşları izlemeyi sever misin? Ava : Evet, özellikle deniz kuşlarını izlemeyi çok seviyorum.",
+  correctOptionId: "a",
+  characterIds: ["ava", "emma"],
+  grades: [5, 6, 7, 8],
+  functions: ["use_of_there_is_there_are", "use_of_modal_can_for_capability_and_ability", "expressing_prohibition", "use_of_modals_mustnt_and_cant_prohibition", "makingrequests", "imperatives", "giving_commands", "givinginformation", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:06.151",
+
+  evidenceSentence: "Emma : Ava, look, there's a /flying/ penguin! Ava : Penguins can't /fly/, Emma, let me look! Ava : It's just a puffin, not a penguin, silly!",
+  truefalsequestion: "Ava and Emma see a flying penguin.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "daily_life_mia_giulia",
+  correctOptionQuestions: [{"sentence":"Giulia : I bet the next ___ will be red.","target":"firework","choices":["firework","fireword","fire alarm","hirework"],"bonus":{"target":"havai fişek","choices":["havai fişek","yangın","itfaiye","atış poligonu"]}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/daily_life_mia_giulia.mp4",
+  title: "The Fireworks Show",
+  transcript: "Giulia : I bet the next firework will be red. Mia : Green, my turn Mom, the next one will be blue. Giulia : Wrong guess, I'm still betting on blue. Mia : /I agree/, the next one will definitely be /blue/.",
+  answerOptions: [
+    { id: "b", text: "Giulia : Bahse girerim sıradaki havai fişek kırmızı olacak. Mia : Yeşil, şimdi sıra bende anne, sıradaki mavi olacak. Giulia : Yanlış tahmin, ben hâlâ mavi olacağına bahse giriyorum. Mia : /Katılıyorum/, sıradaki kesinlikle /mavi/ olacak." },
+    { id: "a", text: "Giulia : Bahse girerim sıradaki havai fişek kırmızı olacak. Mia : Yeşil, şimdi sıra bende anne, sıradaki mavi olacak. Giulia : Yanlış tahmin, ben hâlâ mavi olacağına bahse giriyorum. Mia : Sanmıyorum, sıradaki kesinlikle kırmızı olacak." }
+  ],
+  easyDistractor: "Mia : Havai fişek gösterisi saat kaçta başlayacak? Giulia : Saat sekizde başlayacak canım, biraz daha beklemeliyiz.",
+  correctOptionId: "b",
+  characterIds: ["mia"],
+  grades: [7,8],
+  functions: ["simple_future_will_prediction", "agree_disagree", "expressing_a_preference", "givinginformation", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:10.150",
+  evidenceEnd: "0:12.651",
+
+  evidenceSentence: "Giulia : I bet the next firework will be red. Mia : Green, my turn Mom, the next one will be blue. Giulia : Wrong guess, I'm still betting on blue. Mia : /I agree/, the next one will definitely be /blue/.",
+  truefalsequestion: "Mia and her mother are trying to guess the color of the next firework.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "daily_life_ella_olivia2",
+  correctOptionQuestions: [{"sentence":"Ella : I've got one, look at his ___ teeth!","target":"enormous","choices":["enormous","ordinary","empty","excellent"],"bonus":{"target":"kocaman","choices":["kocaman","sıradan","boş","mükemmel"]}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/daily_life_ella_olivia2.mp4",
+  title: "The Puppet Show",
+  transcript: "Olivia : Ella, our story needs a /dangerous/ monster. Ella : I've got one, look at his enormous /teeth/! Olivia : That's a rabbit. Ella : Grrrr! Olivia : Maybe we should write a /comedy/ instead.",
+  answerOptions: [
+    { id: "b", text: "Olivia : Ella, hikâyemizin /tehlikeli/ bir canavara ihtiyacı var. Ella : Bende bir tane var, onun kocaman /dişlerine/ bak! Olivia : O bir tavşan. Ella : Grrrr! Olivia : Belki de onun yerine bir /komedi/ yazmalıyız." },
+    { id: "a", text: "Olivia : Ella, hikâyemizin komik bir canavara ihtiyacı var. Ella : Bende bir tane var, onun kocaman kulakları var! Olivia : O bir tavşan. Ella : Grrrr! Olivia : Belki de onun yerine bir korku hikâyesi yazmalıyız." }
+  ],
+  easyDistractor: "Olivia : Kukla gösterimiz için hazır mısın? Ella : Evet, önce sahneyi hazırlayalım, sonra gösteriye başlayabiliriz.",
+  correctOptionId: "b",
+  characterIds: ["ella", "olivia"],
+  grades: [6,7,8],
+  functions: ["expressing_needs", "have_got_has_got", "imperatives", "giving_commands", "makingasuggestion", "suggesting", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: null,
+  evidenceEnd: null,
+
+  evidenceSentence: "Olivia : Ella, our story needs a /dangerous/ monster. Ella : I've got one, look at his enormous /teeth/! Olivia : That's a rabbit. Ella : Grrrr! Olivia : Maybe we should write a /comedy/ instead.",
+  truefalsequestion: "Ella and Olivia are preparing a puppet show.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "daily_life_david_victoria",
+  correctOptionQuestions: [{"sentence":"David : See, I'm a natural ___ agent!","target":"secret","choices":["secret","second","sacred","separate"],"bonus":{"target":"gizli","choices":["gizli","ikinci","kutsal","ayrı"]}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/daily_life_david_victoria.mp4",
+  title: "The Laser Maze",
+  transcript: "Victoria : David, have you ever done this before? David : No, but I've seen it in /movies/! David : See, I'm a natural /secret agent/!",
+  answerOptions: [
+    { id: "a", text: "Victoria : David, bunu daha önce hiç denedin mi? David : Hayır, ama /filmlerde/ gördüm! David : Gördün mü, ben doğuştan /gizli ajanım/!" },
+    { id: "b", text: "Victoria : David, bunu daha önce hiç denedin mi? David : Hayır, ama bilgisayar oyunlarında gördüm! David : Gördün mü, ben doğuştan atletiğim!" }
+  ],
+  easyDistractor: "Victoria : Bu oyunu birlikte oynamak ister misin? David : Tabii, ama önce kuralları öğrenmemiz gerekiyor.",
+  correctOptionId: "a",
+  characterIds: ["david", "victoria"],
+  grades: [7,8],
+  functions: ["present_perfect", "asking_about", "givinginformation", "expressing_feelings", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:13.902",
+
+  evidenceSentence: "Victoria : David, have you ever done this before? David : No, but I've seen it in /movies/! David : See, I'm a natural /secret agent/!",
+  truefalsequestion: "David seen the laser maze in video games.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "daily_life_daniel_hannah",
+  correctOptionQuestions: [{"sentence":"Hannah : Is it difficult to ___ a go-kart?","target":"drive","choices":["drive","dive","dry","drip"],"bonus":{"target":"zor","choices":["zor","kolay","pahalı","tehlikeli"],"word":"difficult"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/daily_life_daniel_hannah.mp4",
+  title: "The Go-Kart Experience",
+  transcript: "Hannah : Is it /difficult/ to drive a go-kart? Daniel : Not really, just slow down at the corners. Hannah : I bet it is /easier than riding a horse/.",
+  answerOptions: [
+    { id: "b", text: "Hannah : Go-kart sürmek /zor/ mu? Daniel : Pek sayılmaz, sadece virajlarda yavaşla. Hannah : Bahse girerim /ata binmekten daha kolaydır/." },
+    { id: "a", text: "Hannah : Go-kart sürmek tehlikeli mi? Daniel : Pek sayılmaz, sadece virajlarda yavaşla. Hannah : Bahse girerim ata binmek daha zordur." }
+  ],
+  easyDistractor: "Hannah : Daha önce hiç araba yarışına katıldın mı? Daniel : Hayır, ama televizyonda araba yarışlarını izlemeyi seviyorum.",
+  correctOptionId: "b",
+  characterIds: ["daniel", "hannah"],
+  grades: [5, 6, 7, 8],
+  functions: ["asking_about", "use_of_to_be_present", "givinginformation", "giving_a_warning", "imperatives", "giving_commands", "comparatives_of_adjectives", "gerunds_and_infinitives", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:06.401",
+
+  evidenceSentence: "Hannah : Is it /difficult/ to drive a go-kart? Daniel : Not really, just slow down at the corners. Hannah : I bet it is /easier than riding a horse/.",
+  truefalsequestion: "You should go slower at the corners.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "daily_life_noah_victoria",
+  correctOptionQuestions: [{"sentence":"Victoria : Noah, don't get ___, just focus on the target.","target":"nervous","choices":["nervous","service","purpose","serious"],"bonus":{"target":"gergin","choices":["gergin","hizmet","amaç","ciddi"]}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/daily_life_noah_victoria.mp4",
+  title: "Don't Even Start!",
+  transcript: "Victoria : Noah, don't get /nervous/, just focus on the target. Noah : I can't focus while you /talk/ all the time! Noah : Don't even start!",
+  answerOptions: [
+    { id: "a", text: "Victoria : Noah, /gerilme/, sadece hedefe odaklan. Noah : Sen sürekli /konuşurken/ odaklanamıyorum! Noah : Sakın yine başlama!" },
+    { id: "b", text: "Victoria : Noah, rahatla, sadece hedefe odaklan. Noah : Sen sürekli bağırırken odaklanamıyorum! Noah : Sakın yine başlama!\n" }
+  ],
+  easyDistractor: "Victoria : Noah, dart oynamayı sever misin? Noah : Evet, ama satranç oynamayı daha çok seviyorum. Noah : Hadi satranç oynayalım!",
+  correctOptionId: "a",
+  characterIds: ["noah", "victoria"],
+  grades: [5, 6, 7, 8],
+  functions: ["imperatives", "giving_commands", "giving_a_warning", "expressing_feelings", "use_of_modal_can_for_capability_and_ability", "conjunctions_when_while", "correcting_behaviour", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:04.651",
+
+  evidenceSentence: "Victoria : Noah, don't get /nervous/, just focus on the target. Noah : I can't focus while you /talk/ all the time! Noah : Don't even start!",
+  truefalsequestion: "Noah can't focus because Victoria talks too much.",
+  truefalseanswer: true,
+
+  
+},
+  {
     id: "5_life_in_the_city_olivia_ella",
     correctOptionQuestions: [{"sentence":"Olivia : There are more than 40,000 ___ in an elephant’s trunk.","target":"muscles","choices":["muscles","mussels","bones","hearts"],"bonus":{"target":"kaslar","choices":["kaslar","midyeler","kemikler","kalpler"]}}],
     status: "",
@@ -26784,6 +26958,157 @@ evidenceEnd: "0:03.739",
 
   
 },
+  
+  {
+  id: "daily_life_benjamin_daniel",
+  correctOptionQuestions: [{"sentence":"Daniel : Watch carefully, I'll make this ball ___!","target":"disappear","choices":["disappear","discover","describe","destroy"],"bonus":{"target":"ortadan kaybolmak","choices":["ortadan kaybolmak","keşfetmek","tanımlamak","yok etmek"]}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/daily_life_benjamin_daniel.mp4",
+  title: "The Great Magician",
+  transcript: "Daniel : Benjamin, do you want to /learn/ a magic trick? Benjamin : Sure, what do I have to do? Daniel : Watch carefully, I'll make this ball /disappear/! Benjamin : Looks like the magic failed.",
+  answerOptions: [
+    { id: "a", text: "Daniel : Benjamin, bir sihir numarası /öğrenmek/ ister misin? Benjamin : Tabii, ne yapmam gerekiyor? Daniel : Dikkatlice izle, bu topu ortadan /kaybedeceğim/! Benjamin : Görünüşe göre sihir başarısız oldu." },
+    { id: "b", text: "Daniel : Benjamin, bir sihir numarası izlemek  ister misin? Benjamin : Tabii, göster bakalım? Daniel : Dikkatlice izle, bu topu iki tane yapacağım! Benjamin : Görünüşe göre sihir başarısız oldu." }
+  ],
+  easyDistractor: "Daniel : Sihir gösterilerini sever misin? Benjamin : Evet, özellikle kart numaralarını izlemeyi çok seviyorum.",
+  correctOptionId: "a",
+  characterIds: ["daniel", "benjamin"],
+  grades: [6,7,8],
+  functions: ["makingrequests", "asking_about", "expressing_needs", "use_of_must_and_have_to_for_obligation", "imperatives", "giving_commands", "future_response_ill", "simple_future_will_prediction", "simple_past_tense", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:06.650",
+
+  evidenceSentence: "Daniel : Benjamin, do you want to /learn/ a magic trick? Benjamin : Sure, what do I have to do? Daniel : Watch carefully, I'll make this ball /disappear/! Benjamin : Looks like the magic failed.",
+  truefalsequestion: "Daniel's magic show is successful.",
+  truefalseanswer: false,
+
+  
+},
+  
+  {
+  id: "daily_life_ava_chloe",
+  correctOptionQuestions: [{"sentence":"Chloe : I've picked the ___ ones!","target":"sweetest","choices":["sweetest","sweet","sweater","sweeping"],"bonus":{"target":"en tatlı","choices":["en tatlı","tatlı","kazak","süpürme"]}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/daily_life_ava_chloe.mp4",
+  title: "The Strawberry Farm",
+  transcript: "Ava : Chloe, have you picked any strawberries yet? Chloe : I've picked the /sweetest/ ones! Ava : How do you know they're the sweetest? Ava : You ate them all?",
+  answerOptions: [
+    { id: "a", text: "Ava : Chloe, hiç çilek topladın mı? Chloe : En /tatlı/ olanları topladım! Ava : Onların en tatlıları olduğunu nereden biliyorsun? Ava : Hepsini yedin mi?" },
+    { id: "b", text: "Ava : Chloe, hiç çilek topladın mı? Chloe : En büyük olanları topladım! Ava : Onların en tatlıları olduğunu nereden biliyorsun? Ava : Hepsini yedin mi?" }
+  ],
+  easyDistractor: "Ava : En sevdiğin meyve hangisi? Chloe : Çileği çok seviyorum, ama elma ve muz da severim.",
+  correctOptionId: "a",
+  characterIds: ["ava", "chloe"],
+  grades: [5, 6, 7, 8],
+  functions: ["present_perfect", "superlative_adjectives", "comparative_and_superlative_adjectives", "countable_uncountable", "asking_about", "confirming_information", "use_of_simple_present_tense", "simple_past_tense", "expressingsurprise", "use_of_object_pronouns", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:04.401",
+
+  evidenceSentence: "Ava : Chloe, have you picked any strawberries yet? Chloe : I've picked the /sweetest/ ones! Ava : How do you know they're the sweetest? Ava : You ate them all?",
+  truefalsequestion: "Chloe ate the strawberries she collected.",
+  truefalseanswer: true,
+
+  
+},
+  
+  {
+  id: "daily_life_mia_zoe2",
+  correctOptionQuestions: [{"sentence":"Zoe : Yes, but this one looks a bit ___.","target":"strange","choices":["strange","strong","straight","strict"],"bonus":{"target":"garip","choices":["garip","güçlü","düz","katı"]}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/daily_life_mia_zoe2.mp4",
+  title: "The Seashell Collection",
+  transcript: "Mia : Zoe, this seashell collection is so cool, isn't it? Zoe : Yes, but this one looks a bit /strange/. Mia : Hmm, I think someone's /still living/ in this seashell. Zoe : That's a snail, not an empty seashell!",
+  answerOptions: [
+    { id: "b", text: "Mia : Zoe, bu deniz kabuğu koleksiyonu çok havalı, değil mi? Zoe : Evet, ama bu biraz /garip/ görünüyor. Mia : Hmm, sanırım bu deniz kabuğunun içinde /hâlâ biri yaşıyor/. Zoe : O bir salyangoz, boş bir deniz kabuğu değil!" },
+    { id: "a", text: "Mia : Zoe, bu deniz kabuğu koleksiyonu çok havalı, değil mi? Zoe : Evet, ama bu biraz büyük görünüyor. Mia : Hmm, sanırım bu deniz kabuğunun içinde birşeyler var. Zoe : O bir salyangoz, boş bir deniz kabuğu değil!" }
+  ],
+  easyDistractor: "Mia : Yarın sahile gitmek ister misin? Zoe : Evet, birlikte yüzebilir ve kumdan kaleler yapabiliriz.",
+  correctOptionId: "b",
+  characterIds: ["mia", "zoe"],
+  grades: [6,7,8],
+  functions: ["tag_questions", "confirming_information", "agree_disagree", "expressing_feelings", "givinginformation", "use_of_to_be_present", "use_of_simple_present_tense", "present_progressive", "prepositions_of_place", "expressingsurprise", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:02.902",
+  evidenceEnd: "0:10.901",
+
+  evidenceSentence: "Mia : Zoe, this seashell collection is so cool, isn't it? Zoe : Yes, but this one looks a bit /strange/. Mia : Hmm, I think someone's /still living/ in this seashell. Zoe : That's a snail, not an empty seashell!",
+  truefalsequestion: "There is a snail in the seashell.",
+  truefalseanswer: true,
+
+  
+},
+  
+  {
+  id: "daily_life_chloe_ella",
+  correctOptionQuestions: [{"sentence":"Chloe : You have to move the ___.","target":"needle","choices":["needle","noodle","middle","little"],"bonus":{"target":"iğne","choices":["iğne","erişte","orta","küçük"]}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/daily_life_chloe_ella.mp4",
+  title: "Music from the Past",
+  transcript: "Ella : Wow, people really listened to music like this? Chloe : Yes, my /grandma/ has lots of these records. Ella : Cool, but how do we /skip to the next song/? Chloe : You have to /move the needle/. Ella : Never mind, I love this song!",
+  answerOptions: [
+    { id: "b", text: "Ella : Vay canına, insanlar gerçekten bu şekilde mi müzik dinliyordu? Chloe : Evet, /büyükannemin/ bu plaklardan bir sürü var. Ella : Harika, ama /sonraki şarkıya/ nasıl geçiyoruz? Chloe : /İğneyi hareket ettirmen/ gerekiyor. Ella : Boş ver, bu sarkıyı çok sevdim." },
+    { id: "a", text: "Ella : Vay canına, insanlar gerçekten bu şekilde mi müzik dinliyordu? Chloe : Evet, büyükbabamın bu plaklardan bir sürü var. Ella : Harika, ama nasıl durduruyoruz? Chloe : Plağı çıkarman gerekiyor. Ella : Boş ver, bu şarkıyı çok sevdim." }
+  ],
+  easyDistractor: "Ella : Ne tür müzik dinlemeyi seversin? Chloe : Pop müzik dinlemeyi severim. Ella : En sevdiğin şarkıcı kim? Chloe : Birçok şarkıcıyı seviyorum.",
+  correctOptionId: "b",
+  characterIds: ["ella", "chloe"],
+  grades: [6,7,8],
+  functions: ["simple_past_tense", "expressingsurprise", "confirming_information", "possessive_adjective", "countable_uncountable", "asking_about", "describing_a_process", "use_of_must_and_have_to_for_obligation", "expressing_likes_and_dislikes", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:03.650",
+  evidenceEnd: "0:10.151",
+
+  evidenceSentence: "Ella : Wow, people really listened to music like this? Chloe : Yes, my /grandma/ has lots of these records. Ella : Cool, but how do we /skip to the next song/? Chloe : You have to /move the needle/. Ella : Never mind, I love this song!",
+  truefalsequestion: "Ella didn't like the record.",
+  truefalseanswer: false,
+
+  
+},
+  
+  {
+  id: "childhood_benjamin_jack",
+  correctOptionQuestions: [{"sentence":"Jack : Hey, Benjamin, can you jump ___ than me?","target":"higher","choices":["higher","hire","fire","tired"],"bonus":{"target":"daha yükseğe","choices":["daha yükseğe","kiralamak","ateş","yorgun"]}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/childhood_benjamin_jack.mp4",
+  title: "The Trampoline Challenge",
+  transcript: "Jack : Hey, Benjamin, can you jump /higher/ than me? Benjamin : Of course, watch this! Jack : Wow, how did you do that? Benjamin : I have /no idea/!",
+  answerOptions: [
+    { id: "b", text: "Jack : Hey, Benjamin, benden daha /yükseğe/ zıplayabilir misin? Benjamin : Tabii ki, izle bunu! Jack : Vay canına, bunu nasıl yaptın? Benjamin : /Hiçbir fikrim yok/!" },
+    { id: "a", text: "Jack : Hey, Benjamin, benden daha hızlı zıplayabilir misin? Benjamin : Tabii ki, izle bunu! Jack : Vay canına, bunu nasıl yaptın? Benjamin : Çok pratik yaptım!" }
+  ],
+  easyDistractor: "Jack : Trambolinde zıplamayı sever misin? Benjamin : Evet, çok eğlenceli! Jack : Birlikte zıplayalım mı? Benjamin : Harika fikir!",
+  correctOptionId: "b",
+  characterIds: ["benjamin", "jack"],
+  grades: [5, 6, 7, 8],
+  functions: ["use_of_modal_can_for_capability_and_ability", "comparatives_of_adjectives", "asking_about", "imperatives", "giving_commands", "expressingsurprise", "simple_past_tense", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "childhood",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:13.901",
+
+  evidenceSentence: "Jack : Hey, Benjamin, can you jump /higher/ than me? Benjamin : Of course, watch this! Jack : Wow, how did you do that? Benjamin : I have /no idea/!",
+  truefalsequestion: "Benjamin can't jump higher than Jack.",
+  truefalseanswer: false,
+
+  
+    timeline: "past",
+  },
   ];
 
 window.LEAGUE_OF_LISTENING_DIFFICULTY_DISTRACTORS = Object.freeze(

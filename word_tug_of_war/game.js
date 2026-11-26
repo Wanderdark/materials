@@ -326,6 +326,7 @@
       if (original) return;
       const character = canonical.shift() || anime.shift();
       if (!character) return;
+      if (/\/avatar_outline(?:_female)?\.webp(?:[?#].*)?$/i.test(player.avatarPath || '')) player.portraitPath = player.avatarPath;
       player.avatarPath = canonicalCharacters.includes(character)
         ? `../func_presenter/images/avatars/v3/${character}.webp`
         : `../word_quest/avatars/AV_Anime_${character[0].toUpperCase() + character.slice(1)}_head.webp`;
@@ -524,7 +525,7 @@
   function avatar(student) {
     if (!student.avatarPath) return null;
     const image = element('img');
-    image.src = student.avatarPath;
+    image.src = student.portraitPath || student.avatarPath;
     image.alt = '';
     image.addEventListener('error', () => image.remove(), { once: true });
     return image;
@@ -592,7 +593,7 @@
     const absent = new Set(room.attendanceDate === today ? room.absentStudentIds || [] : []);
     const students = (room.roster || []).filter(student => student.name?.trim() && !absent.has(student.id)).map(student => ({
       id: student.id, name: student.name.trim(), balanceScore: window.TeamBalance.score(student),
-      avatarPath: student.avatarPath ? new URL(student.avatarPath, new URL('../func_presenter/teacher-control.js', location.href)).href : ''
+      avatarPath: teacher?.getStudentAvatarPath?.(student) || (student.avatarPath ? new URL(student.avatarPath, new URL('../func_presenter/teacher-control.js', location.href)).href : '')
     }));
     if (students.length < 2) { toast('At least two present students are needed.'); return; }
     const teams = window.TeamBalance.distribute(students, 2);

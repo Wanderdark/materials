@@ -146,6 +146,7 @@
       points: Number(student.points) || 0,
       stars: Math.max(0, Math.floor(Number(student.stars) || 0)),
       avatar_id: student.avatarPath || null,
+      gender: student.gender === "M" || student.gender === "F" ? student.gender : null,
       sort_order: index
     };
   }
@@ -156,7 +157,8 @@
       name: student.name,
       points: Number(student.points) || 0,
       stars: Math.max(0, Math.floor(Number(student.stars) || 0)),
-      avatarPath: student.avatar_id || ""
+      avatarPath: student.avatar_id || "",
+      gender: student.gender === "M" || student.gender === "F" ? student.gender : ""
     };
   }
 
@@ -165,7 +167,7 @@
     const rooms = await rest(`classrooms?select=id,name&owner_id=eq.${encodeURIComponent(userId)}&order=name.asc`);
     const localById = new Map(localClassrooms(hooks?.getState?.()).map((classroom) => [classroom.id, classroom]));
     const classrooms = await Promise.all(rooms.map(async (room) => {
-      const students = await rest(`classroom_students?select=id,name,points,stars,avatar_id,sort_order&classroom_id=eq.${encodeURIComponent(room.id)}&order=sort_order.asc`);
+      const students = await rest(`classroom_students?select=id,name,points,stars,avatar_id,gender,sort_order&classroom_id=eq.${encodeURIComponent(room.id)}&order=sort_order.asc`);
       const local = localById.get(room.id);
       return {
         id: room.id,
@@ -224,7 +226,7 @@
       const classrooms = allClassrooms.filter((classroom) => classroom.id === activeClassroomId);
       if (!classrooms.length) return false;
       const activeClassroom = classrooms[0];
-      const cloudStudents = await rest(`classroom_students?select=id,name,points,stars,avatar_id,sort_order&classroom_id=eq.${encodeURIComponent(activeClassroom.id)}&order=sort_order.asc`);
+      const cloudStudents = await rest(`classroom_students?select=id,name,points,stars,avatar_id,gender,sort_order&classroom_id=eq.${encodeURIComponent(activeClassroom.id)}&order=sort_order.asc`);
       const localTotal = (activeClassroom.roster || []).reduce((sum, student) => sum + (Number(student.points) || 0), 0);
       const cloudTotal = (Array.isArray(cloudStudents) ? cloudStudents : []).reduce((sum, student) => sum + (Number(student.points) || 0), 0);
       const explicitChange = read(EXPLICIT_CHANGE_KEY);

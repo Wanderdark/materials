@@ -94,7 +94,18 @@
     frost: 7,
     terra: 7
   });
-  const shouldFlipAvatar = (path = "") => /AV_Anime_(Nova|Terra)_head\.webp$/i.test(path);
+  const shouldFlipAvatar = (path = "") => /AV_Anime_(Nova|Terra)_head(?:_sad)?\.(?:webp|png)(?:[?#].*)?$/i.test(path);
+
+  function resolveSadAvatarPath(path = "") {
+    const value = resolveAvatarPath(path);
+    const anime = value.match(/\/AV_Anime_([^/?#]+)_head(?:_sad)?\.(?:webp|png)(?:[?#].*)?$/i);
+    const character = anime && AVATAR_OPTIONS.find(option => option.name.toLowerCase() === anime[1].toLowerCase());
+    if (character) return new URL(`../word_quest/avatars/AV_Anime_${character.name}_head_sad.png`, controlScriptUrl).href;
+    const avatar = value.match(/\/avatars\/v3\/([^/?#]+)\.webp(?:[?#].*)?$/i);
+    return avatar && v3AvatarIds.has(avatar[1].toLowerCase())
+      ? value.replace(/\.webp(?=[?#]|$)/i, "_sad.webp")
+      : value;
+  }
 
   const css = `
     .tc-hud { position: fixed; left: 8px; bottom: 10px; z-index: 11000; display: flex; align-items: center; gap: 5px; width: calc(var(--tc-controls-width, 220px) + 25px); padding: 6px; overflow: visible; border: 1px solid rgba(255, 216, 77, .48); border-radius: 15px; background: rgba(8, 16, 40, .94); box-shadow: 0 14px 34px rgba(0, 0, 0, .42); transition: width .28s ease, padding .28s ease, gap .28s ease, border-radius .28s ease; }
@@ -337,7 +348,7 @@
     .tc-student.is-absent .tc-student-avatar img { filter: grayscale(1); opacity: .7; }
     .tc-student.is-absent:hover { border-color: rgba(187, 198, 217, .82); background: linear-gradient(135deg, rgba(56, 65, 86, .96), rgba(30, 38, 57, .98)); }
     .tc-student.is-absent .tc-student-stars { color: #c0c6d2; }
-    .tc-attendance-status { position: absolute; top: -7px; right: -7px; z-index: 2; display: grid; width: 22px; height: 22px; place-items: center; border: 2px solid #d8fff1; border-radius: 50%; background: #178b63; color: #fff; font-family: var(--font-display, sans-serif); font-size: 14px; font-style: normal; font-weight: 900; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .34); }
+    .tc-attendance-status, .tc-student .tc-attendance-status { position: absolute; top: -8px; right: -8px; z-index: 5; display: grid; width: 25px; height: 25px; box-sizing: border-box; margin: 0; place-items: center; border: 2px solid #d8fff1; border-radius: 50%; background: #178b63; color: #fff; font-family: var(--font-display, sans-serif); font-size: 14px; font-style: normal; font-weight: 900; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .34); }
     .tc-attendance-status.is-absent { border-color: #ffd1ca; background: #bd4c4c; }
     .tc-student strong { display: block; font-size: 15px; font-weight: 900; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .tc-student span { display: block; margin-top: 7px; color: var(--u2-gold, #ffd84d); font-family: var(--font-display, sans-serif); font-size: 20px; font-weight: 800; }
@@ -2494,7 +2505,7 @@
         button.disabled = isAward && isAbsent(student);
         let suppressClick = false;
         const apply = (amount) => {
-          applyMultipleStudentPoints([student.id], isAward, amount, classroomId);
+          applyMultipleStudentPoints([student.id], isAward, amount, classroomId, summary.getBoundingClientRect());
           closeOverlays();
         };
         bindStudentPointHold(button, student, isAward, value => { suppressClick = value; }, {
@@ -3226,7 +3237,7 @@
           return;
         }
         if (isAward) awardPoints(student.id, !bankAmount ? awardAmount : undefined, item.getBoundingClientRect());
-        else removePoint(student.id);
+        else removePoint(student.id, 1, item.getBoundingClientRect());
         closeOverlays();
       });
       return item;
@@ -3250,7 +3261,7 @@
     if (guidedTutorial?.step === 6) window.setTimeout(refreshGuidedTutorial, 0);
   }
 
-  function applyMultipleStudentPoints(ids, isAward, amount, classroomId) {
+  function applyMultipleStudentPoints(ids, isAward, amount, classroomId, originRect) {
     const students = ids.map(id => getStudent(id));
     if (state.activeClassroomId !== classroomId || !students.length || students.some(student => !student || (isAward && isAbsent(student)))) {
       showToast("Classroom or attendance changed. Please try again.");
@@ -3258,13 +3269,18 @@
     }
     const points = Math.min(isAward ? 99 : 10, Math.max(1, Math.floor(Number(amount) || 1)));
     const levels = students.map(studentLevel);
+    const previousPoints = students.map(student => student.points);
     students.forEach(student => { student.points += isAward ? points : -points; });
     save({ deferPoints: true, changeType: isAward ? "increment" : "decrement" });
     updateHud();
     playTeacherFeedback(isAward);
-    const names = students.map(student => student.name);
-    const recipients = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
-    showToast(`${isAward ? "+" : "−"}${points} to ${recipients}`, isAward ? "success" : "danger");
+    let index = 0;
+    const next = () => {
+      if (index >= students.length) return;
+      const current = index++;
+      showPointAwardSpotlight(students[current], previousPoints[current], isAward ? points : -points, originRect, next);
+    };
+    next();
     if (isAward) students.forEach((student, index) => notifyLevelUp(student, levels[index]));
   }
 
@@ -3350,10 +3366,10 @@
       const originRect = item.getBoundingClientRect();
       const classroomId = options.standalone ? holdClassroomId : state.activeClassroomId;
       const applyHeldPoints = () => {
-        if (options.standalone) applyMultipleStudentPoints([student.id], isAward, chosenAmount, classroomId);
+        if (options.standalone) applyMultipleStudentPoints([student.id], isAward, chosenAmount, classroomId, originRect);
         else if (state.activeClassroomId === classroomId && getStudent(student.id) && (!isAward || !isAbsent(getStudent(student.id))) && (!isAward || !state.pointBank)) {
           if (isAward) awardPoints(student.id, chosenAmount, originRect);
-          else removePoint(student.id, chosenAmount);
+          else removePoint(student.id, chosenAmount, originRect);
         } else showToast("Classroom or point pool changed. Please try again.");
         closeOverlays();
       };
@@ -3438,8 +3454,8 @@
     animateHudOverlayFromButton(overlay, dialog, plusButton);
   }
 
-  function showPointAwardSpotlight(student, previousPoints, awarded, originRect) {
-    if (guidedTutorial || levelUpOverlayOpen) return;
+  function showPointAwardSpotlight(student, previousPoints, awarded, originRect, onComplete) {
+    if (guidedTutorial || levelUpOverlayOpen) { onComplete?.(); return; }
     pointAwardSpotlight?.remove();
     const overlay = el("div", "tc-point-award-spotlight");
     overlay.setAttribute("aria-hidden", "true");
@@ -3449,7 +3465,18 @@
     const animate = motion.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const updatedCard = studentCard(student, cardOptions);
     const card = animate ? studentCard({ ...student, points: previousPoints }, cardOptions) : updatedCard;
-    const amount = el("span", "tc-point-award-amount", `+${awarded}`);
+    const isRemoval = awarded < 0;
+    if (isRemoval) {
+      for (const preview of new Set([card, updatedCard])) {
+        const image = preview.querySelector(".tc-student-avatar img");
+        if (image) image.src = resolveSadAvatarPath(image.src);
+      }
+    }
+    const amount = el("span", "tc-point-award-amount", `${isRemoval ? "−" : "+"}${Math.abs(awarded)}`);
+    if (isRemoval) {
+      amount.style.color = "#ff4d5e";
+      amount.style.textShadow = "0 3px 10px #081028, 0 0 16px rgba(255, 77, 94, .55)";
+    }
     motion.append(card);
     motion.append(amount);
     overlay.append(motion);
@@ -3461,8 +3488,9 @@
     pointAwardSpotlight = overlay;
     const finish = () => {
       overlay.remove();
-      if (pointAwardSpotlight !== overlay) return;
+      if (pointAwardSpotlight !== overlay) { onComplete?.(); return; }
       pointAwardSpotlight = null;
+      onComplete?.();
       showNextLevelUpOverlay();
     };
     if (!animate) {
@@ -3486,11 +3514,11 @@
       amount.remove();
       card.replaceWith(updatedCard);
       updatedCard.querySelector(".tc-student-details > span").animate(
-        [{ scale: 1 }, { scale: 1.24, color: "#fff5ad" }, { scale: 1 }], { duration: scorePulseMs, easing: "ease-out" }
+        [{ scale: 1 }, { scale: 1.24, color: isRemoval ? "#ff4d5e" : "#fff5ad" }, { scale: 1 }], { duration: scorePulseMs, easing: "ease-out" }
       );
     }, () => {});
     const center = "translate(0, 0) scale(1)";
-    const destination = hudButtonTransform(motion, plusButton) || "scale(.16)";
+    const destination = hudButtonTransform(motion, isRemoval ? minusButton : plusButton) || "scale(.16)";
     const origin = originRect
       ? hudButtonTransform(motion, { getBoundingClientRect: () => originRect }, .85) || destination
       : destination;
@@ -3540,15 +3568,16 @@
     openStudentPicker("award");
   }
 
-  function removePoint(studentId, manualAmount = 1) {
+  function removePoint(studentId, manualAmount = 1, originRect) {
     const student = getStudent(studentId);
     if (!student) return;
     const removed = Math.min(99, Math.max(1, Math.floor(Number(manualAmount) || 1)));
+    const previousPoints = student.points;
     student.points -= removed;
     save({ deferPoints: true, changeType: "decrement" });
     updateHud();
     playTeacherFeedback(false);
-    showToast(`-${removed} point${removed === 1 ? "" : "s"} from ${student.name}.`, "danger");
+    showPointAwardSpotlight(student, previousPoints, -removed, originRect);
   }
 
   function onCorrect() {
@@ -3949,6 +3978,7 @@
     awardStars,
     awardFinalPoints,
     getStudentLevel: (student) => studentLevel(student),
+    getStudentAvatarPath: (student) => student ? resolveAvatarPath(student.avatarPath) || noPhotoAvatarPath(student) : "",
     getSelectedStudent: () => getStudent()?.name || "",
     getRoster: () => state.roster.map((student) => ({ ...student })),
     getPointBank: () => state.pointBank,

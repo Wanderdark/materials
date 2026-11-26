@@ -1,14 +1,13 @@
 (() => {
   window.LeagueListening = window.LeagueListening || {};
   const EVENTS = Object.freeze([
-    { id: "complete-silence", unlockAt: 37, name: "COMPLETE SILENCE", description: "The video has NO SOUND" },
-    { id: "slow-time", unlockAt: 7, name: "SLOW TIME", description: "This video plays slower." },
-    { id: "rapid-time", unlockAt: 11, name: "RAPID TIME", description: "This video plays faster." },
-    { id: "hidden-word", unlockAt: 19, name: "HIDDEN WORD", description: "The answer words are hidden! Click to reveal one word. Click it again to answer. Opening another word hides the previous one." },
-    { id: "double-jeopardy", unlockAt: 27, name: "DOUBLE JEOPARDY", description: "CORRECT : YOU and TEAM get DOUBLE points\nWRONG : TEAM LOSES 100 points.\nRefuse to play normally." }
+    { id: "complete-silence", unlockAt: 12, name: "COMPLETE SILENCE", description: "The video has NO SOUND" },
+    { id: "slow-time", unlockAt: 0, name: "SLOW TIME", description: "This video plays slower." },
+    { id: "rapid-time", unlockAt: 3, name: "RAPID TIME", description: "This video plays faster." },
+    { id: "hidden-word", unlockAt: 6, name: "HIDDEN WORD", description: "The answer words are hidden! Click to reveal one word. Click it again to answer. Opening another word hides the previous one." },
+    { id: "double-jeopardy", unlockAt: 9, name: "DOUBLE JEOPARDY", description: "CORRECT : YOU and TEAM get DOUBLE points\nWRONG : TEAM LOSES 100 points.\nRefuse to play normally." }
   ]);
-  function createRandomEventProgress(storage = localStorage) {
-    const key = "oliviasMovieMemoriesRandomEventsCompletedV1";
+  function createRandomEventProgress(storage = localStorage, key = "oliviasMovieMemoriesRandomEventsCompletedV1") {
     let count = 0;
     function read() {
       try { const saved = Number(storage.getItem(key)); if (Number.isFinite(saved)) count = Math.max(count, Math.max(0, Math.floor(saved))); } catch (_) {}
@@ -16,12 +15,12 @@
     }
     return { getCount: read, complete() { read(); count += 1; try { storage.setItem(key, String(count)); } catch (_) {} } };
   }
-  function createRandomEventPicker(config, getCompleted = () => 0) {
+  function createRandomEventPicker(config, getCompleted = () => 0, getTriggered = () => 0) {
     const bags = new Map();
     return (mode) => {
-      if (!config.enabled || mode === "student") return null;
+      if (!config.enabled || mode === "student" || getCompleted() < 7) return null;
       const key = mode === "correct-option" || mode === "omni-word" ? "correct-option" : mode === "omni-translation" ? "omni-translation" : "classic";
-      const eligible = EVENTS.filter((event) => getCompleted() >= event.unlockAt && (key === "correct-option" || event.id !== "hidden-word") && (key !== "omni-translation" || event.id !== "complete-silence"));
+      const eligible = EVENTS.filter((event) => getTriggered() >= event.unlockAt && (key === "correct-option" || event.id !== "hidden-word") && (key !== "omni-translation" || event.id !== "complete-silence"));
       if (!eligible.length) return null;
       const chance = config.testMode ? config.testChance : config.normalChance;
       if (Math.random() >= chance) return null;
@@ -48,8 +47,10 @@
     const refuseButton = document.querySelector("#random-event-refuse");
     let jeopardyAccepted = false;
     const progress = window.__oliviasMovieMemoriesStudentMode || window.__oliviasMovieMemoriesFriendMode ? null : createRandomEventProgress();
+    const triggeredProgress = progress ? createRandomEventProgress(localStorage, "oliviasMovieMemoriesRandomEventsTriggeredV1") : null;
     const getCompleted = () => progress?.getCount() || 0;
-    let pick = createRandomEventPicker(config, getCompleted);
+    const getTriggered = () => triggeredProgress?.getCount() || 0;
+    let pick = createRandomEventPicker(config, getCompleted, getTriggered);
     let current = null;
     let continueTurn = null;
     let blackoutTimer = 0;
@@ -96,6 +97,7 @@
       originalMuted = els.video.muted;
       current = pick(mode);
       if (!current) return onContinue();
+      triggeredProgress?.complete();
       name.textContent = current.name;
       description.replaceChildren(...current.description.split("\n").flatMap((line, index) => index ? [document.createElement("br"), document.createTextNode(line)] : [document.createTextNode(line)]));
       continueTurn = onContinue;
@@ -175,7 +177,7 @@
       return false;
     }
     return { startTurn, resetTurn, startPlayback, suspendPlayback, prepareAnswers, acceptAnswerClick, clearAnswerMask, applyMainScore,
-      resetGame() { resetTurn(); pick = createRandomEventPicker(config, getCompleted); },
+      resetGame() { resetTurn(); pick = createRandomEventPicker(config, getCompleted, getTriggered); },
       recordVideoCompletion() { progress?.complete(); },
       getCompletedVideoCount: getCompleted,
       getEventId: () => current?.id || "",

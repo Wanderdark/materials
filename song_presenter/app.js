@@ -681,8 +681,7 @@
     duelTeams = window.TeamBalance.distribute(sorted.map(student => ({ ...student, score: rosterScore(student) })), 2,
       { previousTeams: duelTeams }).map(team => team.map(student => String(student.name).trim()));
     duelPlayerAvatars = new Map(sorted
-      .filter((student) => student.avatarPath)
-      .map((student) => [String(student.name).trim().toLocaleLowerCase("tr-TR"), resolveDuelAvatarPath(student.avatarPath)]));
+      .map((student) => [String(student.name).trim().toLocaleLowerCase("tr-TR"), window.TeacherControl?.getStudentAvatarPath?.(student) || resolveDuelAvatarPath(student.avatarPath)]));
     duelRosterClassroomId = classroom.id;
     els.duelRosterOverlay.classList.add("hidden");
     renderDuelTeamInputs();

@@ -39,7 +39,7 @@ function getStudentLevel(student) {
 }
 
 function distributeBalanced(classroom, groupCount) {
-  const students = getPresentStudents(classroom).map((student) => ({ name: student.name.trim(), avatarPath: resolveRosterAvatarPath(student.avatarPath), level: getStudentLevel(student), hudScore: effectiveScore(student), score: effectiveScore(student) }))
+  const students = getPresentStudents(classroom).map((student) => ({ name: student.name.trim(), avatarPath: window.TeacherControl?.getStudentAvatarPath?.(student) || resolveRosterAvatarPath(student.avatarPath), level: getStudentLevel(student), hudScore: effectiveScore(student), score: effectiveScore(student) }))
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "tr", { sensitivity: "base" }));
   return window.TeamBalance.distribute(students, groupCount);
 }

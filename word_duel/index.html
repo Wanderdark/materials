@@ -6,6 +6,7 @@
 <title>WORD TOURNAMENT</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="../word_master/questions.js"></script>
+<link rel="stylesheet" href="records.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
@@ -1345,6 +1346,8 @@ body.lite-mode #duel-lite-mode-button { border-color:#f4a940; color:#f4a940; bac
     <div class="wc-btns">
       <button class="wc-btn wc-start"    onclick="showStudentSelect()">▶ &nbsp;START</button>
       <button class="wc-btn wc-tournament" onclick="showTournamentSelect()">TOURNAMENT CHART</button>
+      <button class="wc-btn wc-records" data-records-menu="hall" onclick="WordDuelRecords.open('hall')">HALL OF FAME</button>
+      <button class="wc-btn wc-review" data-records-menu="wrong" onclick="WordDuelRecords.open('wrong')">DIFFICULT WORDS</button>
       <button class="wc-btn wc-tutorial" onclick="showTutorial()">?  &nbsp;TUTORIAL</button>
     </div>
   </div>
@@ -1735,6 +1738,7 @@ let _isCurrentImgCard  = false;
 let _imgCardWord       = '';
 let _imgReadyPending   = false;
 let _currentEntry      = null;
+let _recordsEntry      = null;
 let _pendingRevealCb   = null;
 let _easyDeck       = [];
 let _easyDeckIdx    = 0;
@@ -2224,6 +2228,9 @@ function simultaneousChoice(who) {
 }
 
 function applySimultaneousChoice(who) {
+  const wrongPlayers = [0, 1].filter(pl => who !== 'both' && who !== (pl === 0 ? 'p1' : 'p2'));
+  window.WordDuelRecords?.recordWrong(_recordsEntry, wrongPlayers.map(pl => playerNames[pl]),
+    _wdImportedRosterClassroomId || window.TeacherControl?.getActiveClassroomId?.() || '');
   document.getElementById('sim-choice-overlay').style.display = 'none';
   [0, 1].forEach(pl => {
     const correct = who === 'both' || who === (pl === 0 ? 'p1' : 'p2');
@@ -2524,6 +2531,7 @@ function setCard(animate, silent) {
   if (freezeState && activePl === freezeState.frozenPl) activePl = 1 - freezeState.frozenPl;
   if (currentIdx >= deck.length) { deck = freshDeck(); currentIdx = 0; }
   const entry   = deck[currentIdx];
+  _recordsEntry = entry;
   const word    = entry[2];
   const imgPath = entry[6] || null;
   const wrap    = document.getElementById('card-wrap');
@@ -2543,6 +2551,7 @@ function setCard(animate, silent) {
     if (isImgTurn) {
       if (fairFinishState) fairFinishState.pendingImagePl = null;
       const easyEntry = _easyImgPool[_easyImgIdx % _easyImgPool.length];
+      _recordsEntry = easyEntry;
       _easyImgIdx++;
       const ePath = easyEntry[6];
       _isCurrentImgCard = true;
@@ -2576,6 +2585,7 @@ function setCard(animate, silent) {
       if (useEasy) {
         const eIdx = _easyDeckIdx % _easyDeck.length;
         _currentEntry = _easyDeck[eIdx];
+        _recordsEntry = _currentEntry;
         _easyDeckIdx++;
         displayWord = _easyDeck[eIdx][2];
         displayDiff = _easyDeck[eIdx][4];
@@ -2983,6 +2993,8 @@ function handleAnswer(correct) {
     return;
   }
   if (_spamLocked[activePl]) return;
+  if (!correct) window.WordDuelRecords?.recordWrong(_recordsEntry, [playerNames[activePl]],
+    _wdImportedRosterClassroomId || window.TeacherControl?.getActiveClassroomId?.() || '');
   if (activePl === 0 && duelMatchTimerArmed) startDuelMatchTimer();
 
   duelWrongCounts[activePl] = Math.max(0, duelWrongCounts[activePl] + (correct ? -1 : 1));
@@ -3438,10 +3450,10 @@ function _resolveDuelStudentProfile(name) {
   const classrooms = window.TeacherControl?.getClassrooms?.() || [];
   const student = classrooms.flatMap(classroom => classroom.roster || []).find(item => _wdRosterNameKey(item?.name) === key)
     || _importedRosterStudents.find(item => _wdRosterNameKey(item?.name) === key);
-  if (!student?.avatarPath) return null;
-  const avatarPath = /^(?:https?:|file:|data:|\/)/i.test(student.avatarPath)
+  if (!student) return null;
+  const avatarPath = window.TeacherControl?.getStudentAvatarPath?.(student) || (/^(?:https?:|file:|data:|\/)/i.test(student.avatarPath)
     ? student.avatarPath
-    : '../func_presenter/' + String(student.avatarPath).replace(/^\.\//, '');
+    : student.avatarPath ? '../func_presenter/' + String(student.avatarPath).replace(/^\.\//, '') : '');
   return {
     ...student,
     level: window.TeacherControl?.getStudentLevel?.(student) || 1,
@@ -3547,6 +3559,9 @@ function showStudentSelect() {
   document.getElementById('screen-student-select').classList.remove('hidden');
 }
 function showTournamentSelect() {
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
   _ssMode = 'tournament';
   _loadTournamentState();
   document.getElementById('screen-welcome').classList.add('hidden');
@@ -3990,6 +4005,7 @@ function _tournamentAvatarSlug(name) {
 function _tournamentAvatarPaths(name) {
   const profile = _resolveDuelStudentProfile(name);
   if (profile?.avatarPath) {
+    if (/\/avatar_outline(?:_female)?\.webp(?:[?#].*)?$/i.test(profile.avatarPath)) return [profile.avatarPath];
     const fileName = String(profile.avatarPath).replace(/\\/g, '/').split('/').pop().split(/[?#]/)[0];
     if (/^[a-z0-9_-]+\.webp$/i.test(fileName)) {
       const legacy = '../func_presenter/images/avatars/v2/' + fileName;
@@ -4412,5 +4428,6 @@ function openSettings() {
   load(); buildGrades(); buildUnits(); buildDifficulties();
 })();
 </script>
+<script src="records.js"></script>
 </body>
 </html>

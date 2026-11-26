@@ -40,7 +40,7 @@
     const students = getPresentStudents(classroom).map((student) => ({
       id: student.id || "",
       name: String(student.name).trim(),
-      avatarPath: resolveAvatarPath(student.avatarPath),
+      avatarPath: window.TeacherControl?.getStudentAvatarPath?.(student) || resolveAvatarPath(student.avatarPath),
       level: getStudentLevel(student),
       hudScore: effectiveScore(student),
       balanceScore: effectiveScore(student)
