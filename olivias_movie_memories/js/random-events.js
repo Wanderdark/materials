@@ -2,7 +2,7 @@
   window.LeagueListening = window.LeagueListening || {};
   const EVENTS = Object.freeze([
     { id: "complete-silence", unlockAt: 12, name: "COMPLETE SILENCE", description: "The video has NO SOUND" },
-    { id: "slow-time", unlockAt: 0, name: "SLOW TIME", description: "This video plays slower." },
+    { id: "one-shot", unlockAt: 0, name: "ONE LIFE", description: "One chance. Watch carefully! No regular video replay." },
     { id: "rapid-time", unlockAt: 3, name: "RAPID TIME", description: "This video plays faster." },
     { id: "hidden-word", unlockAt: 6, name: "HIDDEN WORD", description: "The answer words are hidden! Click to reveal one word. Click it again to answer. Opening another word hides the previous one." },
     { id: "double-jeopardy", unlockAt: 9, name: "DOUBLE JEOPARDY", description: "CORRECT : YOU and TEAM get DOUBLE points\nWRONG : TEAM LOSES 100 points.\nRefuse to play normally." }
@@ -146,7 +146,7 @@
     function startPlayback(baseRate = 1, slowTimeJoker = false) {
       effectsPlaying = true;
       els.video.muted = current?.id === "complete-silence" || originalMuted;
-      els.video.playbackRate = current?.id === "slow-time" ? .7 : current?.id === "rapid-time" ? (slowTimeJoker ? 1 : 1.3) : baseRate;
+      els.video.playbackRate = current?.id === "rapid-time" ? (slowTimeJoker ? 1 : 1.3) : baseRate;
     }
     function suspendPlayback() {
       effectsPlaying = false;
@@ -181,7 +181,7 @@
       recordVideoCompletion() { progress?.complete(); },
       getCompletedVideoCount: getCompleted,
       getEventId: () => current?.id || "",
-      hasSpeedEvent: () => current?.id === "slow-time" || current?.id === "rapid-time" };
+      hasSpeedEvent: () => current?.id === "rapid-time" };
   }
   Object.assign(window.LeagueListening, { createRandomEventPicker, createRandomEventController, createRandomEventProgress });
 })();

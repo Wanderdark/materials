@@ -40,6 +40,7 @@ Do not rewrite files through PowerShell.
 
 * Always prefer apply\_patch.
 * Always tell the user which files you will touch for the current task.
+* Do not ask for confirmation before ordinary repository edits already authorized by the user's request. Announce the affected files and proceed.
 * deneme maksatlı browser açtığında oyunun sesini mute moduna al. kullanıcı deneme kaynaklı müzik sesi duymak istemiyor.
 * Don't take backup yourself.
 * Never rewrite an entire file for a small change.

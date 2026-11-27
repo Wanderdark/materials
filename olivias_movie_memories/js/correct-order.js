@@ -16,13 +16,18 @@
     }));
     return lines.every((line) => line.text) ? lines : [];
   }
+  function hasDistinctCorrectOrderLines(lines) {
+    const texts = lines.map(line => line.text.normalize("NFKC").toLowerCase().replace(/[’'‘]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim());
+    return new Set(texts).size === texts.length;
+  }
   function correctOrderPreference(item) {
-    const preference = [4, 5, 3, 2].indexOf(getCorrectOrderLines(item).length);
+    const lines = getCorrectOrderLines(item);
+    const preference = hasDistinctCorrectOrderLines(lines) ? [4, 5, 3, 2].indexOf(lines.length) : -1;
     return preference < 0 ? Infinity : preference;
   }
   function createCorrectOrderQuestion(item) {
     const lines = getCorrectOrderLines(item);
-    if (![2, 3, 4, 5].includes(lines.length)) return null;
+    if (![2, 3, 4, 5].includes(lines.length) || !hasDistinctCorrectOrderLines(lines)) return null;
     const choices = [...lines];
     for (let index = choices.length - 1; index > 0; index -= 1) {
       const swap = Math.floor(Math.random() * (index + 1));
