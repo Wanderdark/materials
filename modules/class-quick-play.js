@@ -118,7 +118,15 @@
     if (!active || !event.target.closest(transferSelector)) return;
     event.preventDefault(); event.stopImmediatePropagation();
   }, true);
-  window.ClassQuickPlay = Object.freeze({ register, createTeams, clear, isActive: () => active });
+  function start(total, config) {
+    if (studentEntry()) return;
+    const teams = createTeams(total, config.teamCount());
+    active = true;
+    config.apply(teams);
+    watchTransfers();
+    return teams;
+  }
+  window.ClassQuickPlay = Object.freeze({ register, createTeams, start, clear, isActive: () => active });
   if (!legacy) return;
   function attachLegacy() {
     if (studentEntry()) return;

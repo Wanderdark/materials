@@ -113,6 +113,7 @@
   let duelReadyOverlayTimer = null;
   let duelRosterClassroomId = "";
   let duelPlayerAvatars = new Map();
+  const duelRosterSelections = new Map();
   const KARAOKE_LINE_LEAD = 2;
   let climaxMoments = [];        // {at, duration} — mp3/video timeline'ı için
   let karaokeClimaxMoments = []; // {at, duration} — karaoke videosunun kendi timeline'ı için
@@ -364,6 +365,7 @@
     duelRoundNumber = 1;
     duelRosterClassroomId = "";
     duelPlayerAvatars = new Map();
+    duelRosterSelections.clear();
     clearDuelPenalty();
     if (duelReadyOverlayTimer) clearTimeout(duelReadyOverlayTimer);
     duelReadyOverlayTimer = null;
@@ -396,6 +398,66 @@
     renderDuelReadyTeams();
   });
 
+  const duelRosterNameKey = name => String(name || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("tr-TR");
+
+  function openDuelSlotRoster(team, index, originButton) {
+    if (String(duelTeams[team][index] || "").trim()) return;
+    const teacher = window.TeacherControl;
+    if (duelRosterClassroomId && duelRosterClassroomId !== teacher?.getActiveClassroomId?.() && duelTeams.flat().some(name => duelRosterSelections.has(duelRosterNameKey(name)))) {
+      els.duelSetupMessage.textContent = "Clear the selected students before changing classrooms.";
+      return;
+    }
+    const excludeStudent = student => duelTeams.flat().some(name => duelRosterNameKey(name) === duelRosterNameKey(student.name));
+    teacher?.openStudentRosterPicker?.({
+      originButton,
+      excludeStudent,
+      onSelect(student, classroomId) {
+        if (String(duelTeams[team][index] || "").trim() || excludeStudent(student)) return;
+        if (duelRosterClassroomId !== classroomId) {
+          duelRosterSelections.clear();
+          duelPlayerAvatars.clear();
+        }
+        duelRosterClassroomId = classroomId;
+        duelTeams[team][index] = student.name.trim();
+        duelRosterSelections.set(duelRosterNameKey(student.name), student.id);
+        duelPlayerAvatars.set(duelRosterNameKey(student.name), teacher.getStudentAvatarPath(student));
+        duelFinalScoresTransferred = false;
+        renderDuelTeamInputs();
+        els.duelSetupMessage.textContent = "Teacher HUD students linked to the selected classroom.";
+      }
+    });
+  }
+
+  function validateDuelRosterAssignments() {
+    if (!duelTeams.flat().some(name => duelRosterSelections.has(duelRosterNameKey(name)))) return true;
+    const teacher = window.TeacherControl;
+    if (!teacher?.isActiveClassroomLocked?.() || teacher.getActiveClassroomId() !== duelRosterClassroomId) {
+      openDuelSetup();
+      els.duelSetupMessage.textContent = "Restore the selected Teacher HUD classroom before starting.";
+      return false;
+    }
+    const room = teacher.getClassrooms().find(item => item.id === duelRosterClassroomId);
+    const absent = new Set(room?.attendanceDate === rosterTodayKey() ? room.absentStudentIds || [] : []);
+    const banned = new Set(teacher.getDisqualifiedStudentIds?.(duelRosterClassroomId) || []);
+    const seen = new Set();
+    let changed = false;
+    duelTeams = duelTeams.map(team => team.filter(name => {
+      const id = duelRosterSelections.get(duelRosterNameKey(name));
+      if (!id) return true;
+      if (seen.has(id) || absent.has(id) || banned.has(id) || !room?.roster.some(student => student.id === id && duelRosterNameKey(student.name) === duelRosterNameKey(name))) {
+        changed = true;
+        return false;
+      }
+      seen.add(id);
+      return true;
+    }));
+    if (changed) {
+      openDuelSetup();
+      els.duelSetupMessage.textContent = "Unavailable students were removed. Check your teams before starting.";
+    }
+    return !changed;
+  }
+
   function renderDuelTeamInputs() {
     els.duelTeamInputs.innerHTML = "";
     [0, 1].forEach((team) => {
@@ -419,8 +481,24 @@
         input.className = "duel-student-input";
         input.placeholder = "Student name";
         input.value = name;
-        input.addEventListener("input", () => { duelTeams[team][index] = input.value; });
-        column.appendChild(input);
+        const row = document.createElement("div");
+        row.className = "duel-student-row";
+        const roster = document.createElement("button");
+        roster.type = "button";
+        roster.className = "duel-slot-roster";
+        roster.textContent = "👥";
+        roster.title = "Choose from locked roster";
+        roster.setAttribute("aria-label", roster.title);
+        roster.hidden = !!name.trim() || isStudentMode;
+        roster.addEventListener("click", () => openDuelSlotRoster(team, index, roster));
+        input.addEventListener("input", () => {
+          duelRosterSelections.delete(duelRosterNameKey(duelTeams[team][index]));
+          duelTeams[team][index] = input.value;
+          duelFinalScoresTransferred = false;
+          roster.hidden = !!input.value.trim() || isStudentMode;
+        });
+        row.append(input, roster);
+        column.appendChild(row);
       });
       els.duelTeamInputs.appendChild(column);
     });
@@ -444,8 +522,9 @@
   function cleanDuelTeams() { duelTeams = duelTeams.map((team) => team.map((name) => String(name || "").trim()).filter(Boolean)); }
 
   function showTempoPicker() {
+    if (!validateDuelRosterAssignments()) return;
     cleanDuelTeams();
-    if (!duelTeams[0].length || !duelTeams[1].length) { els.duelSetupMessage.textContent = "Add at least one student to both teams."; return; }
+    if (!duelTeams[0].length || !duelTeams[1].length) { openDuelSetup(); els.duelSetupMessage.textContent = "Add at least one student to both teams."; return; }
     els.duelSetupSubtitle.textContent = "Choose the tempo for this team duel.";
     els.duelTeamInputs.classList.add("hidden");
     els.duelTempoPicker.classList.remove("hidden");
@@ -496,8 +575,9 @@
   }
 
   function startDuel() {
+    if (!validateDuelRosterAssignments()) return;
     cleanDuelTeams();
-    if (!duelTeams[0].length || !duelTeams[1].length) { els.duelSetupMessage.textContent = "Add at least one student to both teams."; return; }
+    if (!duelTeams[0].length || !duelTeams[1].length) { openDuelSetup(); els.duelSetupMessage.textContent = "Add at least one student to both teams."; return; }
     duelReady = true;
     duelScores = [0, 0];
     duelStudentScores = duelTeams.map((team) => team.map(() => 0));
@@ -595,7 +675,7 @@
   function transferDuelFinalScores() {
     if (duelFinalScoresTransferred || !duelRosterClassroomId || typeof window.TeacherControl?.awardFinalPoints !== "function") return;
     const pointsPerStar = duelRoundNumber > 2 ? 2 : 1;
-    const awards = getDuelFinalAwards().filter((award) => award.name && award.stars > 0).map((award) => ({ name: award.name, points: award.stars * pointsPerStar }));
+    const awards = getDuelFinalAwards().filter((award) => award.name && award.stars > 0).map((award) => ({ name: award.name, studentId: duelRosterSelections.get(duelRosterNameKey(award.name)), points: award.stars * pointsPerStar }));
     const result = window.TeacherControl.awardFinalPoints(awards, duelRosterClassroomId);
     if (!result?.awarded?.length) { ToastManager.show("NO MATCHING ROSTER STUDENTS FOUND", "warn", 3000); return; }
     duelFinalScoresTransferred = true;
@@ -682,6 +762,8 @@
       { previousTeams: duelTeams }).map(team => team.map(student => String(student.name).trim()));
     duelPlayerAvatars = new Map(sorted
       .map((student) => [String(student.name).trim().toLocaleLowerCase("tr-TR"), window.TeacherControl?.getStudentAvatarPath?.(student) || resolveDuelAvatarPath(student.avatarPath)]));
+    duelRosterSelections.clear();
+    sorted.forEach(student => duelRosterSelections.set(duelRosterNameKey(student.name), student.id));
     duelRosterClassroomId = classroom.id;
     els.duelRosterOverlay.classList.add("hidden");
     renderDuelTeamInputs();

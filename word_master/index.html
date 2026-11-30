@@ -2312,6 +2312,9 @@
   .std-slot:hover{background:rgba(26,42,108,.7);border-color:rgba(255,215,0,.3)}
   .std-slot.active{border-color:var(--gold);background:rgba(255,215,0,.1);box-shadow:0 0 10px rgba(255,215,0,.12)}
   .std-slot.is-empty .stdt{opacity:.22}
+  .std-slot:not(.is-empty) > .wm-slot-roster{display:none}
+  .wm-slot-roster{position:absolute;right:7px;top:0;bottom:0;margin:auto 0;transform:none;display:grid;place-items:center;width:30px;height:28px;box-sizing:border-box;border:0;background:none;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0}
+  .wm-slot-roster::after{content:"+";position:absolute;top:-2px;right:-1px;color:#ffd84d;font:900 14px/1 Arial,sans-serif;pointer-events:none}
   /* Pair (🔗) stili — aynı grupta kalması gereken öğrenciler */
   .std-swap-col{display:flex;flex-direction:column;gap:6px;align-items:center}
   .std-swap-hdr{min-height:25px;margin-bottom:4px}
@@ -3794,6 +3797,7 @@ function _ui() {
 
 /* ── DIFFICULTY ── */
 function startGameDirect() {
+  if (!validateWmRosterAssignments()) { backToWmStudents(); return; }
   if(!window.wmFriendMode && !wmContentSelectionConfirmed) { showWmContentSelection(); return; }
   stopMainMenu();
   stopDiffMusic();
@@ -5520,6 +5524,7 @@ let STD_SLOTS = 6; // groupCount=2 → 9, groupCount=3 → 6 (applyGroupCountUI 
 let studentInputs   = [0,1,2].map(() => new Array(STD_SLOTS).fill(''));
 let groupStudents   = [[],[],[]];
 let importedRosterClassroomId = '';
+const wmRosterSelections = new Map();
 let finalStarsTransferred = false;
 let studentIndex    = [0,0,0];
 
@@ -5537,6 +5542,75 @@ let stdNumMode         = false;
 function getActiveStudentsPool() { return []; }
 
 /* ── Grup kolonu oluştur ── */
+const wmRosterNameKey = name => String(name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+
+const wmSelectedRosterNames = () => grpIdxs().flatMap(gi => studentInputs[gi].filter((name, si) => _slotRevealed[gi][si] && name.trim()));
+
+function openWmSlotRoster(gi, si, originButton) {
+  if (studentInputs[gi][si].trim() && _slotRevealed[gi][si]) return;
+  const teacher = window.TeacherControl;
+  const classroomId = teacher?.getActiveClassroomId?.();
+  if (importedRosterClassroomId && importedRosterClassroomId !== classroomId && wmSelectedRosterNames().length) {
+    showToast('Clear the selected students before changing classrooms.');
+    return;
+  }
+  const excludeStudent = student => wmSelectedRosterNames().some(name => wmRosterNameKey(name) === wmRosterNameKey(student.name));
+  document.querySelector('#student-overlay .std-kb-wrap').hidden = true;
+  teacher?.openStudentRosterPicker?.({
+    originButton,
+    excludeStudent,
+    onSelect: (student, selectedClassroomId) => {
+      if ((studentInputs[gi][si].trim() && _slotRevealed[gi][si]) || excludeStudent(student)) return;
+      if (importedRosterClassroomId !== selectedClassroomId) wmRosterSelections.clear();
+      importedRosterClassroomId = selectedClassroomId;
+      studentInputs[gi][si] = student.name.trim();
+      wmRosterSelections.set(wmRosterNameKey(student.name), student.id);
+      _slotRevealed[gi][si] = true;
+      finalStarsTransferred = false;
+      renderStudentColumns();
+      selectStdField(gi, si);
+      document.querySelector('#student-overlay .std-kb-wrap').hidden = true;
+      updateFinalStarsTransferButton();
+    }
+  });
+}
+
+function validateWmRosterAssignments() {
+  if (!wmSelectedRosterNames().some(name => wmRosterSelections.has(wmRosterNameKey(name)))) return true;
+  const teacher = window.TeacherControl;
+  if (!teacher?.isActiveClassroomLocked?.() || teacher.getActiveClassroomId() !== importedRosterClassroomId) {
+    showToast('Restore the selected Teacher HUD classroom before starting.');
+    return false;
+  }
+  const classroom = teacher.getClassrooms().find(item => item.id === importedRosterClassroomId);
+  const absent = new Set(classroom?.attendanceDate === rosterTodayKey() ? classroom.absentStudentIds || [] : []);
+  const banned = new Set(teacher.getDisqualifiedStudentIds?.(importedRosterClassroomId) || []);
+  const assigned = new Set();
+  let changed = false;
+  grpIdxs().forEach(gi => studentInputs[gi].forEach((name, si) => {
+    const id = wmRosterSelections.get(wmRosterNameKey(name));
+    if (!id || !_slotRevealed[gi][si]) return;
+    if (assigned.has(id)) {
+      studentInputs[gi][si] = '';
+      _slotRevealed[gi][si] = false;
+      changed = true;
+      return;
+    }
+    assigned.add(id);
+    if (id && (!classroom?.roster.some(student => student.id === id && wmRosterNameKey(student.name) === wmRosterNameKey(name)) || absent.has(id) || banned.has(id))) {
+      studentInputs[gi][si] = '';
+      _slotRevealed[gi][si] = false;
+      wmRosterSelections.delete(wmRosterNameKey(name));
+      changed = true;
+    }
+  }));
+  if (changed) {
+    renderStudentColumns();
+    showToast('Roster or attendance changed. Please check the teams.');
+  }
+  return !changed;
+}
+
 function buildStdGroupCol(gi) {
   const COLORS  = ['hdr-a','hdr-b','hdr-c'];
   const col = document.createElement('div');
@@ -5565,6 +5639,17 @@ function buildStdGroupCol(gi) {
     cur.className = 'std-cursor';
     slot.appendChild(txt);
     slot.appendChild(cur);
+    if (!window.wmFriendMode && !window.ClassQuickPlay?.isActive()) {
+      const roster = document.createElement('button');
+      roster.type = 'button';
+      roster.className = 'wm-slot-roster';
+      roster.textContent = '👥';
+      roster.title = 'Choose from locked roster';
+      roster.setAttribute('aria-label', roster.title);
+      roster.onclick = event => { event.stopPropagation(); openWmSlotRoster(gi, si, roster); };
+      roster.ondblclick = event => event.stopPropagation();
+      slot.appendChild(roster);
+    }
     col.appendChild(slot);
   }
   return col;
@@ -5655,6 +5740,7 @@ function importRosterClass(classroomId) {
     .find(item => item.id === classroomId);
   if(!classroom) return;
   importedRosterClassroomId = classroomId;
+  wmRosterSelections.clear();
 
   const absentIds = classroom.attendanceDate === rosterTodayKey()
     ? new Set(classroom.absentStudentIds || [])
@@ -5934,7 +6020,7 @@ function transferFinalStarsToRoster() {
   const pointsPerStar = roundNumber > 2 ? 2 : 1;
   const awards = getFinalStudentStarAwards()
     .filter(award => award.name && award.stars > 0)
-    .map(award => ({ name: award.name, points: award.stars * pointsPerStar }));
+    .map(award => ({ name: award.name, studentId: wmRosterSelections.get(wmRosterNameKey(award.name)), points: award.stars * pointsPerStar }));
   const result = awardFinalPoints(awards, importedRosterClassroomId);
   if(!result?.awarded?.length) {
     showToast('No matching roster students were found.');
@@ -6017,12 +6103,18 @@ function _renderAutoLeaderboard() {
 }
 
 function applyStudentsAndContinue() {
+  if (!validateWmRosterAssignments()) return;
+  const selected = (name, gi, si) => name.trim() !== '' && _slotRevealed[gi][si] === true;
+  if (!window.wmFriendMode && grpIdxs().some(gi => !studentInputs[gi].some((name, si) => selected(name, gi, si)))) {
+    showToast('Choose at least one student for each team.');
+    return;
+  }
   document.querySelectorAll('.score-name').forEach((el, i) => {
     el.textContent = groupNames[i].trim() || ('GRUP ' + (i+1));
   });
   // Sadece reveal edilmiş (görünür) ve dolu slotları dahil et
   const activeFilter = (n, gi, si) =>
-    n.trim() !== '' && (!_silentDistributed || _slotRevealed[gi][si] === true);
+    selected(n, gi, si);
   grpIdxs().forEach(gi => {
     groupStudents[gi]   = studentInputs[gi].filter((n, si) => activeFilter(n, gi, si));
     studentIndex[gi]    = 0;

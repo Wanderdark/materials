@@ -39,7 +39,7 @@ function getStudentLevel(student) {
 }
 
 function distributeBalanced(classroom, groupCount) {
-  const students = getPresentStudents(classroom).map((student) => ({ name: student.name.trim(), avatarPath: window.TeacherControl?.getStudentAvatarPath?.(student) || resolveRosterAvatarPath(student.avatarPath), level: getStudentLevel(student), hudScore: effectiveScore(student), score: effectiveScore(student) }))
+  const students = getPresentStudents(classroom).map((student) => ({ id: student.id || "", name: student.name.trim(), avatarPath: window.TeacherControl?.getStudentAvatarPath?.(student) || resolveRosterAvatarPath(student.avatarPath), level: getStudentLevel(student), hudScore: effectiveScore(student), score: effectiveScore(student) }))
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "tr", { sensitivity: "base" }));
   return window.TeamBalance.distribute(students, groupCount);
 }
@@ -55,6 +55,7 @@ function getRosterPointAwards(groups, ratio) {
     const groupTopScore = Math.max(...students.map((student) => Number(student.score) || 0));
     return students.map((student) => ({
       name: student.name,
+      studentId: student.id || undefined,
       points: Math.floor((Number(student.score) || 0) / ratio.gamePoints) * ratio.rosterPoints + teamBonus +
         ((Number(student.score) || 0) === groupTopScore ? 2 : 0) +
         ((Number(student.score) || 0) === overallTopScore ? 2 : 0)

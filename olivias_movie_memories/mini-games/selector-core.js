@@ -16,7 +16,7 @@
     return result;
   };
   const progressKey = "oliviasMovieMemoriesMiniGameProgressV1";
-  let progress = { original: 0, vault: 0, cups: 0 };
+  let progress = { original: 0, vault: 0, cups: 0, pinball: 0 };
   try {
     const saved = JSON.parse(localStorage.getItem(progressKey) || "{}");
     Object.keys(progress).forEach(id => { if (Number.isSafeInteger(saved?.[id]) && saved[id] >= 0) progress[id] = saved[id]; });
@@ -46,6 +46,8 @@
     document.body.append(root);
     const arena = root.querySelector(".cm-arena"), status = root.querySelector(".cm-status"), startButton = root.querySelector(".cm-start");
     const clock = root.querySelector(".cm-clock"), ring = root.querySelector(".cm-clock-line");
+    const pointsPreview = document.createElement("div"); pointsPreview.className = "cm-points-preview"; pointsPreview.hidden = true;
+    root.querySelector(".cm-header").after(pointsPreview);
     let callback = null, played = null, available = [], slots = [], stage = 0;
     let active = false, started = false, settling = false, deadline = 0, clockFrame = 0, restoreFocus = null;
     let timers = new Set(), animations = new Set(), cleanups = [], timeoutAction = null, sessionId = 0;
@@ -72,16 +74,23 @@
     }
     function show(ids, onChoose, used = null, chaosStage = 0, rules = {}) {
       cancel();
-      available = types.filter(type => ids.includes(type.id));
+      available = types.filter(type => ids.includes(type.id)).map(type => ({ ...type, points: rules.points?.[type.id] }));
       if (!available.length) { onChoose(null); return; }
       restoreFocus = document.activeElement;
       active = true; callback = onChoose; stage = chaosStage; played = rules.playedEnabled ? used : null;
       if (played && available.every(type => played.has(type.id))) played.clear();
       const mysteries = rules.mysteryChance > 0 && Math.random() < rules.mysteryChance ? new Set(shuffle(available.filter(type => !played?.has(type.id))).slice(0, 2).map(type => type.id)) : new Set();
       slots = (stage >= 1 ? shuffle(types) : [...types]).map(type => ({ ...type,
-        available: ids.includes(type.id), played: Boolean(played?.has(type.id)), mystery: mysteries.has(type.id)
+        available: ids.includes(type.id), played: Boolean(played?.has(type.id)), mystery: mysteries.has(type.id), points: rules.points?.[type.id]
       }));
       started = settling = false;
+      pointsPreview.hidden = !rules.points;
+      pointsPreview.replaceChildren(...(rules.points ? slots.map(slot => {
+        const card = document.createElement("div"); card.className = "cm-points-item" + (slot.available ? "" : " is-unavailable");
+        const name = document.createElement("span"); name.textContent = label(slot);
+        const score = document.createElement("strong"); score.textContent = `+${slot.points}`;
+        card.append(name, score); return card;
+      }) : []));
       root.classList.toggle("cm-lite", lite());
       root.classList.toggle("cm-reduced", reduced());
       clock.hidden = true; status.textContent = "Ready when you are.";
@@ -121,6 +130,7 @@
       const finishingSession = sessionId;
       status.textContent = `${selection.random ? "RANDOM → " : ""}${chosen.label}`;
       status.style.setProperty("--chosen-color", chosen.color);
+      if (Number.isFinite(chosen.points)) status.textContent += ` · +${chosen.points} PTS`;
       const complete = () => {
         if (!active || !settling || sessionId !== finishingSession) return;
         const resume = callback;

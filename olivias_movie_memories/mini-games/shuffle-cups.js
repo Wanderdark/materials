@@ -3,16 +3,20 @@
   const L = window.LeagueListening;
   L.createCupsSelector = () => {
     const s = L.createMiniGameSession("cups", "SHUFFLE CUPS", "");
+    const shuffleSound = new Audio("assets/sounds/shuffle.mp3");
+    shuffleSound.loop = true;
+    function stopShuffleSound() { shuffleSound.pause(); shuffleSound.currentTime = 0; }
     s.root.querySelectorAll(".cm-kicker, .cm-hint").forEach(node => node.remove());
     let order = [], swapping = false;
     function pick(id) {
       if (!s.settle()) return;
+      stopShuffleSound();
       swapping = false;
       const selection = s.resolve(id);
       const winner = s.arena.querySelector(`[data-cup="${selection.type.id}"]`);
       s.arena.querySelectorAll(".cs-cup").forEach(cup => { cup.disabled = true; cup.classList.add("is-muted"); });
       winner.classList.remove("is-muted"); winner.classList.add("is-lifted", "is-winning");
-      winner.querySelector(".cs-token b").textContent = selection.type.symbol;
+      winner.querySelector(".cs-token b").textContent = Number.isFinite(selection.type.points) ? `+${selection.type.points}` : selection.type.symbol;
       winner.querySelector(".cs-prize-name").textContent = selection.type.label;
       s.startButton.hidden = true;
       s.finish(selection, 1500, winner.querySelector(".cs-token"));
@@ -20,6 +24,7 @@
     function shuffleRound(index, total, speed) {
       if (!s.active || s.settling || !swapping) return;
       if (index === total) {
+        stopShuffleSound();
         swapping = false;
         s.startButton.textContent = "PICK A CUP";
         s.status.textContent = "Trust your eyes. Choose a cup.";
@@ -27,6 +32,7 @@
         s.arena.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
         return;
       }
+      if (index === 0) shuffleSound.play().catch(() => {});
       const a = Math.floor(Math.random() * 4), b = (a + 1 + Math.floor(Math.random() * 3)) % 4;
       const first = s.arena.querySelector(`[data-cup="${order[a]}"]`), second = s.arena.querySelector(`[data-cup="${order[b]}"]`);
       const from = (a + .5) * 25, to = (b + .5) * 25;
@@ -45,6 +51,7 @@
       show(ids, callback, played, stage, rules = {}) {
         s.show(ids, callback, played, stage, rules);
         if (!s.active) return;
+        s.cleanup(stopShuffleSound);
         swapping = false;
         order = s.slots.map(slot => slot.id);
         s.arena.innerHTML = '<div class="cs-table"><div class="cs-spotlight"></div><div class="cs-cups"></div><div class="cs-positions"><span>1</span><span>2</span><span>3</span><span>4</span></div><div class="cs-table-edge"></div></div>';
@@ -54,7 +61,7 @@
           cup.type = "button"; cup.className = "cs-cup is-lifted" + (!slot.available ? " is-unavailable" : "");
           cup.dataset.cup = slot.id; cup.disabled = true; cup.style.left = `${(i + .5) * 25}%`; cup.style.setProperty("--prize-color", slot.color);
           cup.setAttribute("aria-label", `Cup: ${s.label(slot)}`);
-          cup.innerHTML = `<span class="cs-token"><b>${s.symbol(slot)}</b></span><strong class="cs-prize-name">${s.label(slot)}</strong><span class="cs-cover"><span class="cs-cup-star">✦</span></span>`;
+          cup.innerHTML = `<span class="cs-token"><b>${Number.isFinite(slot.points) ? `+${slot.points}` : s.symbol(slot)}</b></span><strong class="cs-prize-name">${s.label(slot)}</strong><span class="cs-cover"><span class="cs-cup-star">✦</span></span>`;
           cup.onclick = () => { if (!swapping) pick(slot.id); };
           cups.append(cup);
         });

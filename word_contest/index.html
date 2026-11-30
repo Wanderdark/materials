@@ -1594,6 +1594,9 @@
   }
   .std-slot.active{border-color:#4A8AF4;background:rgba(74,138,244,.14)}
   .std-slot.is-empty .stdt{opacity:.28}
+  .std-slot:not(.is-empty) > .wc-slot-roster{display:none}
+  .wc-slot-roster{position:absolute;right:3px;top:0;bottom:0;margin:auto 0;transform:none;display:grid;place-items:center;width:28px;height:24px;box-sizing:border-box;border:0;background:none;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:0}
+  .wc-slot-roster::after{content:"+";position:absolute;top:-2px;right:-1px;color:#ffd84d;font:900 13px/1 Arial,sans-serif;pointer-events:none}
   /* Pair (🔗) stili — aynı grupta kalması gereken öğrenciler */
   .std-swap-col{display:flex;flex-direction:column;gap:3px;align-items:center}
   .std-swap-hdr{min-height:56px;margin-bottom:2px}
@@ -2685,6 +2688,11 @@ let modalMode = '';
 
 /* ── DIFFICULTY ── */
 function setDifficulty(d) {
+  if (!validateWcRosterAssignments()) {
+    WcTransitions.hide('diff-overlay');
+    WcTransitions.show('student-overlay');
+    return;
+  }
   if(!window.wcFriendMode && !wcContentSelectionConfirmed) { showWcContentSelection(); return; }
   stopMainMenu();  // Ana menü müziğini kes
   stopDiffMusic();
@@ -3877,6 +3885,7 @@ let studentInputs   = [0,1,2].map(() => new Array(STD_SLOTS).fill(''));
 let groupStudents   = [[],[],[]];
 let studentIndex    = [0,0,0];
 let wcImportedRosterClassroomId = '';
+const wcRosterSelections = new Map();
 let wcFinalStarsTransferred = false;
 
 // Modül state
@@ -3891,6 +3900,75 @@ let activeStdSlot  = 0;
 let stdNumMode     = false;
 
 function getActiveStudentsPool() { return []; }
+
+const wcRosterNameKey = name => String(name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+
+const wcSelectedRosterNames = () => grpIdxs().flatMap(gi => studentInputs[gi].filter((name, si) => _slotRevealed[gi][si] && name.trim()));
+
+function openWcSlotRoster(gi, si, originButton) {
+  if (studentInputs[gi][si].trim() && _slotRevealed[gi][si]) return;
+  const teacher = window.TeacherControl;
+  const classroomId = teacher?.getActiveClassroomId?.();
+  if (wcImportedRosterClassroomId && wcImportedRosterClassroomId !== classroomId && wcSelectedRosterNames().length) {
+    showToast('Clear the selected students before changing classrooms.');
+    return;
+  }
+  const excludeStudent = student => wcSelectedRosterNames().some(name => wcRosterNameKey(name) === wcRosterNameKey(student.name));
+  document.querySelector('#student-overlay .std-kb-wrap').hidden = true;
+  teacher?.openStudentRosterPicker?.({
+    originButton,
+    excludeStudent,
+    onSelect: (student, selectedClassroomId) => {
+      if ((studentInputs[gi][si].trim() && _slotRevealed[gi][si]) || excludeStudent(student)) return;
+      if (wcImportedRosterClassroomId !== selectedClassroomId) wcRosterSelections.clear();
+      wcImportedRosterClassroomId = selectedClassroomId;
+      studentInputs[gi][si] = student.name.trim();
+      wcRosterSelections.set(wcRosterNameKey(student.name), student.id);
+      _slotRevealed[gi][si] = true;
+      wcFinalStarsTransferred = false;
+      _rebuildStdCols();
+      selectStdField(gi, si);
+      document.querySelector('#student-overlay .std-kb-wrap').hidden = true;
+      updateWcFinalStarsTransferButton();
+    }
+  });
+}
+
+function validateWcRosterAssignments() {
+  if (!wcSelectedRosterNames().some(name => wcRosterSelections.has(wcRosterNameKey(name)))) return true;
+  const teacher = window.TeacherControl;
+  if (!teacher?.isActiveClassroomLocked?.() || teacher.getActiveClassroomId() !== wcImportedRosterClassroomId) {
+    showToast('Restore the selected Teacher HUD classroom before starting.');
+    return false;
+  }
+  const classroom = teacher.getClassrooms().find(item => item.id === wcImportedRosterClassroomId);
+  const absent = new Set(classroom?.attendanceDate === wcRosterTodayKey() ? classroom.absentStudentIds || [] : []);
+  const banned = new Set(teacher.getDisqualifiedStudentIds?.(wcImportedRosterClassroomId) || []);
+  const assigned = new Set();
+  let changed = false;
+  grpIdxs().forEach(gi => studentInputs[gi].forEach((name, si) => {
+    const id = wcRosterSelections.get(wcRosterNameKey(name));
+    if (!id || !_slotRevealed[gi][si]) return;
+    if (assigned.has(id)) {
+      studentInputs[gi][si] = '';
+      _slotRevealed[gi][si] = false;
+      changed = true;
+      return;
+    }
+    assigned.add(id);
+    if (id && (!classroom?.roster.some(student => student.id === id && wcRosterNameKey(student.name) === wcRosterNameKey(name)) || absent.has(id) || banned.has(id))) {
+      studentInputs[gi][si] = '';
+      _slotRevealed[gi][si] = false;
+      wcRosterSelections.delete(wcRosterNameKey(name));
+      changed = true;
+    }
+  }));
+  if (changed) {
+    _rebuildStdCols();
+    showToast('Roster or attendance changed. Please check the teams.');
+  }
+  return !changed;
+}
 
 function wcRosterTodayKey() {
   const now = new Date();
@@ -3955,6 +4033,7 @@ function importWcRosterClass(classroomId) {
   selectStdField(0, 0);
 
   wcImportedRosterClassroomId = classroom.id;
+  wcRosterSelections.clear();
   wcFinalStarsTransferred = false;
   updateWcFinalStarsTransferButton();
   closeWcRosterClassPicker();
@@ -3997,7 +4076,7 @@ function transferWcFinalStarsToRoster() {
   const pointsPerStar = currentRound > 2 ? 2 : 1;
   const awards = wcFinalStarAwards()
     .filter((award) => award.name && award.stars > 0)
-    .map((award) => ({ name: award.name, points: award.stars * pointsPerStar }));
+    .map((award) => ({ name: award.name, studentId: wcRosterSelections.get(wcRosterNameKey(award.name)), points: award.stars * pointsPerStar }));
   const result = window.TeacherControl.awardFinalPoints(awards, wcImportedRosterClassroomId);
   if (result?.awarded?.length) {
     wcFinalStarsTransferred = true;
@@ -4030,6 +4109,17 @@ function buildStdGroupCol(gi) {
     cur.className = 'std-cursor';
     slot.appendChild(txt);
     slot.appendChild(cur);
+    if (!window.wcFriendMode && !window.ClassQuickPlay?.isActive()) {
+      const roster = document.createElement('button');
+      roster.type = 'button';
+      roster.className = 'wc-slot-roster';
+      roster.textContent = '👥';
+      roster.title = 'Choose from locked roster';
+      roster.setAttribute('aria-label', roster.title);
+      roster.onclick = event => { event.stopPropagation(); openWcSlotRoster(gi, si, roster); };
+      roster.ondblclick = event => event.stopPropagation();
+      slot.appendChild(roster);
+    }
     col.appendChild(slot);
   }
   return col;
@@ -4059,6 +4149,7 @@ function showStudentOverlay() {
   _pairNames         = new Set();
   studentInputs      = [0,1,2].map(() => new Array(STD_SLOTS).fill(''));
   wcImportedRosterClassroomId = '';
+  wcRosterSelections.clear();
   wcFinalStarsTransferred = false;
   updateWcFinalStarsTransferButton();
 
@@ -4464,11 +4555,17 @@ function publicClearAll() {
 }
 
 function applyStudentsAndContinue() {
+  if (!validateWcRosterAssignments()) return;
+  const selected = (name, gi, si) => name.trim() !== '' && _slotRevealed[gi][si] === true;
+  if (!window.wcFriendMode && grpIdxs().some(gi => !studentInputs[gi].some((name, si) => selected(name, gi, si)))) {
+    showToast('Choose at least one student for each team.');
+    return;
+  }
   document.querySelectorAll('.score-name').forEach((el, i) => {
     el.textContent = groupNames[i].trim() || ('GRUP ' + (i+1));
   });
   if(!window.ClassQuickPlay?.isActive()) localStorage.setItem('wc_public_students', JSON.stringify(studentInputs));
-  const activeFilter = (n, gi, si) => n.trim() !== '';
+  const activeFilter = (n, gi, si) => selected(n, gi, si);
   grpIdxs().forEach(gi => {
     groupStudents[gi]   = studentInputs[gi].filter((n, si) => activeFilter(n, gi, si));
     studentIndex[gi]    = 0;

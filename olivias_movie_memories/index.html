@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="mini-games/selector-core.css">
   <link rel="stylesheet" href="mini-games/challenge-vault.css">
   <link rel="stylesheet" href="mini-games/shuffle-cups.css">
+  <link rel="stylesheet" href="mini-games/pinball.css">
   <link rel="stylesheet" href="character-random.css">
   <link rel="stylesheet" href="transitions.css">
   <link rel="stylesheet" href="correct-order.css">
@@ -26,12 +27,13 @@
 </head>
 <body>
   <main class="app-shell">
-    <section id="setup-screen" class="screen setup-screen" aria-labelledby="setup-title">
+    <section id="entry-screen" class="screen entry-menu" hidden aria-labelledby="entry-title"><div class="entry-menu-card"><span class="entry-menu-mark" aria-hidden="true">▶</span><h1 id="entry-title">League of Listening</h1><div class="entry-menu-actions"><button id="entry-quick-play" class="primary-button" type="button">QUICK PLAY</button><button id="entry-custom-teams" class="secondary-button" type="button">CUSTOM TEAMS</button></div></div></section>
+    <section id="setup-screen" class="screen setup-screen" hidden aria-labelledby="setup-title">
       <div class="brand-lockup"><span class="brand-mark">▶</span><div><h1 id="setup-title">League of Listening</h1></div><p class="brand-credit"><span>Designed By</span> Adil Fırat Oktav</p></div>
       <div class="setup-grid">
         <article class="setup-card"><p class="eyebrow">1 · Groups</p><h2>Choose Team &amp; Grades</h2><div class="choice-row" role="group" aria-label="Number of teams"><button class="choice-button is-selected" type="button" data-group-count="2">2 Teams</button><button class="choice-button" type="button" data-group-count="3">3 Teams</button></div><div id="group-name-fields" class="group-name-fields"></div><fieldset id="grade-selection" class="grade-selection"><legend>CHOOSE GRADES</legend><label><input type="checkbox" data-video-grade value="5" checked> GRADE 5</label><label><input type="checkbox" data-video-grade value="6" checked> GRADE 6</label><label><input type="checkbox" data-video-grade value="7" checked> GRADE 7</label><label><input type="checkbox" data-video-grade value="8" checked> GRADE 8</label></fieldset></article>
         <article class="setup-card"><p class="eyebrow">2 · Roster</p><h2>Select players</h2><button id="open-roster-button" class="primary-button" type="button">👥 IMPORT ROSTER</button><div id="roster-status" class="status-note" aria-live="polite">No class selected yet.</div><div id="team-editor" class="team-editor"></div><div class="manual-student-row"><input id="manual-student-input" type="text" maxlength="36" placeholder="Add player name"><select id="manual-student-team" aria-label="Team for new player"></select><button id="add-student-button" class="secondary-button" type="button">ADD</button></div></article>
-        <article class="setup-card settings-card"><p class="eyebrow">3 · Mode</p><h2>Game settings</h2><label class="field-label" for="game-mode">Game mode</label><select id="game-mode"><option value="character">TRANSLATION</option><option value="correct-option">CORRECT OPTION</option><option value="correct-order">CORRECT ORDER</option><option value="omni" selected>MIXED</option></select><p class="muted">Translation, True/False, correct option and correct order modes mixed.</p><div id="teacher-playback-settings" class="teacher-playback-settings"><label class="teacher-setting"><span>CHAOS MODE</span><input id="chaos-enabled" type="checkbox" role="switch" checked><strong class="toggle-state">ON</strong></label><label class="teacher-setting"><span>EVIDENCE REPLAY</span><input id="evidence-enabled" type="checkbox" role="switch" checked><strong class="toggle-state">ON</strong></label><label class="teacher-setting"><span>LITE MODE</span><input id="lite-enabled" type="checkbox" role="switch"><strong class="toggle-state">OFF</strong></label></div><div class="rules-list" hidden><span>🎬 One regular replay, then teacher override</span><span>🃏 Two team jokers per round</span><span>⏱ Answer time: 20 seconds</span><span>💬 Without subtitles +200 · With subtitles +100</span></div><button id="start-game-button" class="primary-button start-button" type="button" disabled>START GAME <span>→</span></button></article>
+        <article class="setup-card settings-card"><p class="eyebrow">3 · Mode</p><h2>Game settings</h2><label class="field-label" for="game-mode">Game mode</label><select id="game-mode"><option value="character">TRANSLATION</option><option value="correct-option">CORRECT OPTION</option><option value="correct-order">CORRECT ORDER</option><option value="omni" selected>MIXED</option></select><p class="muted">Translation, True/False, correct option and correct order modes mixed.</p><div id="teacher-playback-settings" class="teacher-playback-settings"><label class="teacher-setting"><span>CHAOS MODE</span><input id="chaos-enabled" type="checkbox" role="switch" checked><strong class="toggle-state">ON</strong></label><label class="teacher-setting"><span>EVIDENCE REPLAY</span><input id="evidence-enabled" type="checkbox" role="switch" checked><strong class="toggle-state">ON</strong></label><label class="teacher-setting"><span>FIXED POINTS</span><input id="fixed-points-enabled" type="checkbox" role="switch"><strong class="toggle-state">OFF</strong></label><label class="teacher-setting"><span>LITE MODE</span><input id="lite-enabled" type="checkbox" role="switch"><strong class="toggle-state">OFF</strong></label></div><div class="rules-list" hidden><span>🎬 One regular replay, then teacher override</span><span>🃏 Two team jokers per round</span><span>⏱ Answer time: 20 seconds</span><span>💬 Without subtitles +200 · With subtitles +100</span></div><button id="start-game-button" class="primary-button start-button" type="button" disabled>START GAME <span>→</span></button></article>
       </div>
     </section>
 
@@ -76,6 +78,7 @@
   <script src="mini-games/selector-core.js"></script>
   <script src="mini-games/challenge-vault.js"></script>
   <script src="mini-games/shuffle-cups.js"></script>
+  <script src="mini-games/pinball.js"></script>
   <script src="mini-games/selector-menu.js"></script>
   <script src="js/character-popularity.js"></script>
   <script src="js/content-selector.js"></script>

@@ -13,6 +13,12 @@ function getVideoRating(item) {
   const rating = Number(item?.rating);
   return Number.isInteger(rating) && rating >= 1 && rating <= 10 ? rating : 1;
 }
+const mixedQuestionTypes = { translation: "translation", word: "missingword", "true-false": "truefalse", "correct-order": "correctorder" };
+function isMixedQuestionTypeAllowed(item, type) {
+  if (!Object.hasOwn(item, "questiontype")) return true;
+  const allowed = Array.isArray(item.questiontype) ? item.questiontype : [item.questiontype];
+  return allowed.some(value => typeof value === "string" && value.trim().toLowerCase() === mixedQuestionTypes[type]);
+}
 function createRandomItemPicker(items, options = {}) {
   if (window.__oliviasMovieMemoriesStudentMode) {
     const storageKey = "oliviasMovieMemoriesWatchedV1";
@@ -61,7 +67,8 @@ function createRandomItemPicker(items, options = {}) {
   const storageKey = window.__oliviasMovieMemoriesFriendMode ? "oliviasMovieMemoriesFriendHistoryV1" : "oliviasMovieMemoriesTeacherHistoryV1";
   const friendMode = Boolean(window.__oliviasMovieMemoriesFriendMode);
   const selectedGrades = Array.isArray(options.grades) ? new Set(options.grades.map(Number)) : null;
-  const playable = getPlayableItems(items).filter((item) => (!selectedGrades || (Array.isArray(item.grades) && item.grades.some((grade) => selectedGrades.has(Number(grade))))) && (!options.correctOrder || Number.isFinite(window.LeagueListening.correctOrderPreference(item))));
+  const playable = getPlayableItems(items).filter((item) => (!selectedGrades || (Array.isArray(item.grades) && item.grades.some((grade) => selectedGrades.has(Number(grade))))) && (!options.correctOrder || Number.isFinite(window.LeagueListening.correctOrderPreference(item))))
+    .filter(item => !options.omni || Object.keys(mixedQuestionTypes).some(type => isMixedQuestionTypeAllowed(item, type) && window.LeagueListening.canUseOmniType(item, type)));
   const priorityItems = playable
     .filter((item) => item.priority != null && String(item.priority).trim() !== "" && Number.isInteger(Number(item.priority)) && Number(item.priority) >= 0)
     .sort((left, right) => Number(left.priority) - Number(right.priority));
@@ -76,16 +83,19 @@ function createRandomItemPicker(items, options = {}) {
   };
   let shown = new Set();
   let priorityShown = new Set();
+  let shownVideoIds = new Set();
   let excluded = new Set();
   try {
     const history = JSON.parse(localStorage.getItem(storageKey) || "{}");
     shown = new Set(history.shown || []);
     priorityShown = new Set(history.priorityShown || []);
+    shownVideoIds = new Set([...(history.shownVideoIds || []), ...shown, ...priorityShown]);
     excluded = new Set(history.excluded || []);
   } catch (_) {}
   const saveHistory = () => localStorage.setItem(storageKey, JSON.stringify({
     shown: [...shown],
     priorityShown: [...priorityShown],
+    shownVideoIds: [...shownVideoIds],
     excluded: [...excluded]
   }));
   const availableRegularItems = () => regularItems.filter((item) => !excluded.has(item.id));
@@ -146,6 +156,15 @@ function createRandomItemPicker(items, options = {}) {
     return item;
   };
 
+  pick.canSelectCharacter = () => shownVideoIds.size >= 50;
+  pick.recordShown = (id) => {
+    if (!playable.some((item) => item.id === id) || excluded.has(id)) return false;
+    if (!shownVideoIds.has(id)) {
+      shownVideoIds.add(id);
+      try { saveHistory(); } catch (_) {}
+    }
+    return true;
+  };
   pick.complete = (id) => {
     const item = playable.find((candidate) => candidate.id === id);
     if (!item || excluded.has(id)) return;
@@ -169,12 +188,11 @@ function createRandomItemPicker(items, options = {}) {
   pick.hasPendingPriority = () => { if (correctOptionMode) { if (!ratingSelectionEnabled) return false; refillCorrectOptionPool(); return pool.some((item) => priorityItems.includes(item)); } refillRegularPool(); return priorityPool.length > 0; };
   pick.availableCharacterIds = () => {
     if (correctOptionMode) refillCorrectOptionPool(); else refillRegularPool();
-    return new Set((friendMode ? [...priorityPool, ...pool] : pool).flatMap((item) => Array.isArray(item.characterIds) ? item.characterIds : []));
+    return new Set([...priorityPool, ...pool].flatMap((item) => Array.isArray(item.characterIds) ? item.characterIds : []));
   };
   pick.pickForCharacter = (characterId) => {
-    if (!friendMode && ratingSelectionEnabled && pick.hasPendingPriority()) return pick();
     if (correctOptionMode) refillCorrectOptionPool(); else refillRegularPool();
-    const matchingItems = (friendMode ? [...new Set([...priorityPool, ...pool])] : pool).filter((item) => item.characterIds?.includes(characterId));
+    const matchingItems = [...new Set([...priorityPool, ...pool])].filter((item) => item.characterIds?.includes(characterId));
     const characterPriority = friendMode ? priorityItems.find((item) => matchingItems.includes(item)) : null;
     const highestRating = Math.max(...matchingItems.map(getVideoRating));
     const candidates = characterPriority ? [characterPriority] : ratingSelectionEnabled ? matchingItems.filter((item) => getVideoRating(item) === highestRating) : matchingItems;
@@ -183,7 +201,7 @@ function createRandomItemPicker(items, options = {}) {
     selectedCharacterVideoId = item.id;
     window.LeagueListening.recordCharacterSelection(characterId);
     pool = pool.filter((candidate) => candidate.id !== item.id);
-    if (friendMode) priorityPool = priorityPool.filter((candidate) => candidate.id !== item.id);
+    priorityPool = priorityPool.filter((candidate) => candidate.id !== item.id);
     return item;
   };
 
@@ -199,7 +217,7 @@ function createRandomItemPicker(items, options = {}) {
     };
     const omniCandidates = (type = options.correctOrder ? "correct-order" : undefined) => {
       refillRegularPool();
-      let candidates = [...priorityPool, ...pool].filter((item) => window.LeagueListening.canUseOmniType(item, type));
+      let candidates = [...priorityPool, ...pool].filter((item) => (!options.omni || isMixedQuestionTypeAllowed(item, type)) && window.LeagueListening.canUseOmniType(item, type));
       if (options.omni && !window.__oliviasMovieMemoriesFriendMode && type !== "correct-order") {
         const shorterItems = candidates.filter((item) => ![4, 5].includes(window.LeagueListening.getCorrectOrderLines(item).length));
         if (shorterItems.length) candidates = shorterItems;
@@ -225,7 +243,6 @@ function createRandomItemPicker(items, options = {}) {
       return takeOmniItem(omniCandidates(type)[0] || null);
     };
     pick.pickForCharacter = (characterId, type = options.correctOrder ? "correct-order" : undefined) => {
-      if (!friendMode && pick.hasPendingPriority(type)) return pick.pickForQuestionType(type);
       const matching = omniCandidates(type).filter((item) => item.characterIds?.includes(characterId));
       if (!matching.length) return null;
       const characterPriority = friendMode ? priorityItems.find((item) => matching.includes(item)) : null;

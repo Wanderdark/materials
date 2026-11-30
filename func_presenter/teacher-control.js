@@ -2097,6 +2097,94 @@
   window.addEventListener("resize", refitRosterCards);
   document.fonts?.addEventListener("loadingdone", refitRosterCards);
 
+  function openStudentRosterPicker({ excludeStudent = () => false, onSelect, originButton } = {}) {
+    const classroomId = getLockedClassroomId();
+    if (!classroomId || classroomId !== state.activeClassroomId || !hasSyncClassroomLock()) {
+      showToast("Lock a classroom from the Teacher HUD roster first.", "danger");
+      return false;
+    }
+    const bannedIds = new Set();
+    const penalties = {};
+    const students = sortRosterStudents(state.roster, bannedIds)
+      .filter(student => !isAbsent(student) && !bannedIds.has(student.id) && !excludeStudent(student));
+    const card = makeOverlay("CLASSROOM", activeClassroom()?.name || "CLASS ROSTER", "", originButton);
+    card.classList.add("tc-roster-card");
+    card.querySelector(".tc-kicker").remove();
+    const grid = el("div", "tc-student-grid tc-roster-grid");
+    students.forEach(student => {
+      const item = studentCard(student, { ranked: true, showAvatar: true, showLevelProgress: true, dailyDeductions: penalties[student.id] });
+      let markingAbsent = false;
+      const eligibleStudent = () => {
+        const current = getStudent(student.id);
+        if (getLockedClassroomId() !== classroomId || state.activeClassroomId !== classroomId || !hasSyncClassroomLock() ||
+            !current || isAbsent(current) || excludeStudent(current)) {
+          return null;
+        }
+        return current;
+      };
+      item.addEventListener("click", () => {
+        if (markingAbsent) return;
+        const current = eligibleStudent();
+        if (!current) {
+          closeOverlays();
+          showToast("Classroom or attendance changed. Please choose again.", "danger");
+          return;
+        }
+        closeOverlays();
+        onSelect?.({ ...current }, classroomId);
+      });
+      item.addEventListener("contextmenu", async event => {
+        event.preventDefault();
+        if (markingAbsent || !eligibleStudent()) return;
+        markingAbsent = true;
+        const previousZIndex = item.style.zIndex;
+        item.style.zIndex = "10";
+        item.setAttribute("aria-busy", "true");
+        item.setAttribute("aria-disabled", "true");
+        const animations = [];
+        try {
+          if (item.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            stopCardEntrances.get(card)?.();
+            const spin = item.animate([
+              { transform: "perspective(1000px) rotateY(0turn)", opacity: 1, filter: "grayscale(0)" },
+              { transform: "perspective(1000px) rotateY(1turn)", opacity: .45, filter: "grayscale(1)" }
+            ], { duration: 900, easing: "ease-in-out", fill: "forwards" });
+            animations.push(spin);
+            await spin.finished;
+            if (!item.isConnected || !card.isConnected || !eligibleStudent()) return;
+            item.classList.add("is-absent");
+            const drop = item.animate([
+              { transform: "translateY(0) scale(1)", opacity: .45, filter: "grayscale(1)" },
+              { transform: "translateY(140px) rotate(8deg) scale(.85)", opacity: 0, filter: "grayscale(1)" }
+            ], { duration: 450, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" });
+            animations.push(drop);
+            await drop.finished;
+          }
+          if (!item.isConnected || !card.isConnected || !eligibleStudent()) return;
+          toggleAttendance(student.id);
+          item.remove();
+          if (!grid.querySelector(".tc-student")) grid.append(el("div", "tc-empty", "No eligible students remain."));
+          requestAnimationFrame(() => fitRosterCardText(card));
+        } catch (_) {
+          // A cancelled animation must not change attendance.
+        } finally {
+          animations.forEach(animation => animation.cancel());
+          markingAbsent = false;
+          item.style.zIndex = previousZIndex;
+          item.classList.remove("is-absent");
+          item.removeAttribute("aria-busy");
+          item.removeAttribute("aria-disabled");
+        }
+      });
+      grid.append(item);
+    });
+    if (!students.length) grid.append(el("div", "tc-empty", "No eligible students remain."));
+    card.append(grid);
+    requestAnimationFrame(() => fitRosterCardText(card));
+    animateRosterRows(card);
+    return true;
+  }
+
   function populateRoster(card, cloudMode) {
     const headerControls = card === standaloneRoster ? document.getElementById("hud-class-controls") : null;
     headerControls?.replaceChildren();
@@ -3668,17 +3756,17 @@
     pointAwards.forEach((award) => {
       const name = String(award?.name || "").trim();
       const points = Math.max(0, Math.floor(Number(award?.points) || 0));
-      const key = normalizeStudentName(name);
+      const key = award?.studentId ? `id:${award.studentId}` : normalizeStudentName(name);
       if (!key || !points) return;
-      const existing = totalsByName.get(key) || { name, points: 0 };
+      const existing = totalsByName.get(key) || { name, points: 0, studentId: award?.studentId };
       existing.points += points;
       totalsByName.set(key, existing);
     });
 
     const awarded = [];
     const missing = [];
-    totalsByName.forEach(({ name, points }, key) => {
-      const student = studentsByName.get(key);
+    totalsByName.forEach(({ name, points, studentId }, key) => {
+      const student = studentId ? classroom.roster.find(item => item.id === studentId) : studentsByName.get(key);
       if (!student) {
         missing.push(name);
         return;
@@ -3978,6 +4066,7 @@
     awardStars,
     awardFinalPoints,
     getStudentLevel: (student) => studentLevel(student),
+    openStudentRosterPicker,
     getStudentAvatarPath: (student) => student ? resolveAvatarPath(student.avatarPath) || noPhotoAvatarPath(student) : "",
     getSelectedStudent: () => getStudent()?.name || "",
     getRoster: () => state.roster.map((student) => ({ ...student })),

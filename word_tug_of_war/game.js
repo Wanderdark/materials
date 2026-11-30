@@ -61,7 +61,7 @@
       const key = studentKey(student?.name);
       if (!student || roster.filter(item => studentKey(item.name) === key).length !== 1) { missing.push(player.name); continue; }
       const total = (basePlayers.has(player) ? points : 0) + Number(bonusPlayers.includes(player));
-      if (!seen.has(key)) { awards.push({ name: student.name, points: total }); seen.add(key); }
+      if (!seen.has(key)) { awards.push({ name: student.name, studentId: student.id, points: total }); seen.add(key); }
     }
     return { awards, missing };
   }
@@ -536,7 +536,14 @@
     $('team-lists').replaceChildren();
     groups.forEach((students, team) => {
       const list = element('div', undefined, 'team-list');
-      list.append(element('h3', `${names[team]} · ${students.length}`));
+      const heading = element('div', undefined, 'team-roster-heading');
+      const pick = element('button', '👥', 'secondary team-roster-pick');
+      pick.type = 'button';
+      pick.title = 'Add a student from Teacher HUD';
+      pick.setAttribute('aria-label', `Add a roster student to ${names[team]}`);
+      pick.addEventListener('click', () => openTeamRoster(team, pick));
+      heading.append(element('h3', `${names[team]} · ${students.length}`), pick);
+      list.append(heading);
       if (!students.length) list.append(element('p', 'No players yet.', 'muted small'));
       students.forEach((student, index) => {
         const row = element('div', undefined, 'student-row');
@@ -568,6 +575,60 @@
     $('to-selection').disabled = !ready;
     $('rearrange-teams').disabled = !groups.some(group => group.length);
     $('setup-status').textContent = ready ? `${groups.flat().length} players ready to pull.` : 'Add at least one student to each team.';
+  }
+
+  function openTeamRoster(team, originButton) {
+    const teacher = window.TeacherControl;
+    if (importedClassroomId && importedClassroomId !== teacher?.getActiveClassroomId?.() && groups.flat().some(student => student.id)) {
+      toast('Clear the selected students before changing classrooms.');
+      return;
+    }
+    const excludeStudent = student => groups.flat().some(player => player.id === student.id || studentKey(player.name) === studentKey(student.name));
+    teacher?.openStudentRosterPicker?.({
+      originButton,
+      excludeStudent,
+      onSelect(student, classroomId) {
+        if (currentScreen !== 'setup' || excludeStudent(student)) return;
+        importedClassroomId = classroomId;
+        window.ClassQuickPlay.clear();
+        groups[team].push({ ...student, name: student.name.trim(), balanceScore: window.TeamBalance.score(student), avatarPath: teacher.getStudentAvatarPath(student) });
+        $('roster-status').textContent = 'Teacher HUD students linked to the selected classroom.';
+        renderTeams();
+      }
+    });
+  }
+
+  function validateRosterTeams() {
+    if (!importedClassroomId || !groups.flat().some(student => student.id)) return true;
+    const teacher = window.TeacherControl;
+    if (!teacher?.isActiveClassroomLocked?.() || teacher.getActiveClassroomId() !== importedClassroomId) {
+      toast('Restore the selected Teacher HUD classroom before starting.');
+      return false;
+    }
+    const room = teacher.getClassrooms().find(item => item.id === importedClassroomId);
+    const now = new Date();
+    const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const absent = new Set(room?.attendanceDate === today ? room.absentStudentIds || [] : []);
+    const banned = new Set(teacher.getDisqualifiedStudentIds?.(importedClassroomId) || []);
+    const seen = new Set();
+    let changed = false;
+    groups.forEach(team => {
+      const eligible = team.filter(student => {
+        if (!student.id) return true;
+        if (seen.has(student.id) || absent.has(student.id) || banned.has(student.id) || !room?.roster.some(item => item.id === student.id && studentKey(item.name) === studentKey(student.name))) {
+          changed = true;
+          return false;
+        }
+        seen.add(student.id);
+        return true;
+      });
+      team.splice(0, team.length, ...eligible);
+    });
+    if (changed) {
+      renderTeams();
+      toast('Unavailable students were removed. Check your teams before starting.');
+    }
+    return !changed;
   }
 
   function addStudent(event) {
@@ -1079,6 +1140,7 @@
   }
 
   function startMatch(previousMatch = null) {
+    if (!previousMatch && !validateRosterTeams()) { showScreen('setup'); return; }
     if (groups.some(group => !group.length)) { toast('Add at least one student to each team.'); return; }
     try { match = new Match(selectedPool(), settings()); }
     catch (error) { toast(error.message); return; }
@@ -1263,7 +1325,7 @@
     }
     renderTeams();
   });
-  $('to-selection').addEventListener('click', () => { if (groups.every(group => group.length)) showScreen('selection'); });
+  $('to-selection').addEventListener('click', () => { if (validateRosterTeams() && groups.every(group => group.length)) showScreen('selection'); });
   $('back-setup').addEventListener('click', () => showScreen('setup'));
   $('grade').addEventListener('change', updateUnits);
   $('all-units').addEventListener('click', () => {

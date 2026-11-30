@@ -393,3 +393,4 @@ body.mobile-student-activity { height: 100dvh; min-height: 0; overflow: hidden; 
 .mobile-student-activity .training-choices { gap: 6px; }
 .mobile-student-activity .training-choice { min-height: 36px; padding: 5px; font-size: 14px; }
 .mobile-student-activity .training-rehear { padding: 7px 10px; font-size: 11px; }
+.duel-student-row{position:relative;display:flex;align-items:center;min-width:0}.duel-student-row>.duel-student-input{box-sizing:border-box;width:100%;min-width:0;padding-right:46px}.duel-slot-roster{position:absolute;right:8px;top:0;bottom:0;margin:auto 0;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer}.duel-slot-roster[hidden]{display:none}.duel-slot-roster::after{content:"+";position:absolute;top:-2px;right:-2px;color:#ffd84d;font:900 15px/1 Arial,sans-serif;pointer-events:none}

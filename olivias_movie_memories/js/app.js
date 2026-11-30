@@ -14,6 +14,7 @@ let setupGroups = [[], [], []];
 let classroomId = "";
 let state = null;
 let omniSelector = null;
+let quickPlayEntry = false, quickPlaySettings = null;
 const characterRandomSelector = window.LeagueListening.createCharacterRandomSelector(els);
 let evidencePlayed = false;
 let evidenceAdvancePending = false;
@@ -26,14 +27,17 @@ const characterChoices = ["ava", "benjamin", "chloe", "daniel", "david", "ella",
 
 const teacherSettingsEnabled = !studentMode && !window.__oliviasMovieMemoriesFriendMode;
 const chaosProgress = teacherSettingsEnabled ? window.LeagueListening.createOmniChaosProgress() : null;
-const teacherPreferenceKeys = { chaos: "oliviasMovieMemoriesChaosEnabledV1", evidence: "oliviasMovieMemoriesEvidenceReplayV1" };
+const teacherPreferenceKeys = { chaos: "oliviasMovieMemoriesChaosEnabledV1", evidence: "oliviasMovieMemoriesEvidenceReplayV1", fixedPoints: "oliviasMovieMemoriesFixedPointsV1" };
 function prepareTeacherSettings() {
   els.game.classList.toggle("stable-player-layout", teacherSettingsEnabled);
   $("#teacher-playback-settings").hidden = !teacherSettingsEnabled;
   if (!teacherSettingsEnabled) return;
-  for (const [name, selector] of [["chaos", "#chaos-enabled"], ["evidence", "#evidence-enabled"]]) {
+  for (const [name, selector] of [["chaos", "#chaos-enabled"], ["evidence", "#evidence-enabled"], ["fixedPoints", "#fixed-points-enabled"]]) {
     const input = $(selector);
-    try { input.checked = localStorage.getItem(teacherPreferenceKeys[name]) !== "0"; } catch (_) {}
+    try {
+      const saved = localStorage.getItem(teacherPreferenceKeys[name]);
+      input.checked = name === "fixedPoints" ? (saved === null ? localStorage.getItem("oliviasMovieMemoriesDynamicPointsV1") === "0" : saved === "1") : saved !== "0";
+    } catch (_) {}
     const update = () => { input.closest("label").querySelector(".toggle-state").textContent = input.checked ? "ON" : "OFF"; };
     update();
     input.addEventListener("change", () => {
@@ -45,6 +49,7 @@ function prepareTeacherSettings() {
 function configureTeacherGame() {
   state.evidenceReplayEnabled = !teacherSettingsEnabled || $("#evidence-enabled").checked;
   state.chaosEnabled = teacherSettingsEnabled && $("#chaos-enabled").checked;
+  state.fixedPointsEnabled = teacherSettingsEnabled && $("#fixed-points-enabled").checked;
   if (teacherSettingsEnabled && !state.chaosEnabled) { chaosProgress.reset(); window.LeagueListening.resetMiniGameProgress?.(); }
 }
 function completeVideo() {
@@ -74,10 +79,73 @@ function showFeedback(item, result, timedOut = false) {
 
 function selectedVideoGrades() { return [...document.querySelectorAll("[data-video-grade]:checked")].map((box) => Number(box.value)); }
 function activeSetupGroups() { return setupGroups.slice(0, groupCount); }
+
+function openTeamRosterPicker(groupIndex, originButton) {
+  if (!teacherSettingsEnabled || groupIndex < 0 || groupIndex >= groupCount) return;
+  const room = getLockedClassroom();
+  if (!room) { els.rosterStatus.textContent = "Lock a classroom from the Teacher HUD roster first."; return; }
+  if (classroomId && classroomId !== room.id && activeSetupGroups().some(team => team.length)) {
+    els.rosterStatus.textContent = "Remove the selected players before changing classrooms.";
+    return;
+  }
+  const nameKey = student => String(typeof student === "string" ? student : student?.name || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("tr-TR");
+  const excludeStudent = student => activeSetupGroups().flat().some(selected =>
+    (typeof selected === "object" && selected.id && selected.id === student.id) || nameKey(selected) === nameKey(student));
+  window.TeacherControl?.openStudentRosterPicker?.({
+    originButton,
+    excludeStudent,
+    onSelect: (student, selectedClassroomId) => {
+      if (groupIndex >= groupCount || excludeStudent(student)) return;
+      const teacher = window.TeacherControl;
+      setupGroups[groupIndex].push({
+        id: student.id, name: student.name.trim(),
+        avatarPath: teacher.getStudentAvatarPath?.(student) || "",
+        level: teacher.getStudentLevel?.(student) || 1,
+        hudScore: (Number(student.points) || 0) + Math.max(0, Math.floor(Number(student.stars) || 0)) * 10
+      });
+      classroomId = selectedClassroomId;
+      window.ClassQuickPlay?.clear?.();
+      els.rosterStatus.textContent = "";
+      syncSetup();
+    }
+  });
+}
+
+function reviewSelectedRoster() {
+  if (!teacherSettingsEnabled) return true;
+  const selected = activeSetupGroups().flat().filter(student => typeof student === "object" && student.id);
+  if (selected.length) {
+    const room = getLockedClassroom();
+    if (!room || room.id !== classroomId) {
+      els.rosterStatus.textContent = "Restore the selected Teacher HUD classroom before starting.";
+      return false;
+    }
+    const eligibleIds = new Set(getPresentStudents(room).map(student => student.id));
+    const assigned = new Set();
+    let changed = false;
+    setupGroups = setupGroups.map((team, gi) => gi >= groupCount ? team : team.filter(student => {
+      if (typeof student === "string" || !student.id) return true;
+      if (!eligibleIds.has(student.id) || assigned.has(student.id)) { changed = true; return false; }
+      assigned.add(student.id);
+      return true;
+    }));
+    if (changed) {
+      syncSetup();
+      els.rosterStatus.textContent = "Roster or attendance changed. Please check the teams.";
+      return false;
+    }
+  }
+  if (activeSetupGroups().some(team => !team.length)) {
+    els.rosterStatus.textContent = "Choose at least one player for each team.";
+    return false;
+  }
+  return true;
+}
 function isDirectAnswerMode() { return !studentMode && (state?.gameMode === "correct-option" || state?.gameMode === "correct-order" || (state?.gameMode === "omni" && state.omniType !== "translation")); }
 function syncSetup() { renderSetup(activeSetupGroups(), groupNames.slice(0, groupCount)); els.start.disabled = activeSetupGroups().some((group) => !group.length) || (!studentMode && !selectedVideoGrades().length); }
 window.TeamNamePicker.attachInputs(els.groupNameFields, (index, name) => { groupNames[index] = name; syncSetup(); });
-window.ClassQuickPlay.register({ anchor: $("#open-roster-button"), teamCount: () => groupCount, apply(teams) { setupGroups = teams.concat([[]]).slice(0, 3); classroomId = ""; els.rosterStatus.textContent = "QUICK PLAY CLASS - temporary students, no HUD transfer."; syncSetup(); } });
+const quickPlayClass = { anchor: $("#open-roster-button"), teamCount: () => groupCount, apply(teams) { setupGroups = teams.concat([[]]).slice(0, 3); classroomId = ""; els.rosterStatus.textContent = "QUICK PLAY CLASS - temporary students, no HUD transfer."; syncSetup(); } };
+window.ClassQuickPlay.register(quickPlayClass);
 function playableItemsOrWarn() {
   const grades = selectedVideoGrades();
   if (!studentMode && !grades.length) { alert("Choose at least one grade."); return false; }
@@ -96,7 +164,42 @@ function requestGameFullscreen() { if (!document.fullscreenElement) document.doc
 els.setup.addEventListener("click", (event) => {
   if (teacherSettingsEnabled && event.isTrusted && !els.setup.hidden && event.target.closest("button:not(:disabled)")) requestGameFullscreen();
 }, true);
-function setLiteMode(enabled) { document.body.classList.toggle("lite-mode", enabled); $("#lite-mode-button").textContent = enabled ? "LITE ✓" : "LITE"; $("#lite-mode-button").setAttribute("aria-pressed", String(enabled)); $("#lite-enabled").checked = enabled; $("#lite-enabled").closest("label").querySelector(".toggle-state").textContent = enabled ? "ON" : "OFF"; localStorage.setItem(liteModeStorageKey, enabled ? "1" : "0"); }
+function setLiteMode(enabled, persist = true) { document.body.classList.toggle("lite-mode", enabled); $("#lite-mode-button").textContent = enabled ? "LITE ✓" : "LITE"; $("#lite-mode-button").setAttribute("aria-pressed", String(enabled)); $("#lite-enabled").checked = enabled; $("#lite-enabled").closest("label").querySelector(".toggle-state").textContent = enabled ? "ON" : "OFF"; if (persist) localStorage.setItem(liteModeStorageKey, enabled ? "1" : "0"); }
+
+function setEntryCheckbox(input, checked) {
+  input.checked = checked;
+  const label = input.closest("label")?.querySelector(".toggle-state");
+  if (label) label.textContent = checked ? "ON" : "OFF";
+}
+function beginQuickPlay() {
+  if (!teacherSettingsEnabled || els.entry.hidden) return;
+  quickPlaySettings ||= {
+    mode: els.gameMode.value, miniGame: $("#mini-game-select")?.value,
+    lite: document.body.classList.contains("lite-mode"),
+    inputs: [...document.querySelectorAll("[data-video-grade], #teacher-playback-settings input")].map(input => [input, input.checked])
+  };
+  quickPlayEntry = true; omniSelector?.cancel(); omniSelector = null;
+  groupCount = 2; groupNames = ["TEAM A", "TEAM B", "TEAM 3"];
+  document.querySelectorAll("[data-group-count]").forEach(button => button.classList.toggle("is-selected", button.dataset.groupCount === "2"));
+  window.ClassQuickPlay.start(16, quickPlayClass);
+  document.querySelectorAll("[data-video-grade]").forEach(input => { input.checked = true; });
+  for (const [selector, checked] of [["#chaos-enabled", true], ["#evidence-enabled", true], ["#fixed-points-enabled", false]]) setEntryCheckbox($(selector), checked);
+  setLiteMode(false, false);
+  els.gameMode.value = "omni"; els.gameMode.dispatchEvent(new Event("change"));
+  if ($("#mini-game-select")) $("#mini-game-select").value = "random";
+  syncSetup(); beginGame();
+}
+function enterCustomTeams() {
+  if (!teacherSettingsEnabled || els.entry.hidden) return;
+  quickPlayEntry = false; omniSelector?.cancel(); omniSelector = null;
+  if (quickPlaySettings) {
+    quickPlaySettings.inputs.forEach(([input, checked]) => setEntryCheckbox(input, checked));
+    els.gameMode.value = quickPlaySettings.mode; els.gameMode.dispatchEvent(new Event("change"));
+    if ($("#mini-game-select") && quickPlaySettings.miniGame) $("#mini-game-select").value = quickPlaySettings.miniGame;
+    setLiteMode(quickPlaySettings.lite, false); quickPlaySettings = null;
+  }
+  showScreen("setup"); requestGameFullscreen();
+}
 
 function prepareStudentMode() {
   if (!studentMode) return;
@@ -164,8 +267,8 @@ function prepareFriendMode() {
   $(".settings-card").append(back);
 }
 
-function isCharacterBasedMode() { return !studentMode && !GAME_CONFIG.teacherRatingScriptOrderEnabled && (state?.gameMode === "character" || ((state?.gameMode === "correct-option" || state?.gameMode === "correct-order" || state?.gameMode === "omni") && GAME_CONFIG.characterRatingSelectionEnabled)); }
-function beginGame() { if (studentMode && !window.OliviaMemoryJourney?.begin?.()) return; if (!playableItemsOrWarn()) return; requestGameFullscreen(); const correctOptionMode = !studentMode && els.gameMode.value === "correct-option"; const picker = createRandomItemPicker(window.LEAGUE_OF_LISTENING_ITEMS, { correctOption: correctOptionMode, correctOrder: !studentMode && els.gameMode.value === "correct-order", omni: !studentMode && els.gameMode.value === "omni", grades: studentMode ? undefined : selectedVideoGrades() }); state = createGameState({ groups: activeSetupGroups(), groupNames: groupNames.slice(0, groupCount), itemPicker: picker, roundLimit: Infinity }); state.gameMode = studentMode ? "classic" : els.gameMode.value; configureTeacherGame(); randomEvents.resetGame(); showScreen("game"); showAnnouncement(); startBackgroundMusic(); }
+function isCharacterBasedMode() { return !studentMode && Boolean(state?.itemPicker.canSelectCharacter?.()); }
+function beginGame() { if (!reviewSelectedRoster()) return; if (studentMode && !window.OliviaMemoryJourney?.begin?.()) return; if (!playableItemsOrWarn()) return; requestGameFullscreen(); const correctOptionMode = !studentMode && els.gameMode.value === "correct-option"; const picker = createRandomItemPicker(window.LEAGUE_OF_LISTENING_ITEMS, { correctOption: correctOptionMode, correctOrder: !studentMode && els.gameMode.value === "correct-order", omni: !studentMode && els.gameMode.value === "omni", grades: studentMode ? undefined : selectedVideoGrades() }); state = createGameState({ groups: activeSetupGroups(), groupNames: groupNames.slice(0, groupCount), itemPicker: picker, roundLimit: Infinity }); state.gameMode = studentMode ? "classic" : els.gameMode.value; configureTeacherGame(); randomEvents.resetGame(); showScreen("game"); showAnnouncement(); startBackgroundMusic(); }
 function showCharacterSelection(statusMessage = "") { if (friendMode) renderGame(state, activePlayer(state)); $("#video-rating").hidden = true; const availableCharacters = state.itemPicker.availableCharacterIds?.(state.gameMode === "omni" ? state.omniType : undefined) || new Set(); const player = activePlayer(state).student; els.characterMessage.textContent = statusMessage || `${player.name}, choose a character for this video.`; els.characterGrid.innerHTML = characterChoices.map((id) => `<button class="character-choice" type="button" data-character-id="${id}" ${availableCharacters.has(id) ? "" : 'disabled title="No unused videos remaining"'}><span class="character-avatar-ring"><img src="../func_presenter/images/avatars/v3/${id}.webp" alt="${id}">${window.LeagueListening.renderCharacterPopularityStars(id)}</span><strong>${id.toUpperCase()}</strong></button>`).join(""); els.characterDialog.hidden = false; }
 function showMiniGameReady(onReady) {
   const ready = $("#mini-game-ready-button"), waitingState = state;
@@ -197,24 +300,26 @@ function showAnnouncement(statusMessage = "", eventReady = false) {
   if (!studentMode && state.gameMode === "omni" && !state.omniType) {
     resetQuestionView();
     const selectType = () => {
-      if (!omniSelector) omniSelector = window.__oliviasMovieMemoriesFriendMode ? window.LeagueListening.createOmniSelector() : window.LeagueListening.createChallengeSelector();
+      const points = teacherSettingsEnabled ? window.LeagueListening.shuffleMiniGameItems([50, 75, 75, 100]) : [];
+      state.mixedTypePoints = teacherSettingsEnabled ? Object.fromEntries(["translation", "word", "true-false", "correct-order"].map((type, index) => [type, points[index]])) : null;
+      if (!omniSelector) omniSelector = window.__oliviasMovieMemoriesFriendMode ? window.LeagueListening.createOmniSelector() : window.LeagueListening.createChallengeSelector(quickPlayEntry ? "random" : null);
       return omniSelector.show(state.itemPicker.availableQuestionTypes(), (type) => {
         if (!type) { els.videoStatus.textContent = "No playable videos are available."; return; }
         state.omniType = type;
         showAnnouncement();
-      }, window.__oliviasMovieMemoriesFriendMode ? null : (state.omniPlayedTypes ||= state.groups.map(() => new Set()))[state.groupIndex], state.chaosEnabled ? chaosProgress.getStage() : 0, state.chaosEnabled);
+      }, window.__oliviasMovieMemoriesFriendMode ? null : (state.omniPlayedTypes ||= state.groups.map(() => new Set()))[state.groupIndex], state.chaosEnabled ? chaosProgress.getStage() : 0, state.chaosEnabled, state.mixedTypePoints, state.fixedPointsEnabled);
     };
     if (teacherSettingsEnabled) return showMiniGameReady(selectType);
     return selectType();
   }
   if (!studentMode && !eventReady && !statusMessage) return randomEvents.startTurn(state.gameMode === "omni" ? "omni-" + state.omniType : state.gameMode, () => showAnnouncement(statusMessage, true));
   if (state.gameMode === "omni") {
-    if (isCharacterBasedMode() && (friendMode || !state.itemPicker.hasPendingPriority?.(state.omniType))) return showCharacterSelection(statusMessage);
+    if (isCharacterBasedMode()) return showCharacterSelection(statusMessage);
     const item = state.itemPicker.pickForQuestionType(state.omniType);
     if (!item) { state.omniType = null; randomEvents.resetTurn(); return showAnnouncement(); }
     return loadCurrentQuestion(startQuestion(state, item), statusMessage);
   }
-  if (isCharacterBasedMode() && (friendMode || !state.itemPicker.hasPendingPriority?.())) return showCharacterSelection(statusMessage);
+  if (isCharacterBasedMode()) return showCharacterSelection(statusMessage);
   loadCurrentQuestion(startQuestion(state), statusMessage);
 }
 function loadCurrentQuestion(item, statusMessage = "") { cancelPendingVideoStart(); if (!studentMode && state.gameMode === "omni" && item) item = startQuestion(state, window.LeagueListening.createOmniQuestion(item, state.omniType)); if (!studentMode && state.gameMode === "correct-option" && item) item = startQuestion(state, window.LeagueListening.createCorrectOptionQuestion(item)); if (!studentMode && state.gameMode === "correct-order" && item) item = startQuestion(state, window.LeagueListening.createCorrectOrderQuestion(item)); clearTimeout(answerRevealTimer); answerRevealTimer = 0; evidencePlayed = false; evidenceAdvancePending = false; evidenceSkipRequested = false; if (!item) { els.videoStatus.textContent = "No playable videos are available."; $("#video-rating").hidden = true; els.fallback.hidden = false; els.fallback.querySelector("strong").textContent = "No playable videos are available."; els.playVideo.hidden = true; return; } state.chaosTurnCounted = false; state.randomEventTurnCounted = false; if (!studentMode) { item = { ...item, randomEventId: randomEvents.getEventId() }; state.question = item; } $("#video-grade").hidden = studentMode; if (!studentMode) $("#video-grade").textContent = `GRADE: ${(Array.isArray(item.grades) ? item.grades : []).join(", ") || "—"}`; renderGame(state, activePlayer(state)); els.instruction.textContent = "Listen carefully."; loadQuestion(item); if (studentMode) { setDifficulty(state, "medium"); setDifficultySelection("medium"); els.playVideo.hidden = false; els.playVideo.disabled = false; els.videoStatus.textContent = "Start the first listen."; } updateWatchCounter(0); if (statusMessage) els.videoStatus.textContent = statusMessage; }
@@ -267,7 +372,7 @@ function parseVideoTime(value) { if (typeof value === "number" && Number.isFinit
 function stopSegmentMonitor() { if (segmentFrameId) cancelAnimationFrame(segmentFrameId); segmentFrameId = 0; }
 function getField(object, name) { return Object.entries(object || {}).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1]; }
 function monitorVideoSegment() { stopSegmentMonitor(); const endAt = parseVideoTime(getField(state?.question, "videoEnd")); if (endAt == null) return; const checkEnd = () => { if (els.video.currentTime >= endAt) return finishVideoSegment(); segmentFrameId = requestAnimationFrame(checkEnd); }; segmentFrameId = requestAnimationFrame(checkEnd); }
-function finishVideoSegment() { if (segmentFinished || state?.phase !== "video") return; segmentFinished = true; stopSegmentMonitor(); els.video.pause(); restoreBackgroundMusic(); concealVideo(); updateWatchCounter(state.videoPlays); els.answerNow.hidden = true; els.answerNow.disabled = true; els.overrideReplay.disabled = false; if (isDirectAnswerMode()) beginAnswerPhase(false); else showDecision(state.question); renderJokers(state); }
+function finishVideoSegment() { if (segmentFinished || state?.phase !== "video") return; segmentFinished = true; stopSegmentMonitor(); els.video.pause(); restoreBackgroundMusic(); concealVideo(); updateWatchCounter(state.videoPlays); els.answerNow.hidden = true; els.answerNow.disabled = true; els.overrideReplay.disabled = false; if (isDirectAnswerMode()) beginAnswerPhase(false); else showDecision(state.question, window.LeagueListening.getMixedQuestionPoints(state)); renderJokers(state); }
 function playVideo(isOverride = false) { if (!isOverride && randomEvents.getEventId() === "one-shot" && state?.videoPlays >= 1) return; if (friendMode && isOverride) return; if (!studentMode && pendingVideoStart) return; if (!state || !state.difficulty || (!isOverride && !recordVideoPlay(state))) return; if (isDirectAnswerMode() && state.phase === "answer") { clearInterval(state.timerId); state.timerId = null; state.phase = "video"; els.answerOverlay.hidden = true; els.timer.hidden = true; } segmentFinished = false; els.decisionOverlay.hidden = true; els.replay.hidden = true; els.replay.disabled = true; els.answerNow.hidden = false; els.answerNow.disabled = !studentMode; els.overrideReplay.disabled = true; updateWatchCounter(state.videoPlays); els.replay.disabled = true; showVideoPlayback(); els.fallback.hidden = true; els.playVideo.hidden = true; const startAt = parseVideoTime(getField(state.question, "videoStart")) ?? 0; const slowTimeActive = state.slowTime && state.groups[state.groupIndex]?.jokers?.used.includes("slowTime"); els.videoStatus.textContent = slowTimeActive ? (randomEvents.getEventId() === "rapid-time" ? "Video playing at normal speed…" : "Video playing in slow mode…") : isOverride ? "Override replay in use." : "Video playing…"; const playState = state, playQuestion = state.question, playingStatus = els.videoStatus.textContent; const startSegment = () => { if (state !== playState || state.question !== playQuestion || els.game.hidden) return; if (studentMode) els.video.currentTime = startAt; const currentSlowTime = state.slowTime && state.groups[state.groupIndex]?.jokers?.used.includes("slowTime"); els.videoStatus.textContent = currentSlowTime ? (randomEvents.getEventId() === "rapid-time" ? "Video playing at normal speed…" : "Video playing in slow mode…") : playingStatus; randomEvents.startPlayback(currentSlowTime ? .8 : 1, currentSlowTime); els.video.play().then(monitorVideoSegment).catch(handleStartError); }; const handleStartError = (error) => { if (error?.name === "AbortError" || state !== playState || state.question !== playQuestion || els.game.hidden) return; restoreBackgroundMusic(); if (!isOverride) state.videoPlays -= 1; updateWatchCounter(state.videoPlays); els.answerNow.hidden = true; els.answerNow.disabled = true; els.playVideo.hidden = false; els.fallback.hidden = false; els.videoStatus.textContent = "The video could not start. Try again."; }; if (!studentMode) { els.videoStatus.textContent = "Loading video…"; waitForVideoReady(Math.max(0, startAt)).then(startSegment).catch(handleStartError); } else if (els.video.readyState >= HTMLMediaElement.HAVE_METADATA) startSegment(); else els.video.addEventListener("loadedmetadata", startSegment, { once: true }); }
 function beginAnswerPhase(withSubtitles) { if (withSubtitles) { revealSubtitles(state); showTranscript(state.question.blankTranscript || state.question.transcript); } else chooseNoSubtitles(state); els.decisionOverlay.hidden = true; els.answerOverlay.hidden = false; els.answers.hidden = true; els.videoStatus.textContent = "Get ready…"; clearTimeout(answerRevealTimer); answerRevealTimer = setTimeout(() => { answerRevealTimer = 0; if (!state || state.phase !== "answer" || state.answered) return; showAnswers(state.question, state.difficulty); if (isDirectAnswerMode()) updateWatchCounter(state.videoPlays); startTimer(); }, 1000); }
 function announceToast(message, type) { window.ToastManager?.show(message, type, 3600); }
@@ -331,11 +436,16 @@ function finishGame() { cancelPendingVideoStart(); omniSelector?.cancel(); rando
 
 document.querySelectorAll("[data-group-count]").forEach((button) => button.addEventListener("click", () => { groupCount = Number(button.dataset.groupCount); document.querySelectorAll("[data-group-count]").forEach((item) => item.classList.toggle("is-selected", item === button)); syncSetup(); }));
 els.groupNameFields.addEventListener("change", (event) => { if (!event.target.matches("[data-group-name]")) return; groupNames[Number(event.target.dataset.groupName)] = event.target.value.toUpperCase() || `TEAM ${Number(event.target.dataset.groupName) + 1}`; syncSetup(); });
-els.teamEditor.addEventListener("click", (event) => { const target = event.target.closest("[data-remove-student]"); if (!target) return; const [groupIndex, studentIndex] = target.dataset.removeStudent.split(":").map(Number); setupGroups[groupIndex].splice(studentIndex, 1); syncSetup(); });
+els.teamEditor.addEventListener("click", (event) => { const picker = event.target.closest("[data-pick-roster]"); if (picker) { openTeamRosterPicker(Number(picker.dataset.pickRoster), picker); return; } const target = event.target.closest("[data-remove-student]"); if (!target) return; const [groupIndex, studentIndex] = target.dataset.removeStudent.split(":").map(Number); setupGroups[groupIndex].splice(studentIndex, 1); syncSetup(); });
 $("#open-roster-button").addEventListener("click", openRosterPicker); document.querySelectorAll("[data-close-roster]").forEach((button) => button.addEventListener("click", () => { els.rosterDialog.hidden = true; }));
 $("#add-student-button").addEventListener("click", () => { const name = els.manualName.value.trim(); const team = Number(els.manualTeam.value); if (!name) return; setupGroups[team].push(name); els.manualName.value = ""; syncSetup(); });
 els.start.addEventListener("click", beginGame); els.difficultyButtons.forEach((button) => button.addEventListener("click", () => { if (setDifficulty(state, button.dataset.difficulty)) { window.LeagueListening.dismissCharacterIntro(() => { setDifficultySelection(state.difficulty); playVideo(); }); } })); els.playVideo.addEventListener("click", () => playVideo()); els.replay.addEventListener("click", () => playVideo()); els.answerNow.addEventListener("click", finishVideoSegment); els.overrideReplay.addEventListener("click", () => { if (state?.phase === "video" && els.video.paused && !els.decisionOverlay.hidden) playVideo(true); }); els.video.addEventListener("play", () => { duckBackgroundMusic(); els.playVideo.hidden = true; els.fallback.hidden = true; els.replay.disabled = true; els.answerNow.disabled = false; els.overrideReplay.disabled = true; renderJokers(state); }); els.video.addEventListener("ended", finishVideoSegment); els.video.addEventListener("error", () => { stopSegmentMonitor(); restoreBackgroundMusic(); if (!retryVideoFromR2()) replaceMissingVideo(); });
 els.videoVolume.addEventListener("input", () => { els.video.volume = Number(els.videoVolume.value); });
+const shownCharacterQuestions = new WeakSet();
+els.video.addEventListener("playing", () => {
+  if (studentMode || !state?.question || state.phase !== "video" || els.game.hidden || shownCharacterQuestions.has(state.question)) return;
+  if (state.itemPicker.recordShown?.(state.question.id)) shownCharacterQuestions.add(state.question);
+});
 els.characterGrid.addEventListener("click", (event) => { const choice = event.target.closest("[data-character-id]"); if (!choice || !state || !isCharacterBasedMode()) return; const item = state.itemPicker.pickForCharacter?.(choice.dataset.characterId, state.gameMode === "omni" ? state.omniType : undefined); if (!item) return showCharacterSelection("No unused videos remain for that character. Choose another one."); els.characterDialog.hidden = true; loadCurrentQuestion(startQuestion(state, item)); });
 els.characterRandom.addEventListener("click", () => {
   if (!state || !isCharacterBasedMode() || els.characterDialog.hidden || characterRandomSelector.isActive()) return;
@@ -361,7 +471,7 @@ function renderMusicControl(isMuted) { const button = $("#mute-music-button"); b
 $("#previous-track-button").addEventListener("click", previousBackgroundTrack); $("#next-track-button").addEventListener("click", nextBackgroundTrack); $("#mute-music-button").addEventListener("click", () => renderMusicControl(toggleBackgroundMusic()));
 $("#no-subtitle-button").addEventListener("click", () => beginAnswerPhase(false)); $("#show-subtitle-button").addEventListener("click", () => beginAnswerPhase(true)); els.answers.addEventListener("click", (event) => { const button = event.target.closest("[data-answer]"); if (button && els.answers.contains(button) && !button.disabled) { if (state?.phase === "answer" && !randomEvents.acceptAnswerClick(button, state.question)) return; selectAnswer({ currentTarget: button }); } }); els.evidenceReplay.addEventListener("click", handleEvidenceControl); els.next.addEventListener("click", handleNextControl);
 els.evidence.addEventListener("click", (event) => { if (event.button !== 0 || els.evidence.hidden || !state?.answered) return; evidenceSkipRequested = true; els.video.dispatchEvent(new Event("evidence-skip")); });
-$("#continue-round-button").addEventListener("click", () => { if (continueRound(state)) { showScreen("game"); showAnnouncement(); if (friendMode && (state.round - 1) % 5 === 0) announceToast("Jokers renewed! Each player has 1 joker for the next five rounds."); } else finishGame(); }); $("#finish-game-button").addEventListener("click", finishGame); $("#transfer-points-button").addEventListener("click", (event) => { if (friendMode) return; const result = transferRosterPoints(state.groups, classroomId, finalRosterPointRatio()); event.currentTarget.disabled = true; event.currentTarget.textContent = result.awarded?.length ? "✓ POINTS TRANSFERRED" : "NO POINTS TO TRANSFER"; }); $("#new-game-button").addEventListener("click", () => friendMode ? location.assign("../student-zone/index.html") : location.reload()); $("#exit-game-button").addEventListener("click", () => { if (friendMode) { location.assign("../student-zone/index.html"); return; } if (confirm("Exit the game and return to setup?")) { clearInterval(state?.timerId); clearTimeout(answerRevealTimer); cancelPendingVideoStart(); els.video.pause(); omniSelector?.cancel(); randomEvents.resetTurn(); showScreen("setup"); } });
+$("#continue-round-button").addEventListener("click", () => { if (continueRound(state)) { showScreen("game"); showAnnouncement(); if (friendMode && (state.round - 1) % 5 === 0) announceToast("Jokers renewed! Each player has 1 joker for the next five rounds."); } else finishGame(); }); $("#finish-game-button").addEventListener("click", finishGame); $("#transfer-points-button").addEventListener("click", (event) => { if (friendMode) return; const result = transferRosterPoints(state.groups, classroomId, finalRosterPointRatio()); event.currentTarget.disabled = true; event.currentTarget.textContent = result.awarded?.length ? "✓ POINTS TRANSFERRED" : "NO POINTS TO TRANSFER"; }); $("#new-game-button").addEventListener("click", () => friendMode ? location.assign("../student-zone/index.html") : location.reload()); $("#exit-game-button").addEventListener("click", () => { if (friendMode) { location.assign("../student-zone/index.html"); return; } if (confirm("Exit the game and return to the menu?")) { clearInterval(state?.timerId); clearTimeout(answerRevealTimer); cancelPendingVideoStart(); els.video.pause(); omniSelector?.cancel(); randomEvents.resetTurn(); showScreen(teacherSettingsEnabled ? "entry" : "setup"); } });
 
 let previousBorderShine = null;
 function shineSetupBorder() {
@@ -446,4 +556,7 @@ syncOmniSettings();
 renderMusicControl(window.LeagueListening.isBackgroundMusicMuted());
 setLiteMode(localStorage.getItem(liteModeStorageKey) === "1");
 syncSetup();
+$("#entry-quick-play").addEventListener("click", beginQuickPlay);
+$("#entry-custom-teams").addEventListener("click", enterCustomTeams);
+showScreen(teacherSettingsEnabled && new URLSearchParams(location.search).get("password-reset") !== "1" ? "entry" : "setup");
 })();

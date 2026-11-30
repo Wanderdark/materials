@@ -85,7 +85,7 @@
       const radians = type.angle * Math.PI / 180;
       const x = 300 + Math.sin(radians) * 170, y = 270 - Math.cos(radians) * 170;
       const points = omniRegionPoints(type.angle).map((point) => `${point.x},${point.y}`).join(" ");
-      return `<g class="omni-type" data-omni-type="${type.id}" style="--omni-color:${type.color};--omni-fill:url(#${gradientPrefix}${type.id});--omni-ink:${palette[type.id][3]};--omni-edge:${palette[type.id][4]}"><polygon points="${points}"/><polygon class="omni-type-inset" points="${points}" transform="translate(${x * .12} ${y * .12}) scale(.88)"/><text class="omni-type-label" x="${x}" y="${y + 3}">${type.label}</text><text class="omni-unavailable" x="${x}" y="${y + 24}">NO UNUSED VIDEOS</text><text class="omni-type-icon" x="${x}" y="${y - 32}" aria-hidden="true">${({ translation: "文", word: "Aa", "true-false": "✓ ×", "correct-order": "1·2·3" })[type.id]}</text><text class="omni-type-arc" aria-hidden="true"><textPath href="#${gradientPrefix}arc-${type.id}" startOffset="50%">${type.label}</textPath></text></g>`;
+      return `<g class="omni-type" data-omni-type="${type.id}" style="--omni-color:${type.color};--omni-fill:url(#${gradientPrefix}${type.id});--omni-ink:${palette[type.id][3]};--omni-edge:${palette[type.id][4]}"><polygon points="${points}"/><polygon class="omni-type-inset" points="${points}" transform="translate(${x * .12} ${y * .12}) scale(.88)"/><text class="omni-type-label" x="${x}" y="${y + 3}">${type.label}</text><text class="omni-unavailable" x="${x}" y="${y + 24}">NO UNUSED VIDEOS</text><text class="omni-type-icon" x="${x}" y="${y - 32}" aria-hidden="true">${({ translation: "文", word: "Aa", "true-false": "✓ ×", "correct-order": "1·2·3" })[type.id]}</text><text class="omni-type-arc" aria-hidden="true"><textPath href="#${gradientPrefix}arc-${type.id}" startOffset="50%">${type.label}</textPath></text><text class="omni-type-points" x="${x}" y="${y + 61}" hidden></text></g>`;
     }).join("");
     dialog.innerHTML = `<section class="omni-selector-card"><h2 id="omni-selector-title">CHOOSE YOUR CHALLENGE</h2><p class="omni-selector-help">Press STOP to choose. Land in a gap for a random question type.</p><svg class="omni-selector-diagram" viewBox="0 0 600 530" aria-label="Rotating question type selector"><defs>${gradients}${labelArcs}<radialGradient id="${gradientPrefix}core"><stop offset="0" stop-color="#304e7e"/><stop offset=".72" stop-color="#102647"/><stop offset="1" stop-color="#061124"/></radialGradient><linearGradient id="${gradientPrefix}trail" gradientUnits="userSpaceOnUse" x1="210" y1="196" x2="300" y2="154"><stop stop-color="#ffc34d" stop-opacity="0"/><stop offset="1" stop-color="#ffe89b" stop-opacity=".85"/></linearGradient></defs><g class="omni-arena-details" aria-hidden="true"><circle class="omni-arena-rim" cx="300" cy="270" r="244"/><circle class="omni-arena-ticks" cx="300" cy="270" r="232"/><circle class="omni-energy-wave" cx="300" cy="270" r="74"/><circle class="omni-spark" cx="76" cy="141" r="2"/><circle class="omni-spark" cx="520" cy="330" r="2"/><circle class="omni-spark" cx="181" cy="486" r="2"/></g>${pentagons}<circle class="omni-orbit" cx="300" cy="270" r="108"/><g class="omni-countdown" aria-hidden="true"><circle class="omni-countdown-track" cx="300" cy="270" r="76"/><circle class="omni-countdown-progress" cx="300" cy="270" r="76" pathLength="100" transform="rotate(-90 300 270)"/></g><g class="omni-center-button" role="button" tabindex="0" aria-label="STOP"><circle class="omni-core-rim" cx="300" cy="270" r="68" aria-hidden="true"/><circle style="--core-fill:url(#${gradientPrefix}core)" class="omni-center" cx="300" cy="270" r="67"/><text class="omni-center-label" x="300" y="276">STOP</text></g><g class="omni-pointer"><path class="omni-pointer-trail" style="stroke:url(#${gradientPrefix}trail)" d="M211 196 A116 116 0 0 1 300 154"/><path d="M300 154 L284 183 L316 183 Z"/></g></svg><p class="omni-selection-result" aria-live="polite"></p></section>`;
     document.body.append(dialog);
@@ -101,6 +101,20 @@
     let available = [], onChoose = null, playedTypes = null, layout = [...TYPES];
     let waitingToStart = false, chaosStage = 0;
     let highlightedType = null;
+    let scoreFrame = 0, scoreStartedAt = 0, scoreSpeeds = [], scorePhases = [], livePoints = null, displayedPoints = {};
+    const scorePattern = [50, 75, 100, 75];
+    function cyclePoints(now) {
+      if (!onChoose || dialog.hidden || stopButton.disabled || !livePoints) return;
+      dialog.querySelectorAll("[data-omni-type]").forEach((node, index) => {
+        const step = Math.floor((now - scoreStartedAt) * scoreSpeeds[index] / 1000);
+        const points = scorePattern[(scorePhases[index] + step) % scorePattern.length];
+        const score = node.querySelector(".omni-type-points");
+        if (displayedPoints[node.dataset.omniType] !== points) score.textContent = `+${points}`;
+        displayedPoints[node.dataset.omniType] = points;
+        score.classList.toggle("is-jackpot", points === 100);
+      });
+      scoreFrame = requestAnimationFrame(cyclePoints);
+    }
     function updatePointerGlow() {
       if (!dialog.classList.contains("omni-enhanced") || document.body.classList.contains("lite-mode")) return;
       pointer.classList.toggle("is-reversing", direction < 0);
@@ -130,6 +144,8 @@
     }
     function cancel() {
       dialog.hidden = true;
+      cancelAnimationFrame(scoreFrame); scoreFrame = 0;
+      livePoints = null; displayedPoints = {};
       cancelAnimationFrame(frame);
       clearTimeout(finishTimer);
       clearTimeout(selectionTimer);
@@ -213,6 +229,7 @@
     }
     function stop(forceRandom = false) {
       if (!onChoose || waitingToStart || stopButton.disabled) return;
+      cancelAnimationFrame(scoreFrame); scoreFrame = 0;
       clearTimeout(selectionTimer);
       selectionTimer = selectionDeadline = 0;
       countdown.setAttribute("hidden", "");
@@ -225,6 +242,14 @@
       const selection = forceRandom ? { type: available[Math.floor(Math.random() * available.length)] || null, random: true } : resolveOmniSelection(angle, available, Math.random, playedTypes ? [...playedTypes] : [], layout);
       const chosen = layout.find((type) => type.id === selection.type);
       if (!chosen) return cancel();
+      if (livePoints) {
+        const hit = forceRandom ? null : resolveOmniSelection(angle, available, () => 0, [], layout);
+        const points = displayedPoints[hit && !hit.random ? hit.type : chosen.id];
+        Object.assign(livePoints, displayedPoints);
+        livePoints[chosen.id] = points;
+        const score = dialog.querySelector(`[data-omni-type="${chosen.id}"] .omni-type-points`);
+        score.textContent = `+${points}`; score.classList.toggle("is-jackpot", points === 100);
+      }
       if (!selection.random) return finishSelection(chosen, false);
       result.textContent = "RANDOM...";
       const spinStarted = performance.now(), fromAngle = angle;
@@ -258,6 +283,7 @@
       available = TYPES.filter((type) => types.includes(type.id)).map((type) => type.id);
       if (!available.length) return callback(null);
       onChoose = callback;
+      dialog.classList.toggle("omni-score-layout", Boolean(rules.points) && !window.__oliviasMovieMemoriesFriendMode);
       dialog.classList.toggle("omni-enhanced", !document.body.classList.contains("lite-mode") && !window.__oliviasMovieMemoriesFriendMode);
       chaosStage = window.__oliviasMovieMemoriesFriendMode ? 0 : Math.max(0, Math.min(5, Number(stage) || 0));
       const speedRoll = chaosStage >= 5 ? Math.floor(Math.random() * 100) + 1 : 100;
@@ -302,8 +328,14 @@
         const used = available.includes(type.id) && Boolean(playedTypes?.has(type.id));
         node.classList.toggle("is-played", used);
         node.classList.toggle("is-mystery", mysteries.has(type.id));
+        const score = node.querySelector(".omni-type-points"), points = rules.points?.[type.id];
+        score.classList.remove("is-jackpot");
+        score.textContent = Number.isFinite(points) ? `+${points}` : "";
+        score.setAttribute("y", String(centerY - 12));
+        score.toggleAttribute("hidden", !Number.isFinite(points));
         const visibleLabel = used ? "!" : mysteries.has(type.id) ? "?" : type.label;
         label.textContent = visibleLabel;
+        label.setAttribute("dy", Number.isFinite(points) && (used || mysteries.has(type.id)) ? "40" : "0");
         node.setAttribute("aria-label", visibleLabel);
       });
       result.textContent = "";
@@ -317,6 +349,13 @@
       countdown.setAttribute("hidden", "");
       dialog.querySelector(".omni-selector-help").textContent = window.__oliviasMovieMemoriesFriendMode ? "Press STOP to choose. Land in a gap for a random question type." : "Press START when you are ready, then STOP to choose.";
       dialog.hidden = false;
+      livePoints = rules.dynamicPoints !== false && !window.__oliviasMovieMemoriesFriendMode && !window.__oliviasMovieMemoriesStudentMode ? rules.points || null : null;
+      if (livePoints) {
+        scoreSpeeds = window.LeagueListening.shuffleMiniGameItems([.25, .5, .75, 1]);
+        scorePhases = window.LeagueListening.shuffleMiniGameItems([0, 1, 2, 3]);
+        scoreStartedAt = performance.now();
+        cyclePoints(scoreStartedAt);
+      }
       if (window.__oliviasMovieMemoriesFriendMode) start();
       stopButton.focus();
     }

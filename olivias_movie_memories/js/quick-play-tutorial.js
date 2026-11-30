@@ -2,6 +2,8 @@
   "use strict";
   const params = new URLSearchParams(location.search);
   if (params.get("mode") === "student" || params.get("password-reset") === "1") return;
+  const entryMenu = document.getElementById("entry-screen");
+  if (entryMenu) window.__oliviaQuickPlayTutorialPending = true;
   const key = "oliviasMovieMemoriesQuickPlayTutorialDoneV1";
   const dismissedKey = "oliviasMovieMemoriesQuickPlayTutorialDismissedV1";
   try { if (localStorage.getItem(key) === "1" || localStorage.getItem(dismissedKey) === "1") return; } catch (_) {}
@@ -149,6 +151,7 @@
     document.querySelector(steps[0][0])?.scrollIntoView({ block: "center", behavior: "instant" });
     schedule();
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", offerTutorial, { once: true });
+  if (entryMenu) document.getElementById("entry-custom-teams").addEventListener("click", offerTutorial, { once: true });
+  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", offerTutorial, { once: true });
   else offerTutorial();
 })();

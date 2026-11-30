@@ -330,7 +330,7 @@ body.tb-mode .team-joker-row{display:flex}
 .sg-hdr{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-align:center;padding-bottom:10px;border-bottom:1px solid rgba(255,140,0,.2)}
 .sg-hdr.sg-hdr-a{color:#4A8AF4;border-color:rgba(74,138,244,.3);text-shadow:0 0 12px rgba(74,138,244,.6)}
 .sg-hdr.sg-hdr-b{color:#ff5577;border-color:rgba(232,33,58,.3);text-shadow:0 0 12px rgba(232,33,58,.6)}
-@keyframes sgWinnerPulse{0%,100%{text-shadow:0 0 10px currentColor,0 0 22px currentColor;letter-spacing:.14em}50%{text-shadow:0 0 22px currentColor,0 0 44px currentColor,0 0 70px currentColor;letter-spacing:.2em}}
+@keyframes sgWinnerPulse{0%,100%{text-shadow:0 0 10px currentColor,0 0 22px currentColor;transform:scale(1)}50%{text-shadow:0 0 22px currentColor,0 0 44px currentColor,0 0 70px currentColor;transform:scale(1.04)}}
 .sg-hdr.sg-hdr-winner{animation:sgWinnerPulse 1.6s ease-in-out infinite;font-size:20px}
 .sg-total{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.1em;color:rgba(255,140,0,.65);text-align:center;padding:6px 0 10px;border-bottom:1px solid rgba(255,140,0,.2);margin-bottom:2px}
 .sg-row{display:flex;align-items:center;gap:12px;border-radius:11px;padding:11px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,140,0,.08)}
@@ -495,6 +495,10 @@ body.tb-mode .team-joker-row{display:flex}
 .std-slot.active .std-cursor{display:inline-block}
 .std-rand{background:none;border:none;cursor:pointer;font-size:16px;padding:0 3px;margin-left:auto;flex-shrink:0;opacity:.5;transition:opacity .15s,transform .15s}
 .std-rand:hover{opacity:1;transform:scale(1.2)}
+.std-slot:not(.is-empty) > .rvr-slot-roster,.std-slot.is-empty:has(> .rvr-slot-roster) > .std-rand:not(.rvr-slot-roster){display:none}
+.std-slot:has(> .rvr-slot-roster){position:relative;padding-right:42px}
+.std-slot > .rvr-slot-roster{position:absolute;right:7px;top:0;bottom:0;margin:auto 0;transform:none;display:grid;place-items:center;width:30px;height:28px;box-sizing:border-box;padding:0;font-size:16px;line-height:1;opacity:1}
+.rvr-slot-roster::after{content:"+";position:absolute;top:-2px;right:-1px;color:#ffd84d;font:900 14px/1 Arial,sans-serif;pointer-events:none}
 .std-kb-wrap{display:flex;flex-direction:column;gap:5px}
 .std-kb-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
 .std-kb-key{min-width:36px;height:37px;padding:0 7px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.04em;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:var(--white);cursor:pointer;transition:background .1s,transform .1s;display:flex;align-items:center;justify-content:center}
@@ -1429,6 +1433,7 @@ function _isCatUnit(u) { return typeof CATEGORIES !== 'undefined' && Object.prot
 let selectedUnits      = new Set(QUESTIONS.filter(q => !_isCatUnit(q[2])).map(q => q[2]));
 let studentInputs      = [Array(STD_SLOTS).fill(''), Array(STD_SLOTS).fill('')];
 let importedRosterClassroomId = '';
+const rvrRosterSelections = new Map();
 let rvrFinalStarsTransferred = false;
 
 // ── SPEECH STATE ─────────────────────────────────────────
@@ -1703,6 +1708,7 @@ document.addEventListener('keydown', e => {
 
 // ── STUDENT + AVATAR FLOW ─────────────────────────────────
 function resetStudentState() {
+  rvrRosterSelections.clear();
   studentInputs = [Array(STD_SLOTS).fill(''), Array(STD_SLOTS).fill('')];
 }
 
@@ -1743,6 +1749,7 @@ function _rebuildRvrStudentColumns() {
   for (let row = 0; row <= STD_SLOTS; row++)
     columns.forEach(col => cols.appendChild(col[row]));
   _mountRvrTeamNames();
+  _mountRvrRosterButtons();
 }
 
 let _rvrContentConfirmed = false;
@@ -1763,6 +1770,7 @@ window.showStudentOverlay = function() {
   _rvrContentConfirmed = false;
   _rvrBaseStudentOverlay();
   _mountRvrTeamNames();
+  _mountRvrRosterButtons();
   document.querySelector('#student-overlay .std-kb-wrap').hidden = true;
 };
 
@@ -1800,6 +1808,86 @@ function confirmRvrContentSelection() {
 function backToRvrStudents() {
   document.getElementById('content-selection-overlay').classList.remove('open');
   document.getElementById('student-overlay').classList.remove('hidden');
+}
+
+const rvrRosterNameKey = name => String(name || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+const rvrSelectedRosterNames = () => studentInputs.flatMap((team, gi) => team.filter((name, si) => _slotRevealed[gi][si] && name.trim()));
+
+function _mountRvrRosterButtons() {
+  if (window.rvrFriendMode || window.ClassQuickPlay?.isActive()) return;
+  document.querySelectorAll('#std-cols .std-slot').forEach(slot => {
+    if (slot.querySelector('.rvr-slot-roster')) return;
+    const match = slot.id.match(/^std-(\d+)-(\d+)$/);
+    if (!match) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'std-rand rvr-slot-roster';
+    button.textContent = '👥';
+    button.title = 'Choose from locked roster';
+    button.setAttribute('aria-label', button.title);
+    button.onclick = event => {
+      event.stopPropagation();
+      openRvrSlotRoster(Number(match[1]), Number(match[2]), button);
+    };
+    button.ondblclick = event => event.stopPropagation();
+    slot.appendChild(button);
+  });
+}
+
+function openRvrSlotRoster(gi, si, originButton) {
+  if (studentInputs[gi][si].trim() && _slotRevealed[gi][si]) return;
+  const teacher = window.TeacherControl;
+  const classroomId = teacher?.getActiveClassroomId?.();
+  if (importedRosterClassroomId && importedRosterClassroomId !== classroomId && rvrSelectedRosterNames().length) {
+    window.ToastManager.show('Clear the selected students before changing classrooms.', 'warn', 4000);
+    return;
+  }
+  const excludeStudent = student => rvrSelectedRosterNames().some(name => rvrRosterNameKey(name) === rvrRosterNameKey(student.name));
+  document.querySelector('#student-overlay .std-kb-wrap').hidden = true;
+  teacher?.openStudentRosterPicker?.({
+    originButton,
+    excludeStudent,
+    onSelect: (student, selectedClassroomId) => {
+      if ((studentInputs[gi][si].trim() && _slotRevealed[gi][si]) || excludeStudent(student)) return;
+      if (importedRosterClassroomId !== selectedClassroomId) rvrRosterSelections.clear();
+      importedRosterClassroomId = selectedClassroomId;
+      studentInputs[gi][si] = student.name.trim();
+      rvrRosterSelections.set(rvrRosterNameKey(student.name), student.id);
+      _slotRevealed[gi][si] = true;
+      rvrFinalStarsTransferred = false;
+      _rebuildRvrStudentColumns();
+      selectStdField(gi, si);
+      document.querySelector('#student-overlay .std-kb-wrap').hidden = true;
+      updateRvrFinalStarsTransferButton();
+    }
+  });
+}
+
+function validateRvrRosterAssignments() {
+  if (!rvrRosterSelections.size) return true;
+  const teacher = window.TeacherControl;
+  if (!teacher?.isActiveClassroomLocked?.() || teacher.getActiveClassroomId() !== importedRosterClassroomId) {
+    window.ToastManager.show('Restore the selected Teacher HUD classroom before starting.', 'warn', 4000);
+    return false;
+  }
+  const classroom = teacher.getClassrooms().find(item => item.id === importedRosterClassroomId);
+  const absent = new Set(classroom?.attendanceDate === rvrRosterTodayKey() ? classroom.absentStudentIds || [] : []);
+  const banned = new Set(teacher.getDisqualifiedStudentIds?.(importedRosterClassroomId) || []);
+  let changed = false;
+  studentInputs.forEach((team, gi) => team.forEach((name, si) => {
+    const id = rvrRosterSelections.get(rvrRosterNameKey(name));
+    if (id && (!classroom?.roster.some(student => student.id === id && rvrRosterNameKey(student.name) === rvrRosterNameKey(name)) || absent.has(id) || banned.has(id))) {
+      studentInputs[gi][si] = '';
+      _slotRevealed[gi][si] = false;
+      rvrRosterSelections.delete(rvrRosterNameKey(name));
+      changed = true;
+    }
+  }));
+  if (changed) {
+    _rebuildRvrStudentColumns();
+    window.ToastManager.show('Roster or attendance changed. Please check both teams.', 'warn', 4000);
+  }
+  return !changed;
 }
 
 function rvrRosterTodayKey() {
@@ -1866,6 +1954,7 @@ function importRvrRosterClass(classroomId) {
   selectStdField(0, 0);
 
   importedRosterClassroomId = classroom.id;
+  rvrRosterSelections.clear();
   rvrFinalStarsTransferred = false;
   updateRvrFinalStarsTransferButton();
   _saveStudentInputs();
@@ -1888,6 +1977,7 @@ function transferRvrFinalStarsToRoster() {
   const awards = [0, 1].flatMap((groupIndex) =>
     groupStudents[groupIndex].map((name, studentIndex) => ({
       name,
+      studentId: rvrRosterSelections.get(rvrRosterNameKey(name)),
       points: (Number(starMap[`${groupIndex}-${studentIndex}`]) || 0) * pointsPerStar
     }))
   ).filter((award) => award.name && award.points > 0);
@@ -1900,14 +1990,19 @@ function transferRvrFinalStarsToRoster() {
 }
 
 function applyStudentsAndContinue() {
+  if (!validateRvrRosterAssignments()) return;
   const activeFilter = (n, gi, si) =>
-    n.trim() !== '' && (!_silentDistributed || _slotRevealed[gi][si] === true);
+    n.trim() !== '' && _slotRevealed[gi][si] === true;
 
   const preview = [0, 1].map(gi =>
     studentInputs[gi].filter((n, si) => activeFilter(n, gi, si))
   );
 
   const DEFAULTS = ['EDİ', 'BÜDÜ'];
+  if (!window.rvrFriendMode && preview.some(team => !team.length)) {
+    window.ToastManager.show('Choose at least one student for each team.', 'warn', 4000);
+    return;
+  }
   [0, 1].forEach(gi => {
     groupStudents[gi]      = preview[gi].length > 0 ? preview[gi] : [...DEFAULTS];
     studentScoreMap[gi]    = groupStudents[gi].map(() => 0);
@@ -1926,6 +2021,7 @@ function applyStudentsAndContinue() {
 
 // ── GAME INIT ─────────────────────────────────────────────
 function _startGame() {
+  if (!validateRvrRosterAssignments()) { backToRvrStudents(); return; }
   if(!window.rvrFriendMode && !_rvrContentConfirmed) { showRvrContentSelection(); return; }
   _shortRound2 = false;
   // Menü müziğinden oyun müziğine geç (main.mp3 = BG_TRACKS[0])
@@ -3472,8 +3568,9 @@ function _nextBackground() {
 function _getRvrHudAvatarSrc(name) {
   const classrooms = window.TeacherControl?.getClassrooms?.() || [];
   const classroom = classrooms.find(item => item.id === importedRosterClassroomId);
+  const selectedId = rvrRosterSelections.get(rvrRosterNameKey(name));
   const student = classroom?.roster?.find(item =>
-    String(item.name || '').trim().toLocaleLowerCase('tr-TR') === String(name || '').trim().toLocaleLowerCase('tr-TR')
+    selectedId ? item.id === selectedId : String(item.name || '').trim().toLocaleLowerCase('tr-TR') === String(name || '').trim().toLocaleLowerCase('tr-TR')
   );
   const path = String(student?.avatarPath || '').trim();
   const hudAvatar = window.TeacherControl?.getStudentAvatarPath?.(student);

@@ -16,7 +16,7 @@ function createTurnOrder(groups) {
 function createGameState({ groups, groupNames, itemPicker, roundLimit }) {
   const turnOrder = createTurnOrder(groups);
   return {
-    groups: groups.map((students, index) => ({ id: index, name: groupNames[index] || `GRUP ${index + 1}`, color: teamColors[index], score: 0, streak: 0, jokers: createJokerState(), students: students.map((student) => ({ name: typeof student === "string" ? student : student.name, avatarPath: typeof student === "string" ? "" : student.avatarPath || "", level: typeof student === "string" ? 1 : Math.max(1, Number(student.level) || 1), hudScore: typeof student === "string" || !Number.isFinite(student.hudScore) ? null : student.hudScore, score: 0 })) })),
+    groups: groups.map((students, index) => ({ id: index, name: groupNames[index] || `GRUP ${index + 1}`, color: teamColors[index], score: 0, streak: 0, jokers: createJokerState(), students: students.map((student) => ({ id: typeof student === "string" ? "" : student.id || "", name: typeof student === "string" ? student : student.name, avatarPath: typeof student === "string" ? "" : student.avatarPath || "", level: typeof student === "string" ? 1 : Math.max(1, Number(student.level) || 1), hudScore: typeof student === "string" || !Number.isFinite(student.hudScore) ? null : student.hudScore, score: 0 })) })),
     itemPicker, round: 1, roundLimit, turnOrder, groupIndex: turnOrder[0]?.groupIndex || 0, studentIndexes: groups.map(() => 0), turnsInRound: 0,
     question: null, difficulty: null, videoPlays: 0, subtitlesShown: false, answered: false, doubleOrNothing: false, slowTime: false, phase: "announce", timerId: null, secondsLeft: GAME_CONFIG.answerSeconds
   };
@@ -43,6 +43,11 @@ function setDifficulty(state, difficulty) { if (!state || !["easy", "medium"].in
 function revealSubtitles(state) { if (state.subtitlesShown) return false; state.subtitlesShown = true; state.phase = "answer"; return true; }
 function chooseNoSubtitles(state) { if (state.subtitlesShown) return false; state.phase = "answer"; return true; }
 
+function getMixedQuestionPoints(state) {
+  if (window.__oliviasMovieMemoriesStudentMode || window.__oliviasMovieMemoriesFriendMode || state.gameMode !== "omni") return null;
+  const points = state.mixedTypePoints?.[state.question?.omniQuestionType || state.omniType];
+  return [50, 75, 100].includes(points) ? points - (state.videoPlays > 1 ? 25 : 0) : null;
+}
 function answerQuestion(state, optionId) {
   if (state.answered || state.phase !== "answer") return null;
   state.answered = true; state.phase = "answered";
@@ -50,7 +55,8 @@ function answerQuestion(state, optionId) {
   const basePoints = state.subtitlesShown ? GAME_CONFIG.score.withSubtitles : GAME_CONFIG.score.withoutSubtitles;
   const correctOptionMode = !window.__oliviasMovieMemoriesStudentMode && state.gameMode === "correct-option";
   const omniType = !window.__oliviasMovieMemoriesStudentMode && (state.gameMode === "omni" || state.gameMode === "correct-order") ? state.question.omniQuestionType : null;
-  const studentPoints = correct ? (omniType ? (omniType === "translation" ? (state.subtitlesShown ? 100 : 125) : state.videoPlays > 1 ? 50 : 75) : correctOptionMode ? (state.videoPlays > 1 ? 50 : 100) : basePoints * (GAME_CONFIG.score.difficultyMultiplier[state.difficulty] || 1)) : 0;
+  const mixedPoints = getMixedQuestionPoints(state);
+  const studentPoints = correct ? (mixedPoints !== null ? mixedPoints : omniType ? (omniType === "translation" ? (state.subtitlesShown ? 100 : 125) : state.videoPlays > 1 ? 50 : 75) : correctOptionMode ? (state.videoPlays > 1 ? 50 : 100) : basePoints * (GAME_CONFIG.score.difficultyMultiplier[state.difficulty] || 1)) : 0;
   const points = studentPoints * (state.doubleOrNothing ? 2 : 1);
   if (correct) { const { group, student } = activePlayer(state); group.score += points; student.score += studentPoints; }
   return { correct, points, correctOptionId: state.question.correctOptionId, doubleOrNothing: state.doubleOrNothing };
@@ -68,5 +74,5 @@ function advanceTurn(state) {
 
 function continueRound(state) { state.round += 1; state.turnsInRound = 0; state.phase = "announce"; state.groupIndex = state.turnOrder[0]?.groupIndex || 0; state.studentIndexes = state.groups.map(() => 0); resetRoundJokers(state); return state.round <= state.roundLimit; }
 
-Object.assign(window.LeagueListening, { activePlayer, advanceTurn, answerQuestion, chooseNoSubtitles, continueRound, createGameState, recordVideoPlay, revealSubtitles, setDifficulty, startQuestion });
+Object.assign(window.LeagueListening, { activePlayer, advanceTurn, answerQuestion, getMixedQuestionPoints, chooseNoSubtitles, continueRound, createGameState, recordVideoPlay, revealSubtitles, setDifficulty, startQuestion });
 })();
