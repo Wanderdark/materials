@@ -1,0 +1,179 @@
+{
+  "mode": "built-in imagegen",
+  "referenceAge": 14,
+  "scope": "F repository only",
+  "images": [
+    {
+      "file": "habits-01.png",
+      "characters": [
+        "victoria"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/victoria/victoria_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (victoria). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Classroom example of excessive gaming: Victoria keeps playing an online puzzle game late in the evening, focused on her laptop; a dark window and a simple clock emphasize that much time has passed. Her eyes follow the game. Preserve her purple shirt and glasses. No diagnostic labels. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "habits-02.png",
+      "characters": [
+        "ella",
+        "ethan"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/ella/ella_video_reference_14.png",
+        "F:/images/canonical_characters/portraits/ethan/ethan_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (ella, ethan). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Ella and Ethan are together at a school lunch table. Ella is animatedly talking about the Internet, pointing toward her own smartphone with social app icons, while Ethan listens. They look at one another and the phone. Emphasize a conversation dominated by online topics, without labels or text. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage.",
+      "revisionPrompt": "Edit only the foreground laptop out of this classroom lunch conversation illustration. Remove the entire laptop (screen, keyboard and base) and naturally fill its space with the existing tabletop. Keep Ella in yellow and Ethan in blue, their exact faces, hair, clothing, hand poses, phone, food, background and lighting unchanged. Ella is showing her smartphone to Ethan while they talk about the Internet and look at one another. No new device, no camera eye contact. Square composition."
+    },
+    {
+      "file": "habits-03.png",
+      "characters": [
+        "mia",
+        "ella"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/mia/mia_video_reference_14.png",
+        "F:/images/canonical_characters/portraits/ella/ella_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (mia, ella). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Mia sits with Ella in a school courtyard. Mia is absorbed in her phone showing many small online friend avatars and feels shy about speaking face to face. Ella, beside her, gently tries to start a real conversation. Show the contrast between online contacts and face-to-face communication naturally. No bullying or diagnostic labels. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage.",
+      "revisionPrompt": "Edit the first image only to correct the phone viewing geometry. The second and third images are identity references for 14-year-old Mia and Ella. Keep their identities, purple and yellow shirts, school courtyard, phone with online-friend avatars, and Ella trying to talk face to face while Mia is distracted. Change camera placement to BEHIND Mia's right shoulder, so we see mostly the back of Mia's head and her shoulder, with the smartphone's FRONT glass facing Mia and visible to us over her shoulder. Mia is looking directly at her own phone screen. Ella sits across or beside her beyond the phone, looking toward Mia with a gentle conversational gesture. It is fine not to see Mia's face; do not turn her or the phone toward the illustration viewer. Do not put a screen on the back of the phone. Realistic hand and device perspective, same polished educational illustration style, square composition, no readable text, labels, logos or watermark."
+    },
+    {
+      "file": "habits-04.png",
+      "characters": [
+        "jack"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/jack/jack_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (jack). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Jack is distracted by a laptop game at a home desk while an unfinished open homework notebook and unused pencil lie prominently beside him. His gardening gloves and a small potted plant are set aside nearby. He looks at the game, showing a classroom example of forgetting homework because of screen time. No text or labels. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "habits-05.png",
+      "characters": [
+        "david",
+        "noah"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/david/david_video_reference_14.png",
+        "F:/images/canonical_characters/portraits/noah/noah_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (david, noah). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. At a school study table, David is distracted by his smartphone while Noah waits beside him with their shared school project open. Noah looks mildly disappointed and points to the unfinished work, trying to reconnect with his friend. David looks at the phone. Depict how too much screen use can strain friendships and schoolwork. No family members, no labels. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage.",
+      "revisionPrompt": "Edit only the smartphone in this illustration to correct its physical orientation. Preserve David and Noah exactly, their poses, expressions, navy and green shirts, the shared school project, laptop, classroom, lighting and overall composition. David is looking at and holding his own phone. Its FRONT display must face David, away from the illustration camera. We must see only the plain opaque BACK of his smartphone, with a normal small rear camera bump. Remove the screen and nature photos currently drawn on the phone surface visible to us; that visible surface is the back and must not have any display or app content. Do not turn the phone screen toward the viewer. Keep David absorbed in the phone and Noah trying to get him to work on their school project. Square illustration, no text or watermark."
+    },
+    {
+      "file": "habits-06.png",
+      "characters": [
+        "mia"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/mia/mia_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (mia). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Mia is having a supportive conversation with a school counsellor in a calm school office. The counsellor is an unnamed adult woman with a brown bob and beige cardigan. Mia and the adult sit at a small table and look at each other; the adult listens kindly. A simple notebook and an inactive closed tablet lie on the table. No clinical equipment or text. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "habits-07.png",
+      "characters": [
+        "noah"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/noah/noah_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (noah). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Noah at his desk compares two Internet connection states: an open laptop shows a simple green Wi-Fi connection symbol, while the smartphone he holds shows a gray crossed-out Wi-Fi symbol. He looks down at these devices thoughtfully. Both displays face Noah and are visible over his shoulder. One coherent scene illustrating online versus offline, no labels or readable text. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "habits-08.png",
+      "characters": [
+        "emma"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/emma/emma_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (emma). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Emma talks face to face with an unnamed adult school counsellor, a friendly woman wearing a cardigan, at a small round table in a school guidance office. They look at each other with attentive expressions and natural conversational gestures. Devices are put away. Show both face-to-face interaction and school counselling support, no words or labels. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "safety-01.png",
+      "characters": [
+        "noah"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/noah/noah_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (noah). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Noah chooses a trustworthy school learning website on his laptop. The generic browser has a large green shield with a check mark and a simple science lesson image, visually communicating a safe site. Noah looks at the display. Show the actual inner laptop display and keyboard in physically correct perspective. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "safety-02.png",
+      "characters": [
+        "victoria"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/victoria/victoria_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (victoria). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Victoria creates a strong password on her laptop. A generic account setup window shows a long row of masked password dots, a strong full green strength bar and a padlock/check icon. She looks at the screen and types. Do not reveal any actual letters, numbers or readable password. Correct inner-display laptop geometry. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "safety-03.png",
+      "characters": [
+        "mia"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/mia/mia_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (mia). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Mia protects her password. She sees a generic chat request on her laptop featuring a question mark next to a key icon and chooses a clear red refusal/cancel icon while keeping a padlock icon closed. Her focused eyes are on the screen. Communicate keeping a secret password private, with no named requester and no readable words. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "safety-04.png",
+      "characters": [
+        "olivia"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/olivia/olivia_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (olivia). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Olivia pauses thoughtfully before posting a nature photograph on a social networking site on her tablet. The screen shows a photo preview and generic privacy audience icons; she taps the small locked/private audience control rather than a globe/public control. Her camera is on the desk. Eyes directed at the tablet. Show thinking before sharing and protecting privacy without readable text. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "safety-05.png",
+      "characters": [
+        "ava"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/ava/ava_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (ava). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Ava declines a stranger's request for personal information on her laptop. Generic screen shows an anonymous silhouette chat avatar, house/address and location-pin/photo symbols beside a clear red X, with a green privacy shield. Ava presses cancel and looks at the screen. No actual address, name, text or scary imagery. Correct laptop inner screen geometry. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    },
+    {
+      "file": "safety-06.png",
+      "characters": [
+        "hannah"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/hannah/hannah_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (hannah). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Hannah remains safely indoors at home and declines a meeting invitation from an unknown online contact on her smartphone. The phone faces her and shows an anonymous silhouette, a map pin/meeting icon and a clear red refusal symbol. Her bicycle is parked inside in the softly focused background. She looks at the phone, not at the viewer. No text, no stranger physically in the room. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage.",
+      "revisionPrompt": "Correct the physical camera/device geometry in the first image. Keep Hannah, her light blue T-shirt, smartphone invitation with anonymous silhouette/map pin/red refusal icon, sofa and bicycle. Move the illustration camera BEHIND Hannah's left shoulder. We see mostly the back of her blonde head and a small side profile. The phone front display faces Hannah and is seen over her shoulder; she looks straight at it and taps refuse. Do not show her face frontally or hold the display outward for the viewer. Preserve the existing illustration style, square frame, clothing and main objects. The viewer sees the front glass because the viewer is behind the person using the device, looking in the SAME direction. No display on the back of a device, no impossible mirrored hinge or backwards keyboard. No eye contact with the viewer, no readable text, no labels or watermark."
+    },
+    {
+      "file": "safety-07.png",
+      "characters": [
+        "ava"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/ava/ava_video_reference_14.png",
+        "F:/images/canonical_characters/portraits/ava/family/ava_mother_amina_casual.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (ava). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Ava tells her mother Amina about an upsetting online message. They sit together at a home desk, Ava showing a generic laptop message with an anonymous avatar and a small warning symbol. Ava turns toward her mother while explaining, and Amina listens reassuringly and looks at Ava or the screen. Amina must match the SECOND reference: Ava's actual mother, adult woman with warm brown skin, natural curly black hair and muted sage casual top. Do not replace her with a generic adult. No readable message or text. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage.",
+      "revisionPrompt": "Correct the physical camera/device geometry in the first image. Keep Ava in purple and her mother Amina in sage, with their exact identities, home setting and supportive conversation about the upsetting message. Recompose from BEHIND Ava's left shoulder. Ava sits in front of her laptop; its normal inner front display and keyboard face Ava, not away from her. The laptop is farther from our viewpoint than Ava. Amina sits beside Ava, leaning in and looking at the same screen or at Ava while listening. Only partial profiles and backs of heads need to be visible. The screen shows the same anonymous message and warning icon. Do not arrange two frontal portraits behind a laptop whose screen faces away from them. Preserve the existing illustration style, square frame, clothing and main objects. The viewer sees the front glass because the viewer is behind the person using the device, looking in the SAME direction. No display on the back of a device, no impossible mirrored hinge or backwards keyboard. No eye contact with the viewer, no readable text, no labels or watermark."
+    },
+    {
+      "file": "safety-08.png",
+      "characters": [
+        "emma"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/emma/emma_video_reference_14.png"
+      ],
+      "prompt": "One square classroom illustration for an English Internet lesson. Reference images define the named canonical students, all age 14, in their listed order (emma). Preserve their exact identities, hair, eyes, glasses status and T-shirt colors. Emma is cautious about an unexpected download. On her laptop a generic e-mail attachment has an envelope/paperclip icon and a red warning triangle, and she chooses a visible cancel/X icon while a shield icon remains nearby. Emma looks at the screen and keeps the suspicious attachment closed. No text, no actual file names and no frightening content. Match the polished detailed educational illustration style of the references, natural youthful proportions, warm clear lighting and uncluttered readable composition. This is a fictional classroom demonstration of the sentence, not a new permanent biographical trait. Characters must NOT pose for or look at the illustration camera. In device scenes use a candid side or over-the-shoulder viewpoint: their eyes, head and shoulders point toward their own screen, and the camera sees the front glass from the same side they do. Partial profiles and backs of heads are welcome. A normal laptop has one display on the INSIDE of its hinged lid above its keyboard, never on the exterior back. In conversations characters look at one another. No readable text, no letters, numbers, labels, brand logos or watermark. One coherent scene, not a collage."
+    }
+  ]
+}

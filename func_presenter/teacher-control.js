@@ -38,6 +38,8 @@
     if (stored && typeof stored === "object" && !Array.isArray(stored)) studentGenders = stored;
   } catch { /* Keep gender controls usable when storage is unavailable. */ }
   const CLOUD_STORE_KEY = "fpTeacherCloudClassroomsV1";
+  const CLASSROOM_SOURCE_KEY = "fpTeacherClassroomSourceV1";
+  let localClassroomStorageKey = STORE_KEY;
   const CLASS_LOCK_KEY = "fpTeacherActiveClassLockV1";
   const TUTORIAL_DISMISSED_KEY = "fpTeacherControlTutorialDismissedV1";
   const TUTORIAL_PROMPT_SESSION_KEY = "fpTeacherControlTutorialPromptV1";
@@ -1061,13 +1063,27 @@
   function loadFromStorage(storageKey) {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch { /* corrupt saved roster -> start fresh */ }
+    localClassroomStorageKey = storageKey;
     applyStoredState(saved);
+    rememberClassroomStorage(storageKey);
+  }
+
+  function rememberClassroomStorage(storageKey) {
+    try { localStorage.setItem(CLASSROOM_SOURCE_KEY, storageKey); }
+    catch { /* Keep using the selected snapshot in memory. */ }
   }
 
   function load() {
-    // A remembered cloud session must resume from its separate local snapshot.
-    // This lets pending score changes reach Supabase before cloud hydration.
-    loadFromStorage(localStorage.getItem("fpTeacherSupabaseSessionV1") ? CLOUD_STORE_KEY : STORE_KEY);
+    let storageKey = STORE_KEY;
+    try {
+      const preferred = localStorage.getItem(CLASSROOM_SOURCE_KEY);
+      if (localStorage.getItem("fpTeacherSupabaseSessionV1") || preferred === CLOUD_STORE_KEY) storageKey = CLOUD_STORE_KEY;
+      else if (!preferred) {
+        const cachedCloud = JSON.parse(localStorage.getItem(CLOUD_STORE_KEY) || "null");
+        if (Array.isArray(cachedCloud?.classrooms) || Array.isArray(cachedCloud?.roster)) storageKey = CLOUD_STORE_KEY;
+      }
+    } catch { /* Use the guest snapshot if storage is unavailable. */ }
+    loadFromStorage(storageKey);
   }
 
   const cloudClassroomsEnabled = () => Boolean(window.TeacherCloud?.isSignedIn?.());
@@ -1121,8 +1137,8 @@
       if (student.gender === "M" || student.gender === "F") studentGenders[student.id] = student.gender;
     }));
     try { localStorage.setItem(STUDENT_GENDERS_KEY, JSON.stringify(studentGenders)); } catch { /* local storage unavailable */ }
-    const storageKey = cloudClassroomsEnabled() ? CLOUD_STORE_KEY : STORE_KEY;
-    try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* local storage unavailable */ }
+    const storageKey = cloudClassroomsEnabled() ? CLOUD_STORE_KEY : localClassroomStorageKey;
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); rememberClassroomStorage(storageKey); } catch { /* local storage unavailable */ }
   }
 
   function save(options = {}) {
@@ -1656,11 +1672,15 @@
     if (!chosen) chosenBanner.classList.remove("is-resetting");
     accountButton?.classList.toggle("is-connected", Boolean(window.TeacherCloud?.isSignedIn?.()));
     accountButton?.setAttribute("aria-label", window.TeacherCloud?.isSignedIn?.() ? "Cloud account connected" : "Sign in to cloud backup");
-    const canSync = Boolean(window.TeacherCloud?.isSignedIn?.() && hasSyncClassroomLock());
+    const canSync = Boolean(window.TeacherCloud?.isSignedIn?.() && window.TeacherCloud?.canSync?.() !== false && hasSyncClassroomLock());
     const syncCoolingDown = Date.now() < syncShortcutCooldownUntil;
     syncButton.disabled = !buttonHelpActive && (!canSync || syncCoolingDown);
-    syncButton.title = syncCoolingDown ? "Sync cooldown" : canSync ? "Sync now" : "Choose and lock a classroom from the roster first";
+    syncButton.title = syncCoolingDown ? "Sync cooldown" : canSync ? "Sync now" : !hasSyncClassroomLock() ? "Choose and lock a classroom from the roster first" : "Waiting for cloud connection";
     syncButton.setAttribute("aria-label", syncButton.title);
+    document.querySelectorAll(".tc-account-sync").forEach(button => {
+      button.disabled = !canSync;
+      button.title = canSync ? "Sync now" : syncButton.title;
+    });
     updateHudTimer();
     if (standaloneRoster) renderStandaloneRoster();
     requestAnimationFrame(updateHudControlsWidth);
@@ -1696,6 +1716,7 @@
     state.selectedStudentId = "";
     resetRandomPool();
     syncSelectedTrigger();
+    localClassroomStorageKey = CLOUD_STORE_KEY;
     persistLocal();
     if (needsAvatarPathMigration) window.TeacherCloud?.scheduleSync?.(state);
     updateHud();
@@ -1751,16 +1772,16 @@
     const account = cloud.getAccount();
     if (account.signedIn) {
       const card = makeOverlay("CLOUD BACKUP", "ACCOUNT CONNECTED", account.email);
-      const sync = el("button", "tc-action primary", "SYNC NOW");
+      const sync = el("button", "tc-action primary tc-account-sync", "SYNC NOW");
       const signOut = el("button", "tc-action danger", "SIGN OUT");
       sync.type = signOut.type = "button";
-      sync.disabled = !hasSyncClassroomLock();
-      sync.title = sync.disabled ? "Choose and lock a classroom from the roster first" : "Sync now";
+      sync.disabled = !hasSyncClassroomLock() || cloud.canSync?.() === false;
+      sync.title = !hasSyncClassroomLock() ? "Choose and lock a classroom from the roster first" : sync.disabled ? "Waiting for cloud connection" : "Sync now";
       sync.addEventListener("click", async () => {
-        if (!hasSyncClassroomLock()) return;
+        if (!hasSyncClassroomLock() || cloud.canSync?.() === false) return;
         sync.disabled = true;
         try { await cloud.syncNow(); showToast("Classroom synced."); } catch (error) { showToast(error.message || "Sync failed."); }
-        sync.disabled = false;
+        sync.disabled = !hasSyncClassroomLock() || cloud.canSync?.() === false;
       });
       signOut.addEventListener("click", async () => {
         await cloud.signOut();
@@ -1916,7 +1937,7 @@
       });
       bar.append(tab);
     });
-    if (lockedClassId) return bar;
+    if (lockedClassId || !cloudClassroomsEnabled()) return bar;
     const add = el("button", "tc-class-tab is-add", "+");
     add.type = "button";
     add.title = "Create another class";
@@ -2188,7 +2209,8 @@
   function populateRoster(card, cloudMode) {
     const headerControls = card === standaloneRoster ? document.getElementById("hud-class-controls") : null;
     headerControls?.replaceChildren();
-    if (cloudMode && !getLockedClassroomId()) {
+    const canChooseClassroom = cloudMode || state.classrooms.some(classroom => classroom.roster?.length);
+    if (canChooseClassroom && !getLockedClassroomId()) {
       card.append(classBar(), el("div", "tc-empty", "Choose the classroom for this smart board first."));
       return;
     }
@@ -2258,7 +2280,7 @@
     resetPoints.disabled = !state.roster.length;
     const changeClassroom = el("button", "tc-action", "CHANGE CLASSROOM");
     changeClassroom.type = "button";
-    changeClassroom.disabled = !cloudMode;
+    changeClassroom.disabled = !canChooseClassroom;
     changeClassroom.addEventListener("click", () => {
       clearClassroomLock();
       openRoster();
@@ -3983,7 +4005,7 @@
   helpButton.addEventListener("click", openHelp);
   accountButton.addEventListener("click", openAccount);
   syncButton.addEventListener("click", async () => {
-    if (!window.TeacherCloud?.isSignedIn?.() || syncButton.disabled) return;
+    if (!window.TeacherCloud?.isSignedIn?.() || window.TeacherCloud?.canSync?.() === false || syncButton.disabled) return;
     syncShortcutCooldownUntil = Date.now() + 5000;
     syncButton.disabled = true;
     try { await window.TeacherCloud.syncNow(); showToast("Classroom synced."); }
@@ -4101,7 +4123,7 @@
   });
   if (standaloneRoster) {
     window.addEventListener("storage", event => {
-      if (event.key !== (cloudClassroomsEnabled() ? CLOUD_STORE_KEY : STORE_KEY) && event.key !== CLASS_LOCK_KEY) return;
+      if (event.key !== (cloudClassroomsEnabled() ? CLOUD_STORE_KEY : localClassroomStorageKey) && event.key !== CLASS_LOCK_KEY) return;
       load();
       syncSelectedTrigger();
       updateHud();

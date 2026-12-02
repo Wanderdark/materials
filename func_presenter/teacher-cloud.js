@@ -12,6 +12,11 @@
   const PASSWORD_RESET_URL = "https://adilhoca.com/func_presenter/index.html?mode=teacher&password-reset=1";
   const MIN_PIN_LENGTH = 6;
   let session = null;
+  let sessionVersion = 0;
+  let cloudAvailable = false;
+  let restoringSession = null;
+  let reconnectTimer = 0;
+  let reconnectAttempts = 0;
   let hooks = null;
   let syncTimer = 0;
   let pointSyncTimer = 0;
@@ -37,6 +42,12 @@
   }
 
   function clearCloudSession() {
+    sessionVersion += 1;
+    cloudAvailable = false;
+    clearTimeout(reconnectTimer);
+    clearTimeout(syncTimer);
+    reconnectTimer = 0;
+    reconnectAttempts = 0;
     session = null;
     clearTimeout(pointSyncTimer);
     knownStudentIds = new Set();
@@ -57,7 +68,9 @@
         notify();
         throw new Error("User doesn't exist. Please sign in again.");
       }
-      throw new Error(message);
+      const error = new Error(message);
+      error.status = response.status;
+      throw error;
     }
     return payload;
   }
@@ -73,7 +86,9 @@
 
   async function refreshSession() {
     if (!session?.refresh_token) return null;
+    const version = sessionVersion;
     const payload = await auth("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
+    if (version !== sessionVersion) throw new Error("Cloud session changed.");
     session = { ...payload, expires_at: Math.floor(Date.now() / 1000) + (payload.expires_in || 3600) };
     write(SESSION_KEY, session);
     return session;
@@ -184,6 +199,7 @@
   }
 
   async function ensureClassroomsAndHydrate() {
+    const version = sessionVersion;
     const userId = session?.user?.id;
     if (!userId) throw new Error("Your session is missing a user.");
     const localState = hooks?.getState?.() || {};
@@ -191,6 +207,7 @@
     // cloud snapshot so a closed tab cannot lose an unsent score update.
     if (read(POINTS_DIRTY_KEY)) await pushState(localState);
     let classrooms = await readCloudClassrooms();
+    if (version !== sessionVersion) return;
     const localRooms = localClassrooms(localState);
     const cloudHasStudents = classrooms.some((classroom) => classroom.roster.length);
     const localHasStudents = localRooms.some((classroom) => classroom.roster?.length);
@@ -207,7 +224,7 @@
       classrooms = await readCloudClassrooms();
     }
 
-    if (classrooms.length) {
+    if (version === sessionVersion && classrooms.length && !read(POINTS_DIRTY_KEY)) {
       const storedId = localStorage.getItem(CLASSROOM_KEY) || "";
       const activeClassroomId = classrooms.some((classroom) => classroom.id === storedId) ? storedId : classrooms[0].id;
       localStorage.setItem(CLASSROOM_KEY, activeClassroomId);
@@ -219,6 +236,10 @@
     if (!session?.access_token) return false;
     if (syncing) { syncQueued = true; return false; }
     syncing = true;
+    const dirtyMarker = localStorage.getItem(POINTS_DIRTY_KEY);
+    const explicitMarker = localStorage.getItem(EXPLICIT_CHANGE_KEY);
+    const markersChanged = () => localStorage.getItem(POINTS_DIRTY_KEY) !== dirtyMarker ||
+      localStorage.getItem(EXPLICIT_CHANGE_KEY) !== explicitMarker;
     try {
       const userId = session.user.id;
       const allClassrooms = localClassrooms(state);
@@ -227,6 +248,7 @@
       if (!classrooms.length) return false;
       const activeClassroom = classrooms[0];
       const cloudStudents = await rest(`classroom_students?select=id,name,points,stars,avatar_id,gender,sort_order&classroom_id=eq.${encodeURIComponent(activeClassroom.id)}&order=sort_order.asc`);
+      if (markersChanged()) { syncQueued = true; return false; }
       const localTotal = (activeClassroom.roster || []).reduce((sum, student) => sum + (Number(student.points) || 0), 0);
       const cloudTotal = (Array.isArray(cloudStudents) ? cloudStudents : []).reduce((sum, student) => sum + (Number(student.points) || 0), 0);
       const explicitChange = read(EXPLICIT_CHANGE_KEY);
@@ -261,8 +283,11 @@
       knownStudentIds = new Set([...knownStudentIds, ...studentRows.map((student) => student.id)]);
       knownClassroomIds.add(classrooms[0].id);
       localStorage.setItem(CLASSROOM_KEY, classrooms[0].id);
-      clear(EXPLICIT_CHANGE_KEY);
-      clear(POINTS_DIRTY_KEY);
+      if (markersChanged()) syncQueued = true;
+      else {
+        clear(EXPLICIT_CHANGE_KEY);
+        clear(POINTS_DIRTY_KEY);
+      }
       return true;
     } finally {
       syncing = false;
@@ -270,29 +295,70 @@
     }
   }
 
-  async function restoreSession() {
-    session = read(SESSION_KEY);
-    if (!session?.access_token) { session = null; notify(); return; }
-    try {
-      const token = await activeToken();
-      const response = await fetch(`${PROJECT_URL}/auth/v1/user`, { headers: jsonHeaders(token) });
-      session.user = await responseJson(response);
-      write(SESSION_KEY, session);
-      await requireApprovedTeacher();
-      await ensureClassroomsAndHydrate();
-    } catch {
-      clearCloudSession();
-    }
+  function canSync() {
+    return Boolean(session?.access_token && cloudAvailable && !restoringSession && window.navigator?.onLine !== false);
+  }
+
+  function scheduleReconnect() {
+    if (!hooks || !session?.access_token || reconnectTimer || window.navigator?.onLine === false) return;
+    const delay = [2000, 5000, 15000, 30000][Math.min(reconnectAttempts++, 3)];
+    reconnectTimer = window.setTimeout(() => { reconnectTimer = 0; restoreSession(); }, delay);
+  }
+
+  function cloudConnectionFailed(error) {
+    cloudAvailable = false;
+    if ([400, 401, 403].includes(error?.status)) clearCloudSession();
+    else scheduleReconnect();
     notify();
+  }
+
+  function restoreSession() {
+    if (restoringSession) return restoringSession;
+    if (!hooks) return Promise.resolve(false);
+    clearTimeout(reconnectTimer);
+    reconnectTimer = 0;
+    cloudAvailable = false;
+    const version = sessionVersion;
+    session = read(SESSION_KEY);
+    notify();
+    restoringSession = (async () => {
+      if (!session?.access_token || window.navigator?.onLine === false) return false;
+      try {
+        const token = await activeToken();
+        if (version !== sessionVersion) return false;
+        const response = await fetch(`${PROJECT_URL}/auth/v1/user`, { headers: jsonHeaders(token) });
+        const user = await responseJson(response);
+        if (version !== sessionVersion) return false;
+        session.user = user;
+        write(SESSION_KEY, session);
+        await requireApprovedTeacher();
+        if (version !== sessionVersion) return false;
+        await ensureClassroomsAndHydrate();
+        if (version !== sessionVersion) return false;
+        cloudAvailable = window.navigator?.onLine !== false;
+        reconnectAttempts = 0;
+        return cloudAvailable;
+      } catch (error) {
+        if (version === sessionVersion) cloudConnectionFailed(error);
+        return false;
+      }
+    })().finally(() => { restoringSession = null; notify(); });
+    return restoringSession;
   }
 
   async function signIn(email, password) {
     requireNumericPin(password);
+    sessionVersion += 1;
+    cloudAvailable = false;
     const payload = await auth("token?grant_type=password", { email, password });
     session = { ...payload, expires_at: Math.floor(Date.now() / 1000) + (payload.expires_in || 3600) };
     write(SESSION_KEY, session);
     await requireApprovedTeacher();
     await ensureClassroomsAndHydrate();
+    cloudAvailable = window.navigator?.onLine !== false;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = 0;
+    reconnectAttempts = 0;
     notify();
     return getAccount();
   }
@@ -358,25 +424,48 @@
 
   function scheduleSync(state) {
     if (!session?.access_token) return;
+    if (!canSync()) { scheduleReconnect(); return; }
     clearTimeout(syncTimer);
-    syncTimer = window.setTimeout(() => pushState(state).catch(() => {}), 700);
+    syncTimer = window.setTimeout(() => syncState(hooks?.getState?.() || state).catch(() => {}), 700);
+  }
+
+  function markPointsDirty() {
+    write(POINTS_DIRTY_KEY, crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`);
   }
 
   function schedulePointSync(state) {
-    write(POINTS_DIRTY_KEY, true);
+    markPointsDirty();
     if (!session?.access_token) return;
+    if (!canSync()) { scheduleReconnect(); return; }
     clearTimeout(pointSyncTimer);
-    pointSyncTimer = window.setTimeout(() => pushState(state).catch(() => {}), POINT_SYNC_DELAY);
+    pointSyncTimer = window.setTimeout(() => syncState(hooks?.getState?.() || state).catch(() => {}), POINT_SYNC_DELAY);
   }
 
   function syncPointsNow(state) {
     if (!session?.access_token) return Promise.resolve(false);
-    write(POINTS_DIRTY_KEY, true);
+    markPointsDirty();
     clearTimeout(pointSyncTimer);
-    return pushState(state);
+    if (!canSync()) { scheduleReconnect(); return Promise.resolve(false); }
+    return syncState(state);
   }
 
-  function getAccount() { return { signedIn: Boolean(session?.access_token), email: session?.user?.email || "" }; }
+  async function syncState(state) {
+    if (!canSync()) await restoreSession();
+    if (!canSync()) throw new Error("Cloud connection is unavailable. Reconnecting automatically.");
+    try { return await pushState(state); }
+    catch (error) { cloudConnectionFailed(error); throw error; }
+  }
+
+  function getAccount() { return { signedIn: Boolean(session?.access_token), email: session?.user?.email || "", canSync: canSync() }; }
+
+  window.addEventListener("offline", () => {
+    cloudAvailable = false;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = 0;
+    notify();
+  });
+  window.addEventListener("online", () => { if (hooks && read(SESSION_KEY)?.access_token) restoreSession(); });
+  window.addEventListener("focus", () => { if (hooks && session?.access_token && !canSync()) restoreSession(); });
 
   window.TeacherCloud = {
     initialize(nextHooks) { hooks = nextHooks; restoreSession(); },
@@ -389,7 +478,8 @@
     scheduleSync,
     schedulePointSync,
     syncPointsNow,
-    syncNow: () => pushState(hooks?.getState?.()),
+    syncNow: () => syncState(hooks?.getState?.()),
+    canSync,
     getAccount,
     isSignedIn: () => Boolean(session?.access_token)
   };

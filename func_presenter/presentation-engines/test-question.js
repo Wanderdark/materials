@@ -73,6 +73,15 @@ function renderTestQuestion(example) {
     label.className = "test-question-label";
     label.textContent = current.promptLabel || data.promptLabel || "COMPLETE THE DIALOGUE";
     if (!isClassificationQuiz && !(current.hidePromptLabel || data.hidePromptLabel)) prompt.append(label);
+    const promptImage = current.promptImage || data.promptImage;
+    if (promptImage) {
+      prompt.classList.add("test-question-picture-prompt");
+      const image = document.createElement("img");
+      image.className = "test-question-prompt-image";
+      image.src = promptImage;
+      image.alt = current.promptImageAlt || data.promptImageAlt || "Question illustration";
+      prompt.append(image);
+    }
     if (isClassificationQuiz) {
       const statement = document.createElement("p");
       statement.className = "test-question-statement";

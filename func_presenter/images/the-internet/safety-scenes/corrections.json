@@ -1,0 +1,33 @@
+{
+  "mode": "built-in imagegen edit",
+  "changes": [
+    {
+      "file": "safety-05.png",
+      "prompt": "Edit this square classroom illustration. Turn Ava's HEAD AND FACE fully toward her laptop screen, in the same forward direction as her torso and pointing finger. Camera sees the BACK of her curly black hair and at most a tiny natural side profile. Her eyes must look directly at the red X on the display; do not turn her face back to show it to the viewer. Keep her purple shirt, identity, skin, laptop front display, hand pressing red X, classroom, framing and style unchanged. One normal display on the inside lid. No camera eye contact.",
+      "references": [
+        "F:/OYUN_SITESI/func_presenter/images/the-internet/safety-scenes/safety-05.png"
+      ]
+    },
+    {
+      "file": "habits-03.png",
+      "prompt": "Edit this square school courtyard illustration. Mia in purple is absorbed in her smartphone while Ella in yellow tries to talk with her. Use a candid frontal/side view of BOTH girls like the supplied screenshot: Mia's face looks down toward the FRONT display facing herself. The viewer must see ONLY the phone's opaque lavender BACK, with a small rear camera lens, absolutely no screen, icons, avatars or glowing glass on the back. Remove any outward-facing screen and preserve normal hand anatomy. Ella looks at Mia; Mia ignores Ella. Preserve their canonical youthful 14-year-old identities, clothes, courtyard and polished illustration style. No camera eye contact.",
+      "references": [
+        "C:/Users/wande/AppData/Local/Temp/codex-clipboard-f6940872-bbd8-4115-952a-b9f87ac0482f.png"
+      ]
+    },
+    {
+      "file": "habits-02.png",
+      "prompt": "Edit target image 1: replace ONLY Ella, the girl in yellow on the left, with Noah, the 14-year-old boy in reference image 2. Noah has short tousled brown hair, rectangular black glasses, green eyes and the exact green T-shirt of his reference. Ethan on the right remains the curly blond boy in blue. Two boys having an ordinary friendly school lunch conversation about Internet apps. Noah holds his phone toward Ethan, and Ethan looks at the PHONE with relaxed neutral interest, not an intimate or dreamy gaze at the other person; remove Ethan's chin-on-hand pose and rest his hand naturally on the table. Keep the current image's laptop-free foreground, lunch food, classroom setting, square framing and polished educational illustration style. No girl, no camera eye contact, no new laptop.",
+      "references": [
+        "F:/OYUN_SITESI/func_presenter/images/the-internet/safety-scenes/habits-02.png",
+        "F:/images/canonical_characters/portraits/noah/noah_video_reference_14.png"
+      ]
+    }
+  ],
+  "characterCorrection": {
+    "habits-02": [
+      "Noah",
+      "Ethan"
+    ]
+  }
+}

@@ -56,7 +56,7 @@
   }
   function getBag() {
     const count = getRandomPlays();
-    const unlocked = gameIds.filter(id => id === "original" || id === "cups" || (id === "vault" && count >= 6) || (id === "pinball" && count >= 12));
+    const unlocked = gameIds.filter(id => id === "cups" || (id === "vault" && count >= 4) || (id === "pinball" && count >= 8) || (id === "original" && count >= 16));
     let saved = fallbackBag;
     try { const raw = localStorage.getItem(bagKey); if (raw !== null) saved = JSON.parse(raw); } catch (_) {}
     const bag = Array.isArray(saved) ? [...new Set(saved.filter(id => unlocked.includes(id)))] : [];

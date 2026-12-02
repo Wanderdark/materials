@@ -155,7 +155,7 @@
         this.finish('rope');
       } else if (!this.comeback && this.limit > 1 && Math.abs(this.position) === this.limit - 1) {
         const team = this.position < 0 ? 1 : 0;
-        if (!this.comebackUsed[team]) {
+        if (!this.comebackUsed[team] && (this.activeMs <= 300000 || this.comebackUsed[1 - team])) {
           this.comebackUsed[team] = true;
           this.comeback = { team, stage: 'intro', startedMs: this.activeMs,
             introEndMs: this.activeMs + 3000, endMs: this.activeMs + 8000 };
@@ -1057,28 +1057,12 @@
     });
   }
 
-  function announceComeback(waitingTeam) {
-    const speech = window.speechSynthesis;
-    if (!speech || !window.SpeechSynthesisUtterance || musicVolume === 0 || document.hidden) return;
-    const name = names[waitingTeam];
-    if (/^team\s+(?:blue|pink)$/i.test(name)) return;
-    const spokenName = name.replace(/^[^\p{L}\p{N}]+/u, '').trim() || name;
-    const announcement = new SpeechSynthesisUtterance(`${spokenName} kazanmak üzere!`);
-    announcement.lang = 'tr-TR';
-    announcement.rate = 0.9;
-    const turkishVoice = speech.getVoices().find(voice => /^tr(?:-|$)/i.test(voice.lang));
-    if (turkishVoice) announcement.voice = turkishVoice;
-    speech.speak(announcement);
-  }
-
   function updateMatch(now) {
     match.trackTime(now);
     match.updateComeback();
-    const previousChance = match.comeback;
     if (match.settle()) renderRope();
     if (match.phase === 'playing' && match.timerEndMs !== null && match.activeMs >= match.timerEndMs) match.finish('timer');
     syncComeback();
-    if (match.comeback && match.comeback !== previousChance) announceComeback(1 - match.comeback.team);
     syncMatchControls();
   }
 

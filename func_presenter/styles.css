@@ -633,6 +633,12 @@ button:focus-visible { outline: 2px solid var(--u2-gold); outline-offset: 2px; }
 .slide-dots span { width: 8px; height: 8px; transition: background-color .2s ease, width .2s ease; }
 .slide-dots span.complete { background: rgba(255, 216, 77, .5); }
 .slide-dots span.active { width: 26px; background: var(--u2-grad-gold); box-shadow: 0 0 12px rgba(255, 216, 77, .5); }
+.presentation-screen { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.navigation-bar { min-width: 0; grid-template-columns: auto minmax(0, 1fr) auto; }
+.slide-dots { min-width: 0; flex-wrap: wrap; row-gap: 5px; }
+.slide-dots span { flex-shrink: 0; }
+.visual-panel img.internet-source-compact { width: min(100%, 320px); height: min(40vh, 320px); object-fit: contain; }
+.visual-panel img.internet-activity-image { width: min(100%, 48vh, 500px); height: auto; aspect-ratio: 1; object-fit: contain; }
 
 @media (max-width: 980px) {
   .setup-screen { grid-template-columns: 1fr; }
@@ -960,8 +966,8 @@ button:focus-visible { outline: 2px solid var(--u2-gold); outline-offset: 2px; }
 .session-info strong.compact-presentation-title { font-size: clamp(9px, 1vw, 13px); }
 
 /* Keep long presentation titles inside their own header column. */
-#presentationScreen .presentation-header { grid-template-columns: auto minmax(0, 23vw) minmax(250px, 1fr) auto auto auto auto auto auto; }
+#presentationScreen .presentation-header { grid-template-columns: auto minmax(0, 23vw) minmax(0, 1fr) auto auto auto auto auto auto; }
 #presentationScreen .session-info { width: 100%; min-width: 0; max-width: none; overflow: hidden; }
 #presentationScreen .session-info strong { display: -webkit-box; width: 100%; min-width: 0; min-height: 2.1em; overflow: hidden; font-size: clamp(14px, 1.35vw, 22px); line-height: 1.05; text-overflow: clip; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-#presentationScreen .tool-credit { width: 100%; min-width: 0; overflow: visible; color: var(--yellow); font-size: clamp(10px, .95vw, 14px); letter-spacing: .07em; text-overflow: clip; white-space: nowrap; }
+#presentationScreen .tool-credit { width: 100%; min-width: 0; overflow: hidden; color: var(--yellow); font-size: clamp(10px, .95vw, 14px); letter-spacing: .07em; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 760px) { #presentationScreen .presentation-header { grid-template-columns: auto minmax(0, 1fr) auto; } #presentationScreen .session-info strong { display: block; min-height: 0; white-space: nowrap; text-overflow: ellipsis; } #presentationScreen .tool-credit { display: none; } }

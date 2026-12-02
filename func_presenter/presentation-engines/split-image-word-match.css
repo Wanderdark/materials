@@ -48,6 +48,42 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.example-card:has(.split-image-word-match--items-8) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.example-card:has(.split-image-word-match--items-8) .sentence-panel {
+  min-width: 0;
+  padding: clamp(10px, 1.2vw, 20px);
+}
+
+.split-image-word-match--items-8 {
+  width: min(100%, 1440px);
+  min-width: 0;
+  padding: clamp(8px, 1vw, 16px);
+  gap: clamp(10px, 1.2vh, 18px);
+}
+
+.split-image-word-match--items-8 .split-image-word-match-layout {
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, .7fr);
+  gap: clamp(16px, 2vw, 32px);
+}
+
+.split-image-word-match--items-8 .split-image-word-match-image {
+  aspect-ratio: 1 / 1;
+  width: min(100%, 20vh, 230px);
+  height: auto;
+  justify-self: center;
+  min-height: 0;
+  padding: clamp(6px, .7vw, 10px);
+}
+
+.split-image-word-match--items-8 .split-image-word-match-label {
+  padding: 4px 8px;
+  font-size: clamp(17px, 1.4vw, 25px);
+  overflow-wrap: anywhere;
+}
+
 .split-image-word-match--items-6 .split-image-word-match-labels {
   grid-template-rows: repeat(6, minmax(0, 1fr));
 }
@@ -162,5 +198,9 @@
 
   .split-image-word-match--items-10 .split-image-word-match-layout {
     grid-template-columns: 1fr;
+  }
+
+  .split-image-word-match--items-8 .split-image-word-match-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
