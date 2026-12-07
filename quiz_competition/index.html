@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiz Competition | AdilHoca</title>
+  <link rel="stylesheet" href="../olivias_movie_memories/styles.css">
+  <link rel="stylesheet" href="quiz.css?v=20261207-score-flight">
+</head>
+<body class="quiz-competition">
+  <main class="app-shell">
+    <header class="quiz-brand"><img class="quiz-logo" src="../logo.webp" alt="AdilHoca"><div class="quiz-brand-title"><p class="eyebrow">AdilHoca · Quiz Competition</p><h1 id="bank-title">Wild Animals</h1></div><div id="quiz-game-header" class="game-header" hidden><button id="exit-game-button" class="icon-button" type="button" aria-label="Exit game">×</button><div class="round-progress"><span id="round-label"></span><strong id="turn-label"></strong></div><div id="scoreboard" class="scoreboard" aria-label="Team scores"></div></div></header>
+    <section id="entry-screen" class="screen entry-menu" role="dialog" aria-modal="true" aria-labelledby="entry-title"><div class="entry-menu-card"><span class="entry-menu-mark" aria-hidden="true">?</span><h2 id="entry-title">QUIZ COMPETITION</h2><div class="entry-menu-actions"><button id="entry-quick-play" class="primary-button" type="button">QUICK PLAY</button><button id="entry-custom-teams" class="secondary-button" type="button">CUSTOM TEAMS</button></div></div></section>
+    <section id="setup-screen" class="screen" hidden>
+      <div class="setup-grid">
+        <article class="setup-card"><p class="eyebrow">1 · Groups</p><h2>Choose teams</h2><div class="choice-row" role="group" aria-label="Number of teams"><button class="choice-button is-selected" type="button" data-group-count="2">2 Teams</button><button class="choice-button" type="button" data-group-count="3">3 Teams</button></div><div id="group-name-fields" class="group-name-fields"></div></article>
+        <article class="setup-card"><p class="eyebrow">2 · Roster</p><h2>Select players</h2><button id="open-roster-button" class="primary-button" type="button">👥 IMPORT ROSTER</button><p id="roster-status" class="status-note" role="status">No class selected yet.</p><div id="team-editor" class="team-editor"></div><div class="manual-student-row"><input id="manual-student-input" type="text" maxlength="36" placeholder="Add player name"><select id="manual-student-team" aria-label="Team for new player"></select><button id="add-student-button" class="secondary-button" type="button">ADD</button></div></article>
+        <article class="setup-card settings-card"><p class="eyebrow">3 · Ready?</p><h2>Four choices. Your turn.</h2><p id="question-count" class="muted"></p><p class="muted">Every player answers in turn. After each round, continue or see the final scores.</p><p class="muted">20 seconds · First try: 100 + remaining seconds. Second try: 50 points, no time bonus.</p><button id="start-game-button" class="primary-button start-button" type="button" disabled>START GAME →</button></article>
+      </div>
+    </section>
+    <section id="game-screen" class="screen" hidden>
+      <div class="quiz-layout">
+        <aside class="quiz-visual-panel">
+          <div class="quiz-player"><img id="active-student-avatar" src="../images/avatar_outline.webp" alt=""><div><span id="active-team-chip" class="team-chip"></span><p class="eyebrow">YOUR TURN</p><h2 id="active-student-name"></h2><span id="active-student-level"></span></div></div>
+          <div class="quiz-picture" hidden><img id="question-image" alt=""></div>
+        </aside>
+        <section class="quiz-answer-panel">
+          <div class="quiz-question-frame"><div class="stage-topline"><span id="question-position"></span><span id="answer-timer" class="answer-timer" hidden></span></div><h2 id="quiz-question">Are you ready?</h2><button id="ready-button" class="primary-button" type="button">START QUESTION →</button></div>
+          <div id="quiz-options" class="quiz-options" hidden aria-label="Answer choices"></div>
+          <div id="feedback-panel" class="quiz-feedback" hidden role="status"><strong id="feedback-title"></strong><p id="feedback-message"></p><button id="next-turn-button" class="primary-button" type="button">NEXT PLAYER →</button></div>
+        </section>
+      </div>
+    </section>
+    <section id="round-screen" class="screen decision-screen round-score-screen" hidden><div class="decision-card round-score-card"><p class="eyebrow">Round complete</p><h2 id="round-complete-title">Every player has had a turn.</h2><p id="round-complete-message" class="muted"></p><div id="round-scoreboard" class="round-scoreboard"></div><div class="choice-row"><button id="continue-round-button" class="primary-button" type="button">CONTINUE</button><button id="finish-game-button" class="secondary-button" type="button">FINISH GAME</button></div></div></section>
+    <section id="final-screen" class="screen final-screen" hidden><div class="winner-panel winner-ann"><p class="eyebrow">Quiz Competition · Final</p><span class="winner-crown">👑</span><h2 id="winner-team-name">WINNER!</h2><p id="winner-team-score"></p><button id="transfer-points-button" class="primary-button" type="button">⭐ TRANSFER ROSTER POINTS</button><p id="transfer-status" class="status-note" role="status"></p><button id="new-game-button" class="secondary-button" type="button">NEW GAME</button></div><div class="final-details"><article><h3>Team scores</h3><div id="final-team-scores"></div></article><article><h3>Player scores</h3><div id="final-student-scores"></div></article></div></section>
+    <p id="load-error" role="alert" hidden></p>
+  </main>
+  <script src="../modules/class-quick-play.js"></script>
+  <script src="../modules/team-name-pool.js"></script>
+  <script src="../modules/balanced-team-distribution.js"></script>
+  <script src="../func_presenter/names.js"></script>
+  <script src="../func_presenter/teacher-cloud.js"></script>
+  <script src="../func_presenter/teacher-control.js"></script>
+  <script src="../modules/finalscreen.js"></script>
+  <script src="../olivias_movie_memories/js/config.js"></script>
+  <script src="../olivias_movie_memories/js/roster-adapter.js"></script>
+  <script src="../olivias_movie_memories/js/jokers.js"></script>
+  <script src="../olivias_movie_memories/js/game-state.js"></script>
+  <script src="banks/g7u4.js"></script>
+  <script src="quiz-core.js?v=20261207-second-chance"></script>
+  <script src="quiz.js?v=20261207-score-flight"></script>
+</body>
+</html>

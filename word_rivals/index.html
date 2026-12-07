@@ -1814,6 +1814,18 @@ const rvrRosterNameKey = name => String(name || '').trim().replace(/\s+/g, ' ').
 const rvrSelectedRosterNames = () => studentInputs.flatMap((team, gi) => team.filter((name, si) => _slotRevealed[gi][si] && name.trim()));
 
 function _mountRvrRosterButtons() {
+  document.querySelectorAll('#std-cols .std-slot').forEach(slot => {
+    const match = slot.id.match(/^std-(\d+)-(\d+)$/);
+    if (!match) return;
+    const gi = Number(match[1]), si = Number(match[2]);
+    window.TeacherControl?.addStudentRemoveButton?.(slot, () => {
+      rvrRosterSelections.delete(rvrRosterNameKey(studentInputs[gi][si]));
+      studentInputs[gi][si] = '';
+      _slotRevealed[gi][si] = false;
+      rvrFinalStarsTransferred = false;
+      _rebuildRvrStudentColumns();
+    });
+  });
   if (window.rvrFriendMode || window.ClassQuickPlay?.isActive()) return;
   document.querySelectorAll('#std-cols .std-slot').forEach(slot => {
     if (slot.querySelector('.rvr-slot-roster')) return;
@@ -4473,7 +4485,10 @@ function _selectGameMode(mode) {
   }
   setGameMode(mode);
   document.getElementById('gm-overlay').classList.add('hidden');
-  showAvatarSelect();
+  teamAvatars = [null, null];
+  applyGameAvatars();
+  resetStudentState();
+  showStudentOverlay();
 }
 
 function _menuFullscreen() {

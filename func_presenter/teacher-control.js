@@ -373,6 +373,11 @@
       overflow: visible; white-space: nowrap; overflow-wrap: normal; text-overflow: clip;
     }
     .tc-student.has-avatar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+    #student-overlay .tc-removable-slot { position: relative; }
+    #student-overlay .tc-removable-slot:not(.is-empty) { padding-right: 42px; }
+    #student-overlay .tc-removable-slot > .tc-slot-remove { position: absolute; right: 7px; top: 0; bottom: 0; display: grid; place-items: center; width: 24px; height: 24px; margin: auto 0; padding: 0; border: 0; border-radius: 6px; background: none; color: #ff8066; font: 800 22px/1 Arial, sans-serif; cursor: pointer; }
+    #student-overlay .tc-removable-slot > .tc-slot-remove:hover { background: rgba(255, 128, 102, .15); }
+    #student-overlay .tc-removable-slot.is-empty > .tc-slot-remove { display: none; }
     .tc-student-avatar { position: relative; display: grid; width: 55px; aspect-ratio: 1; overflow: visible; place-items: center; border: 1px solid rgba(255, 216, 77, .56); border-radius: 10px; background: #09132c; color: #dbe7ff; font-family: var(--font-display, sans-serif); font-size: 12px; font-weight: 900; }
     .tc-student-avatar img { width: 100%; height: 100%; border-radius: 8px; object-fit: cover; }
     .tc-avatar-media { position: relative; }
@@ -2117,6 +2122,23 @@
   const refitRosterCards = () => fitRosterCardText(document);
   window.addEventListener("resize", refitRosterCards);
   document.fonts?.addEventListener("loadingdone", refitRosterCards);
+
+  function addStudentRemoveButton(slot, onRemove) {
+    if (!slot || slot.querySelector(".tc-slot-remove")) return;
+    slot.classList.add("tc-removable-slot");
+    const remove = el("button", "tc-slot-remove", "×");
+    remove.type = "button";
+    remove.title = "Remove from game team";
+    remove.setAttribute("aria-label", remove.title);
+    remove.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      onRemove();
+    });
+    remove.addEventListener("dblclick", event => event.stopPropagation());
+    slot.append(remove);
+  }
+
 
   function openStudentRosterPicker({ excludeStudent = () => false, onSelect, originButton } = {}) {
     const classroomId = getLockedClassroomId();
@@ -4089,6 +4111,7 @@
     awardFinalPoints,
     getStudentLevel: (student) => studentLevel(student),
     openStudentRosterPicker,
+    addStudentRemoveButton,
     getStudentAvatarPath: (student) => student ? resolveAvatarPath(student.avatarPath) || noPhotoAvatarPath(student) : "",
     getSelectedStudent: () => getStudent()?.name || "",
     getRoster: () => state.roster.map((student) => ({ ...student })),

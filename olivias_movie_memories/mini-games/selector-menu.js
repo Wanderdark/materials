@@ -29,7 +29,7 @@
     { id: "random", name: "RANDOM", art: '<svg viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="10"/><circle cx="21" cy="21" r="3"/><circle cx="43" cy="21" r="3"/><circle cx="32" cy="32" r="3"/><circle cx="21" cy="43" r="3"/><circle cx="43" cy="43" r="3"/></svg>', color: "#ff93ba", help: "All four mini games, shuffled. No repeats until the bag is empty." }
   ]);
   const gameIds = options.filter(option => option.id !== "random").map(option => option.id);
-  let fallbackPreference = "original", fallbackBag = null;
+  let fallbackPreference = "random", fallbackBag = null;
   let fallbackRandomPlays = 0;
   function getRandomPlays() {
     try {
@@ -88,18 +88,19 @@
   L.createChallengeSelector = (preferenceOverride = null) => {
     const engines = new Map();
     let current = null, generation = 0;
-    const factories = { original: () => L.createOmniSelector(), vault: () => L.createVaultSelector(), cups: () => L.createCupsSelector(), pinball: () => L.createPinballSelector() };
+    const factories = { original: () => L.createOmniSelector(), vault: () => L.createVaultSelector(), cups: () => L.createCupsSelector(), pinball: () => L.createPinballSelector(), "score-mole": () => L.createScoreMoleSelector() };
     function cancel() { generation++; current?.cancel(); current = null; }
     return {
       cancel,
-      show(types, callback, played, stage, chaosEnabled = false, points = null, fixedPoints = false) {
+      show(types, callback, played, stage, chaosEnabled = false, points = null, fixedPoints = false, fixedMole = false) {
         cancel();
         if (!types.length) { callback(null); return; }
         const token = generation, preference = options.some(option => option.id === preferenceOverride) ? preferenceOverride : getPreference();
         const randomBag = preference === "random" ? getBag() : null;
         const selected = randomBag ? randomBag[0] : preference;
-        if (!engines.has(selected)) engines.set(selected, factories[selected]());
-        current = engines.get(selected);
+        const engineId = selected === "vault" && !fixedMole ? "score-mole" : selected;
+        if (!engines.has(engineId)) engines.set(engineId, factories[engineId]());
+        current = engines.get(engineId);
         const rules = { ...L.getMiniGameRules(selected, chaosEnabled), points, dynamicPoints: !fixedPoints && getPointsProgress()[selected] >= 6 };
         current.show(types, type => {
           if (token !== generation) return;

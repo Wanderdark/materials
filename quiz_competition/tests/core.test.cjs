@@ -1,0 +1,131 @@
+const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm"), assert = require("node:assert/strict");
+const root = path.resolve(__dirname, "../..");
+let transfers = 0;
+const context = { window: { TeacherControl: { awardFinalPoints(awards, room) { transfers++; return { awarded: awards, room }; } } }, Date, console };
+vm.createContext(context);
+for (const file of ["olivias_movie_memories/js/config.js", "olivias_movie_memories/js/roster-adapter.js", "olivias_movie_memories/js/jokers.js", "olivias_movie_memories/js/game-state.js", "quiz_competition/banks/g7u4.js", "quiz_competition/quiz-core.js"]) {
+  vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
+}
+const { Competition } = context.window.QuizCompetition;
+const bank = context.window.QuizCompetitionBanks.g7u4;
+const groups = [[{id:"a",name:"Ava"},{id:"b",name:"Benjamin"}],[{id:"c",name:"Chloe"}],[{id:"d",name:"David"}]];
+let now = 0;
+let seed = 12345;
+const random = () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+const originalOrder = bank.questions.map(q=>q.id).join(",");
+const game = new Competition({bank, groups, names:["Blue","Green","Orange"], now:()=>now, random});
+assert.equal(game.answer("a"), null);
+assert.equal(game.player().student.name,"Ava");
+const visited = [];
+const drawn = [];
+for (let i=0;i<bank.questions.length*3;i++) {
+  visited.push(game.player().student.name);
+  assert(game.start());
+  drawn.push(game.current().id);
+  assert.equal(game.current(),game.current(),"Reading the current question must not draw another");
+  assert(!game.start());
+  now += 2100;
+  const correctId = game.current().correctOptionId;
+  const wrongIds = game.current().options.filter(option=>option.id!==correctId).map(option=>option.id);
+  let result = game.answer(i%2 ? wrongIds[0] : correctId);
+  if (i%2 && game.current().maxAttempts !== 1) {
+    assert.equal(result.retry,true);
+    assert.equal(game.next(),null);
+    assert.equal(game.answer(wrongIds[0]),null,"A repeated rejected option must not consume the second chance");
+    result = game.answer(wrongIds[1]);
+  }
+  assert.equal(result.correct,i%2===0);
+  assert.equal(result.points,i%2 ? 0 : 118);
+  const before = game.player().group.score;
+  assert.equal(game.answer("a"),null);
+  assert.equal(game.player().group.score,before);
+  const transition = game.next();
+  assert.equal(game.next(),null);
+  if (transition === "roundComplete") assert(game.continueRound());
+  else assert.equal(transition,"next");
+}
+assert.deepEqual(visited.slice(0,8),["Ava","Chloe","David","Benjamin","Ava","Chloe","David","Benjamin"]);
+assert.equal(game.completed,bank.questions.length*3);
+assert(!game.finished,"Exhausting the pool must not finish the game");
+for(let cycle=0;cycle<3;cycle++) {
+  const ids=drawn.slice(cycle*bank.questions.length,(cycle+1)*bank.questions.length);
+  assert.equal(new Set(ids).size,bank.questions.length,"No repeats before the pool is exhausted");
+  assert.notEqual(ids.join(","),originalOrder,"Questions must be shuffled");
+  if(cycle) assert.notEqual(ids[0],drawn[cycle*bank.questions.length-1],"Avoid immediate repeats when refilling");
+}
+assert.notEqual(drawn.slice(0,bank.questions.length).join(","),drawn.slice(bank.questions.length,bank.questions.length*2).join(","),"Refills must reshuffle");
+assert.equal(bank.questions.map(q=>q.id).join(","),originalOrder,"Do not mutate the shared bank");
+assert.equal(game.state.groups.reduce((n,g)=>n+g.score,0),Math.ceil(bank.questions.length*3/2)*118);
+game.finish();
+assert(game.finished);
+assert(!game.start());
+assert.equal(game.next(),null);
+assert.equal(game.ratio().gamePoints,250);
+assert.equal(game.awards().length,4);
+assert.equal(transfers,0,"Finishing must not write to the HUD automatically");
+const timeout = new Competition({bank,groups:groups.slice(0,2),names:["A","B"],now:()=>now});
+timeout.start(); now+=20001;
+assert.equal(timeout.answer("a").correct,false);
+assert.equal(timeout.player().student.score,0);
+assert.equal(timeout.ratio().gamePoints,500);
+const retryBank={...bank,questions:bank.questions.filter(q=>q.options.length===4)};
+const retry = new Competition({bank:retryBank,groups:groups.slice(0,2),names:["A","B"],now:()=>now});
+retry.start(); now+=4000;
+const deadline=retry.deadline;
+assert.equal(retry.answer(retry.current().options.find(o=>o.id!==retry.current().correctOptionId).id).retry,true);
+assert.equal(retry.completed,0);
+assert.equal(retry.deadline,deadline,"The second chance must not add time");
+now+=5000;
+assert.equal(retry.answer(retry.current().correctOptionId).points,50);
+assert.equal(retry.player().student.score,50);
+assert.equal(retry.player().group.score,50);
+assert.equal(retry.completed,1);
+const retryTimeout = new Competition({bank:retryBank,groups:groups.slice(0,2),names:["A","B"],now:()=>now});
+retryTimeout.start();
+assert.equal(retryTimeout.answer(retryTimeout.current().options.find(o=>o.id!==retryTimeout.current().correctOptionId).id).retry,true);
+now+=20001;
+assert.equal(retryTimeout.answer(null).points,0);
+assert.equal(retryTimeout.completed,1);
+const tie = new Competition({bank,groups:[[{id:"1",name:"One"}],[{id:"2",name:"Two"}]],names:["A","B"],now:()=>now});
+for(let i=0;i<2;i++){tie.start();tie.answer(tie.current().correctOptionId);tie.next();}
+const awards=tie.awards();
+assert.equal(awards[0].points,awards[1].points,"Equal scores must receive equal HUD awards");
+const single=new Competition({bank:{...bank,questions:[bank.questions[0]]},groups,names:["A","B","C"],now:()=>now});
+for(let i=0;i<9;i++){assert(single.start());assert.equal(single.current().id,bank.questions[0].id);single.answer(single.current().correctOptionId);if(single.next()==="roundComplete")single.continueRound();}
+assert(!single.finished,"A one-question bank must also repeat across larger rosters");
+const binaryQuestions=bank.questions.filter(q=>q.maxAttempts===1);
+assert.equal(binaryQuestions.length,30);
+assert(binaryQuestions.every(q=>q.options.length===2));
+assert.equal(binaryQuestions.filter(q=>q.options[0].text==="should" && q.options[1].text==="shouldn't").length,10);
+const trueFalseQuestions=binaryQuestions.filter(q=>q.options[0].text==="True" && q.options[1].text==="False");
+assert.equal(trueFalseQuestions.length,20);
+assert.equal(trueFalseQuestions.filter(q=>q.correctOptionId==="a").length,10);
+assert.equal(trueFalseQuestions.filter(q=>q.correctOptionId==="b").length,10);
+for(const question of binaryQuestions) {
+  const oneTry=new Competition({bank:{...bank,questions:[question]},groups:groups.slice(0,2),names:["A","B"],now:()=>now});
+  oneTry.start();
+  const wrongId=question.options.find(o=>o.id!==question.correctOptionId).id;
+  const result=oneTry.answer(wrongId);
+  assert.equal(result.correct,false);
+  assert(!result.retry,"A single-attempt question must not offer another chance");
+  assert.equal(result.points,0);
+  assert.equal(oneTry.completed,1);
+  assert.equal(oneTry.answer(question.correctOptionId),null,"A second answer must be rejected");
+  oneTry.next();oneTry.start();
+  assert.equal(oneTry.answer(question.correctOptionId).points,120);
+}
+assert.throws(()=>new Competition({bank,groups:[[],groups[0]],names:[]}));
+assert.throws(()=>new Competition({bank:{questions:[]},groups,names:[]}));
+const malformed={...bank,questions:[{id:"bad",prompt:"Q",options:[{id:"a"},{id:"a"},{id:"c"},{id:"d"}],correctOptionId:"a"}]};
+assert.throws(()=>new Competition({bank:malformed,groups,names:[]}));
+assert.equal(bank.questions.length,87);
+assert.equal(bank.questions.filter(q=>q.options.length===4).length,57);
+assert(bank.questions.every(q=>[2,4].includes(q.options.length) && q.options.some(o=>o.id===q.correctOptionId)));
+const removed = [16,18,28,35,36,52,56,57,58,59,60,69,70];
+assert(removed.every(number=>!bank.questions.some(q=>q.id==="g7u4-q-"+number)));
+assert(bank.questions.every(q=>!/according to/i.test(q.prompt)));
+assert.equal(bank.questions.find(q=>q.id==="g7u4-q-14").options[2].text,"In rivers and swamps.");
+assert.equal(bank.questions.find(q=>q.id==="g7u4-q-46").prompt,"Which one is good for wildlife?");
+assert(bank.questions.every(q=>q.image && q.imageAlt),"Every question needs a repository visual and descriptive alternative text");
+for(const q of bank.questions.filter(q=>q.image)) assert(fs.existsSync(path.resolve(root,"quiz_competition",q.image)),q.image);
+console.log("PASS: 261 turns across 3 random pools; 57 four-choice, 10 should/shouldn't and 20 True/False questions; all 30 binary questions single-attempt; wrong/correct/repeated answers; pool refill; manual finish; scoring/timeouts/ties; image paths.");

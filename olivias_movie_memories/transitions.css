@@ -1,4 +1,8 @@
 .app-shell { display: grid; grid-template-columns: minmax(0, 1fr); }
+body.ll-mini-game-active :is(.app-shell, .tc-hud),
+body.ll-mini-game-active :is(.app-shell, .tc-hud) *,
+body.ll-mini-game-active :is(.app-shell, .tc-hud) *::before,
+body.ll-mini-game-active :is(.app-shell, .tc-hud) *::after { animation-play-state: paused !important; }
 .app-shell > .screen { grid-area: 1 / 1; align-self: start; min-width: 0; }
 .ll-motion-root {
   --ll-motion-scale: none;

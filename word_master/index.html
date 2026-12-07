@@ -5639,6 +5639,12 @@ function buildStdGroupCol(gi) {
     cur.className = 'std-cursor';
     slot.appendChild(txt);
     slot.appendChild(cur);
+    window.TeacherControl?.addStudentRemoveButton?.(slot, () => {
+      wmRosterSelections.delete(wmRosterNameKey(studentInputs[gi][si]));
+      finalStarsTransferred = false;
+      clearStdSlot(gi, si);
+      renderStudentColumns();
+    });
     if (!window.wmFriendMode && !window.ClassQuickPlay?.isActive()) {
       const roster = document.createElement('button');
       roster.type = 'button';

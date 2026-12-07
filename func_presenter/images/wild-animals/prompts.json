@@ -1,0 +1,56 @@
+{
+  "tool": "Built-in image_gen",
+  "date": "2026-12-07",
+  "images": [
+    {
+      "file": "dodo.png",
+      "prompt": "Square educational wildlife photograph-style illustration of a biologically plausible dodo (Raphus cucullatus), full body, stout grey-brown flightless bird with large hooked pale beak dark at base, small wings and tufted tail, standing in the historical lush Mauritius forest. Natural anatomy and eye proportions, grounded documentary composition, rich detailed feathers, no human clothes, no text or logos. Visually clear for age 13 school lesson 'Dodos are extinct'."
+    },
+    {
+      "file": "lost-habitat.png",
+      "prompt": "Square dramatic wildlife conservation photograph-style illustration: a lone orangutan sitting beside a freshly cut massive tree stump in a devastated former rainforest, scattered stumps and felled logs stretching into mist, distant remaining forest visible. Orangutan looking toward its destroyed home, expressive natural posture, melancholic overcast light, clear cause and effect of deforestation and habitat loss, anatomically plausible, no wounds or gore, no text, not a poster."
+    },
+    {
+      "file": "pollution.png",
+      "prompt": "Square dramatic wildlife conservation photograph-style illustration: a living sea turtle at the edge of dirty shallow coastal water filled with discarded plastic bottles and bags; grey industrial smoke hangs over the distant coastline and drought-damaged vegetation. Strong, coherent coastal scene illustrating 'Pollution and climate change harm wildlife', emotional documentary composition, plausible anatomy, no graphic injury, no text or logos."
+    },
+    {
+      "file": "ava-amina-plant.png",
+      "prompt": "Square premium educational cinematic scene. Reference image 1 is canonical Ava aged 14, image 2 her mother Amina. Preserve their identities, skin tones, hair, eyes and reference tops: Ava purple T-shirt, Amina sage green casual top. Ava and her mother kneeling together planting a young native tree outdoors in a green community garden. Ava gently holds the sapling upright while Amina presses soil around roots; clearly visible planting hole and root ball, simple shovel lying nearby. Both look down at the sapling and their hands, candid profile/three-quarter angle, neither looks at camera. Warm natural daylight, believable hands and gardening geometry, detailed environment, same polished character appearance as references. No writing or logos.",
+      "references": [
+        "F:\\images\\canonical_characters\\portraits\\ava\\ava_video_reference_14.png",
+        "F:\\images\\canonical_characters\\portraits\\ava\\family\\ava_mother_amina_casual.png"
+      ]
+    },
+    {
+      "file": "benjamin-save-water.png",
+      "prompt": "Square premium educational cinematic scene. Canonical Benjamin aged 14 from the reference, preserve sandy blond hair blue eyes youthful identity and blue T-shirt. At a normal household bathroom sink, side view, Benjamin is turning the tap handle firmly to the OFF position to save water. His hand touches the actual tap handle, faucet spout aligned correctly above the basin, only a final drop remains beneath spout, no running stream. He looks at his hand and tap, not at camera. Clear anatomy, physically coherent plumbing and hand placement, warm daylight, detailed polished character look faithful to reference. No text logos or inset graphics.",
+      "references": [
+        "F:\\images\\canonical_characters\\portraits\\benjamin\\benjamin_video_reference_14.png"
+      ]
+    },
+    {
+      "file": "no-hunting.png",
+      "prompt": "Square dramatic educational conservation photograph-style illustration. A living alert wild red deer with antlers stands in a sunlit forest foreground; far behind between the trees a small distant human hunter carrying a lowered hunting rifle is visible, making the threat of hunting unmistakable without active shooting. Focus on the beautiful living deer and need to protect wild animals, tense but school-appropriate atmosphere, no blood, injuries, dead animals, text, icons or logos. Clear natural anatomy and coherent setting."
+    },
+    {
+      "file": "recycle-materials.png",
+      "prompt": "Square premium educational scene depicting recycling paper, glass and plastic, readable at classroom screen size. Three separate open sorting bins side by side, each clearly contains just one material: neatly stacked newspapers/cardboard paper, green and clear glass bottles, clean plastic bottles/containers. In foreground two natural human hands sort a plastic bottle into its correct bin. Bright school recycling corner, detailed realistic materials, balanced composition. No text, letters, labels, logos or arrows."
+    },
+    {
+      "file": "clean-habitat.png",
+      "prompt": "Edit image 1, the forest river litter-cleanup scene. Replace the two anonymous volunteers with our exact canonical characters from image 2 (Ava aged 14) and image 3 (David aged 14, the student boy, not Ava's father). Ava takes the foreground girl's role collecting a plastic bottle into a rubbish bag; David takes the background boy's role picking up a wrapper. Preserve the green forest, clear river, square composition and natural cleanup action. Match the polished cinematic character appearance of the portrait references, preserving Ava's curly shoulder-length black hair, green eyes, warm skin and purple T-shirt; preserve David's short straight dark brown hair, brown eyes, youthful face and navy T-shirt. Both are 14-year-old students. Their gazes stay on the rubbish and their hands, never toward the camera; natural profiles, no contorted necks to show faces. Keep recognizable hair and facial identity while concentrating on the task. Physically coherent hands, natural anatomy, no extra people, writing, logos or overlays.",
+      "references": [
+        "F:\\images\\canonical_characters\\portraits\\ava\\ava_video_reference_14.png",
+        "F:\\images\\canonical_characters\\portraits\\david\\david_video_reference_14.png"
+      ]
+    },
+    {
+      "file": "learn-endangered.png",
+      "prompt": "Edit image 1, the girl learning about endangered animals in a library. Replace ONLY the anonymous girl with canonical Ava aged 14 from reference image 2. Preserve the library, square composition, open book featuring tiger and rhinoceros pictures, table, globe and lighting. Ava must have her recognizable shoulder-length curly black hair worn loose (no braid), warm skin, youthful facial identity, green eyes, and purple T-shirt matching reference. Match the polished cinematic appearance of the reference character rather than a generic photographic person. Keep Ava naturally facing the book in side/over-shoulder profile, eyes looking down at the animal pictures, no looking at camera or turning neck to display face. Plausible hands holding the actual book, correct page and hand geometry. No additional people, writing, logos or overlays.",
+      "references": [
+        "F:\\images\\canonical_characters\\portraits\\ava\\ava_video_reference_14.png"
+      ]
+    }
+  ]
+}

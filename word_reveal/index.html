@@ -1923,6 +1923,10 @@ function buildStudentColumns() {
       cursor.className='std-cursor';
       slot.appendChild(txt);
       slot.appendChild(cursor);
+      window.TeacherControl?.addStudentRemoveButton?.(slot, () => {
+        clearStdSlot(gi, si);
+        buildStudentColumns();
+      });
       if (!window.wrFriendMode && !window.ClassQuickPlay?.isActive()) {
         const roster = document.createElement('button');
         roster.type = 'button';

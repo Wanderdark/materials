@@ -23,7 +23,7 @@
     group.jokers.spinAgainUsed = false;
   }
 
-  function createGameState(rawGroups, groupNames, gameMode = "difficulty") {
+  function createGameState(rawGroups, groupNames, gameMode = "difficulty", questionMode = "lgs") {
     const groups = rawGroups.map((students, groupIndex) => ({
       id: groupIndex,
       name: groupNames[groupIndex] || TC.CONFIG.groupDefaults[groupIndex],
@@ -32,7 +32,7 @@
       students: students.map((student, studentIndex) => ({ id: student.id || `${groupIndex}-${studentIndex}`, name: student.name, avatarPath: student.avatarPath || "", level: Math.max(1, Number(student.level) || 1), hudScore: Number.isFinite(student.hudScore) ? student.hudScore : null, score: 0 })),
       jokers: { capacity: jokerCapacity(students.length), remaining: jokerCapacity(students.length), spinAgainUsed: false }
     }));
-    return { groups, gameMode, round: 1, turnIndex: 0, turnOrder: createTurnOrder(groups), phase: "spin", wheelValue: 0, question: null, answered: false, turnJokers: { fiftyFifty: false, doublePoints: false } };
+    return { groups, gameMode, questionMode, round: 1, turnIndex: 0, turnOrder: createTurnOrder(groups), phase: "spin", wheelValue: 0, question: null, answered: false, attemptedAnswers: [], secondChance: false, turnJokers: { fiftyFifty: false, doublePoints: false } };
   }
 
   function activeTurn(state) {
@@ -45,12 +45,21 @@
     if (state.phase !== "spin" && state.phase !== "difficulty") return false;
     state.wheelValue = value;
     state.question = question;
+    state.attemptedAnswers = [];
+    state.secondChance = false;
     state.phase = "answer";
     return true;
   }
 
-  function answerCurrentQuestion(state, answerIndex) {
+  function answerCurrentQuestion(state, answerIndex, timedOut = false) {
     if (state.phase !== "answer" || state.answered) return null;
+    const attempts = state.attemptedAnswers || (state.attemptedAnswers = []);
+    if (!Number.isInteger(answerIndex) || answerIndex < -1 || answerIndex >= state.question.options.length || attempts.includes(answerIndex)) return null;
+    if (answerIndex >= 0) attempts.push(answerIndex);
+    if (state.questionMode === "quiz" && state.question.options.length === 4 && !timedOut && answerIndex >= 0 && answerIndex !== state.question.answer && attempts.length === 1) {
+      state.secondChance = true;
+      return { correct: false, retry: true, points: 0, remainingPoints: questionPoints(state) * (state.turnJokers.doublePoints ? 2 : 1) };
+    }
     state.answered = true;
     state.phase = "score";
     const correct = answerIndex === state.question.answer;
@@ -64,14 +73,14 @@
   }
 
   function questionPoints(state) {
-    return state.wheelValue * (state.gameMode === "difficulty" && state.question?.difficulty === 2 ? 1.5 : 1);
+    return state.wheelValue * (state.questionMode !== "quiz" && state.gameMode === "difficulty" && state.question?.difficulty === 2 ? 1.5 : 1) * (state.questionMode === "quiz" && state.secondChance ? 0.5 : 1);
   }
 
   function canUseJoker(state, type) {
     const { group } = activeTurn(state);
     if (!group.jokers.remaining || Object.values(state.turnJokers).some(Boolean)) return false;
     if (type === "spinAgain") return state.phase === "spin" && !group.jokers.spinAgainUsed;
-    if (type === "fiftyFifty") return state.phase === "answer" && !state.turnJokers.fiftyFifty;
+    if (type === "fiftyFifty") return state.phase === "answer" && state.question?.options.length === 4 && !state.turnJokers.fiftyFifty;
     if (type === "doublePoints") return state.phase === "answer" && !state.turnJokers.doublePoints;
     return false;
   }

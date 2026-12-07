@@ -699,6 +699,7 @@ function renderPieDialogue(example) {
 
 function renderPresenceSlide(example) {
   els.presenceView.replaceChildren();
+  if (renderWildAnimalsLesson(example)) return;
   if (example.kicker) {
     const kicker = document.createElement("p");
     kicker.className = "presence-kicker";

@@ -1,0 +1,50 @@
+/* Use the shared presentation palette and Sort It cards inside a slide. */
+.wild-lesson { width: 100%; min-width: 0; }
+.wild-lesson > .presence-title { text-align: center; margin: 0 0 20px; }
+.wild-mindmap { display: grid; grid-template-columns: minmax(130px, .6fr) minmax(0, 3fr); align-items: center; gap: 28px; max-width: 1400px; margin: auto; }
+.wild-map-root { border: 2px solid var(--yellow); border-radius: 22px; padding: 24px 12px; color: var(--yellow); text-align: center; font-size: clamp(20px, 2vw, 32px); }
+.wild-map-branches { border-left: 3px solid #5572ba; padding-left: 26px; display: grid; gap: 16px; }
+.wild-map-branch { position: relative; display: grid; grid-template-columns: minmax(110px, .65fr) minmax(0, 3fr); align-items: center; gap: 18px; }
+.wild-map-branch::before { content: ""; position: absolute; left: -28px; width: 28px; top: 50%; border-top: 3px solid #5572ba; }
+.wild-map-label { background: #193875; border: 2px solid #6688ff; border-radius: 16px; padding: 16px 8px; text-align: center; color: var(--yellow); font-size: clamp(16px, 1.35vw, 24px); }
+.wild-map-branch:nth-child(2n) .wild-map-label { background: #704523; border-color: #eaa758; }
+.wild-map-leaves { display: flex; flex-wrap: wrap; gap: 8px; }
+.wild-map-leaves span { flex: 1 1 90px; border: 1px solid #4c659e; border-radius: 14px; padding: 10px 8px; text-align: center; background: #112246; font-size: clamp(16px, 1.35vw, 23px); font-weight: 800; }
+.wild-map-question { margin-top: 8px; padding: 7px 12px; min-height: 36px; font-size: clamp(15px, 1.25vw, 21px); text-align: left; }
+.wild-map-qa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 8px; align-items: stretch; }
+.wild-map-qa .wild-map-question, .wild-map-qa .wild-map-answer { margin: 0; min-width: 0; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.wild-map-answer { padding: 7px 12px; min-height: 36px; color: var(--mint); border: 1px solid var(--mint); border-radius: 14px; background: #112246; font-size: clamp(15px, 1.25vw, 21px); font-weight: 800; text-align: left; }
+.wild-map-staged button { font-family: inherit; font-weight: 800; cursor: pointer; }
+.wild-map-staged .wild-map-root { background: transparent; }
+.wild-mindmap .wild-map-concealed { visibility: hidden; pointer-events: none; }
+.wild-map-staged button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 5px; }
+.wild-map-pulse { animation: wild-map-pulse 1.2s ease-in-out infinite; }
+.wild-map-enter { animation: wild-map-enter .45s ease-out both; }
+@keyframes wild-map-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 218, 68, .55); }
+  50% { opacity: .55; box-shadow: 0 0 0 8px rgba(255, 218, 68, 0); }
+}
+@keyframes wild-map-enter {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wild-map-pulse { animation: none; outline: 3px solid var(--yellow); outline-offset: 5px; }
+  .wild-map-enter { animation: none; }
+}
+.wild-sort-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.wild-sort-status { color: var(--yellow); font-weight: 850; }
+.wild-sort-bank { gap: 8px; padding: 12px; min-height: 90px; max-height: 240px; overflow: auto; }
+.wild-lesson .sort-card { min-width: 84px; min-height: 42px; padding: 8px 10px; font-size: clamp(14px, 1.2vw, 20px); }
+.wild-sort-zones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.wild-sort-zones .sort-zone { min-width: 0; min-height: 155px; max-height: 240px; overflow: auto; padding: 12px; }
+.wild-sort-zones .sort-zone > strong { font-size: clamp(14px, 1.2vw, 21px); }
+.wild-sort-zones .sort-card { min-width: 0; width: 100%; margin-top: 6px; }
+@media (max-width: 800px) {
+  .wild-mindmap { grid-template-columns: 1fr; gap: 12px; }
+  .wild-map-root { padding: 12px; }
+  .wild-map-branches { padding-left: 16px; gap: 12px; }
+  .wild-map-branch { grid-template-columns: 100px minmax(0, 1fr); gap: 10px; }
+  .wild-map-branch::before { left: -18px; width: 18px; }
+  .wild-sort-zones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

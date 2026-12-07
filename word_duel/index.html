@@ -2228,8 +2228,8 @@ function simultaneousChoice(who) {
 }
 
 function applySimultaneousChoice(who) {
-  const wrongPlayers = [0, 1].filter(pl => who !== 'both' && who !== (pl === 0 ? 'p1' : 'p2'));
-  window.WordDuelRecords?.recordWrong(_recordsEntry, wrongPlayers.map(pl => playerNames[pl]),
+  const answers = [0, 1].map(pl => ({ name:playerNames[pl], correct:who === 'both' || who === (pl === 0 ? 'p1' : 'p2') }));
+  window.WordDuelRecords?.recordAnswer(_recordsEntry, answers,
     _wdImportedRosterClassroomId || window.TeacherControl?.getActiveClassroomId?.() || '');
   document.getElementById('sim-choice-overlay').style.display = 'none';
   [0, 1].forEach(pl => {
@@ -2993,7 +2993,7 @@ function handleAnswer(correct) {
     return;
   }
   if (_spamLocked[activePl]) return;
-  if (!correct) window.WordDuelRecords?.recordWrong(_recordsEntry, [playerNames[activePl]],
+  window.WordDuelRecords?.recordAnswer(_recordsEntry, [{ name:playerNames[activePl], correct }],
     _wdImportedRosterClassroomId || window.TeacherControl?.getActiveClassroomId?.() || '');
   if (activePl === 0 && duelMatchTimerArmed) startDuelMatchTimer();
 

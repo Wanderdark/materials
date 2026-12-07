@@ -496,8 +496,24 @@
           duelTeams[team][index] = input.value;
           duelFinalScoresTransferred = false;
           roster.hidden = !!input.value.trim() || isStudentMode;
+          remove.hidden = !input.value.trim();
         });
         row.append(input, roster);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "duel-student-remove";
+        remove.textContent = "×";
+        remove.title = "Remove from game team";
+        remove.setAttribute("aria-label", remove.title);
+        remove.hidden = !name.trim();
+        remove.addEventListener("click", () => {
+          const key = duelRosterNameKey(duelTeams[team][index]);
+          duelTeams[team].splice(index, 1);
+          if (!duelTeams.flat().some(name => duelRosterNameKey(name) === key)) duelRosterSelections.delete(key);
+          duelFinalScoresTransferred = false;
+          renderDuelTeamInputs();
+        });
+        row.appendChild(remove);
         column.appendChild(row);
       });
       els.duelTeamInputs.appendChild(column);

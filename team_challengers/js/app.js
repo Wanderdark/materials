@@ -14,8 +14,11 @@
   let pendingWheelValue = null;
   let exhaustedAtRoundEnd = false;
   let pendingQuestion = null;
-  const allQuestions = (window.TEAM_CHALLENGERS_QUESTIONS || []).filter((question) => Number(question.unit) === 1);
-  const questionCatalog = TC.buildQuestionCatalog(allQuestions);
+  const lgsQuestions = (window.TEAM_CHALLENGERS_QUESTIONS || []).filter((question) => Number(question.unit) === 1);
+  const quizQuestions = window.TEAM_CHALLENGERS_QUIZ_QUESTIONS || [];
+  let questionMode = "lgs";
+  let allQuestions = lgsQuestions;
+  let questionCatalog = TC.buildQuestionCatalog(allQuestions);
   let curriculumSelection = { grade: null, unit: null };
   let pickQuestion = TC.createQuestionPicker([]);
   const wheel = new TC.PointsWheel($("#points-wheel"), $("#spin-wheel-button"), TC.CONFIG.wheelSegments);
@@ -36,7 +39,21 @@
     try { return localStorage.getItem(wheelEnabledStorageKey) !== "0"; } catch { return true; }
   }
 
-  function currentQuestionPool() { return TC.filterQuestions(allQuestions, curriculumSelection); }
+  function currentQuestionPool() { return questionMode === "quiz" && !questionCatalog.length ? allQuestions : TC.filterQuestions(allQuestions, curriculumSelection); }
+
+  function setQuestionMode(mode) {
+    questionMode = mode === "quiz" ? "quiz" : "lgs";
+    allQuestions = questionMode === "quiz" ? quizQuestions : lgsQuestions;
+    questionCatalog = TC.buildQuestionCatalog(allQuestions);
+    const button = $("#question-mode-switch");
+    button.dataset.mode = questionMode;
+    button.setAttribute("aria-checked", String(questionMode === "quiz"));
+    $("#game-format-field").hidden = questionMode === "quiz";
+    $("#selection-screen .curriculum-grid").hidden = !questionCatalog.length;
+    $("#quiz-pool-status").hidden = questionMode !== "quiz" || questionCatalog.length > 0;
+    if (!TC.friendMode) $("#selection-screen .hero-copy").textContent = questionMode === "quiz" ? "Select the grade and unit for Quiz Mode. No difficulty levels." : "Select the grade and unit for this game.";
+    initializeCurriculumFilters();
+  }
 
   function setLiteMode(enabled) {
     document.body.classList.toggle("lite-mode", enabled);
@@ -118,17 +135,18 @@
   }
 
   function refreshQuestionPool() {
-    curriculumSelection = { grade: Number(TC.els.gradeSelect.value), unit: Number(TC.els.unitSelect.value) };
+    if (questionCatalog.length) curriculumSelection = { grade: Number(TC.els.gradeSelect.value), unit: Number(TC.els.unitSelect.value) };
     const count = currentQuestionPool().length;
-    TC.els.poolStatus.textContent = count ? `${count} questions ready in this unit.` : "No questions match this selection.";
+    TC.els.poolStatus.textContent = questionMode === "quiz" ? (count ? `${count} questions ready in Quiz Mode.` : "No Quiz Mode questions have been added yet.") : count ? `${count} questions ready in this unit.` : "No questions match this selection.";
+    $("#quiz-pool-status").textContent = TC.els.poolStatus.textContent;
     TC.els.start.disabled = !count;
-    if (count) { try { localStorage.setItem(curriculumStorageKey, JSON.stringify(curriculumSelection)); } catch {} }
+    if (count && questionCatalog.length) { try { localStorage.setItem(questionMode === "quiz" ? curriculumStorageKey + ":quiz" : curriculumStorageKey, JSON.stringify(curriculumSelection)); } catch {} }
   }
 
   function refreshUnits(preferredUnit) {
     const grade = questionCatalog.find((item) => item.grade === Number(TC.els.gradeSelect.value));
     fillSelect(TC.els.unitSelect, grade?.units || [], (item) => item.unit, (item) => {
-      const name = grade?.grade === 8 ? ({ 1: "FRIENDSHIP", 2: "TEEN LIFE" })[item.unit] : "";
+      const name = item.title || (grade?.grade === 8 ? ({ 1: "FRIENDSHIP", 2: "TEEN LIFE" })[item.unit] : "");
       return `UNIT ${item.unit}${name ? " - " + name : ""}`;
     });
     if (grade?.units.some((item) => item.unit === preferredUnit)) TC.els.unitSelect.value = String(preferredUnit);
@@ -136,8 +154,9 @@
   }
 
   function initializeCurriculumFilters() {
+    if (questionMode === "quiz" && !questionCatalog.length) { refreshQuestionPool(); return; }
     let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(curriculumStorageKey)); } catch {}
+    try { saved = JSON.parse(localStorage.getItem(questionMode === "quiz" ? curriculumStorageKey + ":quiz" : curriculumStorageKey)); } catch {}
     fillSelect(TC.els.gradeSelect, questionCatalog, (item) => item.grade, (item) => `GRADE ${item.grade}`);
     const savedGrade = questionCatalog.find((item) => item.grade === Number(saved?.grade));
     if (savedGrade) TC.els.gradeSelect.value = String(savedGrade.grade);
@@ -170,9 +189,9 @@
     const activeGroups = setupGroups.slice(0, groupCount);
     if (activeGroups.some((group) => !group.length)) { TC.showToast("Add at least one student to every team."); return; }
     const questionPool = currentQuestionPool();
-    if (!questionPool.length) { TC.showToast("Choose a grade and unit with available questions."); return; }
-    pickQuestion = TC.createQuestionPicker(questionPool, curriculumSelection);
-    state = TC.createGameState(activeGroups, groupNames.slice(0, groupCount), $("#game-mode-select").value); finalTransferred = false; finalAwards = []; TC.showScreen("game"); armAutoFullscreen(TC.els.game); prepareTurn();
+    if (!questionPool.length) { TC.showToast(questionMode === "quiz" ? "No Quiz Mode questions have been added yet." : "Choose a grade and unit with available questions."); return; }
+    pickQuestion = TC.createQuestionPicker(questionPool, questionMode === "quiz" ? { ...curriculumSelection, mode: "quiz" } : curriculumSelection);
+    state = TC.createGameState(activeGroups, groupNames.slice(0, groupCount), questionMode === "quiz" ? "classic" : $("#game-mode-select").value, questionMode); finalTransferred = false; finalAwards = []; TC.showScreen("game"); armAutoFullscreen(TC.els.game); prepareTurn();
   }
 
   function proceedToCurriculum() {
@@ -183,6 +202,8 @@
 
   function showQuestionsExhausted() {
     if (!state) return;
+    $("#questions-exhausted-title").textContent = questionMode === "quiz" ? "NO QUESTIONS LEFT FOR QUIZ MODE" : "NO QUESTIONS LEFT FOR THE SELECTED UNIT";
+    $("#questions-exhausted-overlay p").textContent = questionMode === "quiz" ? "Reset Quiz Mode question history to continue. Your scores will be kept." : "Reset this unit's question history to continue. Your scores will be kept.";
     exhaustedAtRoundEnd = state.phase === "roundComplete";
     resetAnswerTimer(); wheel.cancelCharge(); TC.stopWheelTicks(); TC.closeTeamScores();
     pendingWheelValue = null;
@@ -226,7 +247,7 @@
     const question = TC.shuffleQuestionOptions(selected);
     if (!TC.setWheelValue(state, value, question)) return;
     pendingQuestion = null; pendingWheelValue = null; $("#difficulty-zone").hidden = true;
-    TC.renderGame(state); TC.showQuestion(question, TC.questionPoints(state), answerQuestion, state.gameMode);
+    TC.renderGame(state); TC.showQuestion(question, TC.questionPoints(state), answerQuestion, state.gameMode, state.questionMode);
     if (!pickQuestion.recordShown(question)) TC.showToast("Question history could not be saved. Check browser storage settings.");
   }
 
@@ -270,9 +291,9 @@
 
   function useFiftyFifty() {
     if (!state || !TC.useJoker(state, "fiftyFifty")) return;
-    const wrongAnswers = state.question.options.map((_, index) => index).filter((index) => index !== state.question.answer);
+    const wrongAnswers = state.question.options.map((_, index) => index).filter((index) => index !== state.question.answer && !state.attemptedAnswers?.includes(index));
     for (let index = wrongAnswers.length - 1; index > 0; index -= 1) { const swapIndex = Math.floor(Math.random() * (index + 1)); [wrongAnswers[index], wrongAnswers[swapIndex]] = [wrongAnswers[swapIndex], wrongAnswers[index]]; }
-    TC.eliminateAnswers(wrongAnswers.slice(0, 2)); closeJokerOverlay(); TC.renderGame(state);
+    TC.eliminateAnswers(wrongAnswers.slice(0, Math.max(0, state.question.options.length - (state.attemptedAnswers?.length || 0) - 2))); closeJokerOverlay(); TC.renderGame(state);
   }
 
   function useDoublePoints() {
@@ -282,7 +303,13 @@
 
   function answerQuestion(index, timedOut = false) {
     const groupId = TC.activeTurn(state).group.id;
-    const result = TC.answerCurrentQuestion(state, index); if (!result) return;
+    const result = TC.answerCurrentQuestion(state, index, timedOut); if (!result) return;
+    if (result.retry) {
+      TC.playFeedbackSound("wrong");
+      TC.showSecondChance(index, result.remainingPoints);
+      TC.renderGame(state);
+      return;
+    }
     stopAnswerTimer();
     TC.playFeedbackSound(result.correct && state.wheelValue === 100 ? "cheer2" : result.correct ? "correct" : "wrong");
     TC.renderGame(state); TC.showFeedback(result, index, state.question.answer, timedOut);
@@ -441,13 +468,14 @@ TC.els.proceed.addEventListener("click", proceedToCurriculum); TC.els.start.addE
   $("#setup-fullscreen-button").addEventListener("click", toggleFullscreen);
   $("#selection-fullscreen-button").addEventListener("click", toggleFullscreen);
   $("#winner-transfer-stars").addEventListener("click", transferPoints); $("#winner-play-again").addEventListener("click", () => location.reload()); $("#winner-exit").addEventListener("click", () => TC.friendMode ? location.assign("../student-zone/index.html") : exitFullscreen());
-  const templateErrors = TC.validateQuestionTemplates(allQuestions); if (templateErrors.length) console.error("Question template errors:", templateErrors);
+  const templateErrors = TC.validateQuestionTemplates([...lgsQuestions, ...quizQuestions]); if (templateErrors.length) console.error("Question template errors:", templateErrors);
   armAutoFullscreen(TC.els.setup);
   setLiteMode(storedLiteMode());
   $("#wheel-enabled-switch").addEventListener("click", () => setWheelEnabled(!wheelEnabled));
   setWheelEnabled(storedWheelEnabled());
   setQuestionTextScale(storedQuestionTextScale());
   syncSetup();
-  initializeCurriculumFilters();
+  $("#question-mode-switch").addEventListener("click", () => setQuestionMode(questionMode === "lgs" ? "quiz" : "lgs"));
+  setQuestionMode("lgs");
   if (TC.friendMode) initializeFriendGame();
 })();

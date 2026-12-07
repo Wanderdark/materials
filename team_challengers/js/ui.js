@@ -135,8 +135,12 @@
     });
   }
 
-  function showQuestion(question, points, onAnswer, gameMode = "classic") {
+  function showQuestion(question, points, onAnswer, gameMode = "classic", questionMode = "lgs") {
     closeTeamScores();
+    const attemptStatus = $("#quiz-attempt-status");
+    attemptStatus.hidden = questionMode !== "quiz";
+    attemptStatus.dataset.attempt = question.options.length === 4 ? "first" : "single";
+    attemptStatus.textContent = question.options.length === 4 ? `FIRST TRY · ${points} POINTS | SECOND CHANCE · ${points / 2} POINTS` : `ONE TRY · ${points} POINTS`;
     $("#header-points-group").hidden = false;
     $("#question-difficulty-badge").hidden = gameMode !== "difficulty";
     $("#question-difficulty-name").textContent = question.difficulty === 2 ? "MEDIUM" : "EASY";
@@ -145,6 +149,7 @@
     els.questionZone.dataset.template = question.template; els.questionPoints.textContent = points; TC.renderQuestionTemplate(els.questionContext, question); renderQuestionStem(question); els.answers.replaceChildren();
 question.options.forEach((optionText, index) => { const button = document.createElement("button"); button.type = "button"; button.className = "answer-button"; button.dataset.answerIndex = index; const letter = document.createElement("span"); letter.className = "answer-option-label"; letter.textContent = String.fromCharCode(65 + index); letter.style.cssText = "display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:linear-gradient(145deg,#7c3aed,#db2777);color:#fff;font:800 17px/1 'Barlow Condensed',sans-serif"; const portraitName = question.optionPortraits?.[index]; if (portraitName) { const portrait = document.createElement("img"); portrait.className = "answer-option-portrait"; if (question.optionPortraitScale) portrait.style.zoom = String(question.optionPortraitScale); TC.attachPortrait(portrait, portraitName); button.classList.add("has-option-portrait"); button.append(letter, portrait); } else button.append(letter); const text = document.createElement("span"); text.textContent = optionText; button.append(text); button.addEventListener("click", () => onAnswer(index)); els.answers.appendChild(button); });
     TC.renderTicketOptions(els.answers, question);
+    els.answers.dataset.optionCount = String(question.options.length);
     const inlineAnswers = TC.renderInlineFriendOptions(els.answers, question);
     els.questionZone.dataset.inlineAnswers = String(inlineAnswers);
     if (inlineAnswers) {
@@ -157,8 +162,20 @@ question.options.forEach((optionText, index) => { const button = document.create
     indices.forEach((index) => { const button = els.answers.children[index]; if (button) { button.disabled = true; button.classList.add("is-eliminated"); } });
   }
 
+  function showSecondChance(selectedIndex, points) {
+    const wrong = els.answers.children[selectedIndex];
+    if (wrong) { wrong.disabled = true; wrong.classList.add("is-wrong"); }
+    els.questionPoints.textContent = points;
+    const status = $("#quiz-attempt-status");
+    status.hidden = false; status.dataset.attempt = "second";
+    status.textContent = `SECOND CHANCE · ${points} POINTS`;
+    els.nextTurn.hidden = true;
+  }
+
   function activateDoublePoints(points) {
     els.questionPoints.textContent = points; els.spinResultValue.textContent = `${points} POINTS`;
+    const status = $("#quiz-attempt-status");
+    if (!status.hidden) status.textContent = `${status.dataset.attempt === "second" ? "SECOND CHANCE" : status.dataset.attempt === "single" ? "ONE TRY" : "FIRST TRY"} · ${points} POINTS`;
   }
 
   function showFeedback(result, selectedIndex, correctIndex, timedOut = false) {
@@ -262,7 +279,7 @@ question.options.forEach((optionText, index) => { const button = document.create
     $("#team-scores-close").focus();
   }
 
-  Object.assign(TC, { showTeamScores, closeTeamScores });
+  Object.assign(TC, { showTeamScores, closeTeamScores, showSecondChance });
   function showToast(message) { els.toast.textContent = message; els.toast.classList.add("show"); clearTimeout(showToast.timer); showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 2600); }
 
   Object.assign(TC, { activateDoublePoints, animateScoreFlight, celebrateActivePortrait, eliminateAnswers, els, launchJackpotConfetti, refreshPortraitEffects, renderGame, renderRound, renderSetup, resetAnswerTimerView, revealAnswer, showFeedback, showQuestion, showScreen, showSpinResult, showToast, showWheel, startAnswerTimerView, stopPortraitEffects: clearPortraitAmbient, updateAnswerTimerView });

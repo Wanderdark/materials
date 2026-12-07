@@ -11,6 +11,7 @@
   }
 
   function shuffleQuestionOptions(question) {
+    if (question.template === "quizTrueFalse") return { ...question, options: [...question.options] };
     const shuffled = shuffle(question.options.map((text, originalIndex) => ({ text, originalIndex, portrait: question.optionPortraits?.[originalIndex] })));
     const answer = shuffled.findIndex((option) => option.originalIndex === question.answer);
     return {
@@ -22,7 +23,9 @@
   }
 
   function createQuestionPicker(questions, selection = questions[0]) {
-    const historyKey = `${TC.friendMode ? "studentFriend:" : ""}teamChallengersSeenQuestionIdsV1:${selection?.grade}:${selection?.unit}`;
+    const historyKey = selection?.mode === "quiz"
+      ? `${TC.friendMode ? "studentFriend:" : ""}teamChallengersQuizSeenQuestionIdsV1${Number.isInteger(selection.grade) && Number.isInteger(selection.unit) ? ":" + selection.grade + ":" + selection.unit : ""}`
+      : `${TC.friendMode ? "studentFriend:" : ""}teamChallengersSeenQuestionIdsV1:${selection?.grade}:${selection?.unit}`;
     const seenIds = new Set();
     const consumedIds = new Set();
     function readHistory() {
@@ -100,7 +103,7 @@
       if (!Number.isInteger(grade) || !Number.isInteger(unit)) return;
       if (!grades.has(grade)) grades.set(grade, new Map());
       const units = grades.get(grade);
-      if (!units.has(unit)) units.set(unit, { unit, count: 0 });
+      if (!units.has(unit)) units.set(unit, { unit, count: 0, title: question.unitTitle || "" });
       units.get(unit).count += 1;
     });
     return [...grades.entries()].sort(([a], [b]) => a - b).map(([grade, units]) => ({

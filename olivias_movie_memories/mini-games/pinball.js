@@ -176,6 +176,7 @@
           event.preventDefault(); shoot();
         };
         button.onclick = event => event.preventDefault();
+        button.oncontextmenu = event => event.preventDefault();
         const release = () => shoot();
         window.addEventListener("blur", release);
         const silenceWhenHidden = () => { if (document.hidden) stopChargeSound(); };

@@ -44,6 +44,7 @@ function renderTestQuestion(example) {
   const data = example.classificationQuiz || example.testQuestion;
   if (!data) return;
   const isClassificationQuiz = Boolean(example.classificationQuiz);
+  const isWildAnimalsChoice = example.id === "wild-animals-wh-choose";
   els.image.classList.add("hidden");
   els.fallback.classList.add("hidden");
   els.presenceView.replaceChildren();
@@ -67,6 +68,7 @@ function renderTestQuestion(example) {
     const prompt = document.createElement("section");
     prompt.id = "testQuestionPrompt";
     prompt.className = "test-question-prompt";
+    if (isWildAnimalsChoice) prompt.classList.add("wild-animals-choice-prompt");
     const choiceImages = current.choiceImages || data.choiceImages;
     if (choiceImages) prompt.classList.add("test-question-picture-prompt");
     const label = document.createElement("p");
@@ -172,7 +174,7 @@ function renderTestQuestion(example) {
               renderCurrentQuestion();
             }
           });
-          prompt.append(nextButton);
+          (isWildAnimalsChoice ? question : prompt).append(nextButton);
         }
       });
       options.append(option);

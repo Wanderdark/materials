@@ -1,5 +1,34 @@
 (() => {
   'use strict';
+  document.addEventListener('contextmenu', event => event.preventDefault());
+  const miniGames = '.cm-overlay, .omni-mode-dialog';
+  const pausedAnimations = new Set();
+  let backgroundPaused = false;
+  function syncBackgroundEffects() {
+    const paused = [...document.querySelectorAll(miniGames)].some(root => !root.hidden);
+    if (paused === backgroundPaused) return;
+    backgroundPaused = paused;
+    if (paused) {
+      document.querySelectorAll('.app-shell, .tc-hud').forEach(root => {
+        root.getAnimations({ subtree: true }).forEach(animation => {
+          if (animation.playState === 'running') { pausedAnimations.add(animation); animation.pause(); }
+        });
+      });
+    }
+    document.body.classList.toggle('ll-mini-game-active', paused);
+    if (!paused) {
+      pausedAnimations.forEach(animation => {
+        if (animation.playState === 'paused' && animation.effect?.target?.isConnected) animation.play();
+      });
+      pausedAnimations.clear();
+    }
+    document.dispatchEvent(new CustomEvent('ll-background-effects-change', { detail: { paused } }));
+  }
+  new MutationObserver(records => {
+    if (records.some(record => record.type === 'attributes' ? record.target.matches(miniGames)
+      : [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1 && (node.matches(miniGames) || node.querySelector(miniGames))))) syncBackgroundEffects();
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+  syncBackgroundEffects();
   const selector = '.modal, .omni-mode-dialog, #decision-overlay, #answer-overlay, #evidence-overlay, #setup-screen, #round-screen, #final-screen, #transcript-panel, #answer-panel';
   const registered = new WeakSet();
   const stateObserver = new MutationObserver(records => {

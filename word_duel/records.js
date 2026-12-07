@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const WRONG_KEY = 'word_duel_wrong_words_v1';
+  const WRONG_KEY = 'word_duel_difficult_words_v2';
   const WINS_KEY = 'word_duel_wins';
   let storageProblem = false;
   let screen, title, subtitle, summary, filters, content, notice, back, tabs;
@@ -21,37 +21,45 @@
     return Array.isArray(saved.records) ? saved.records.filter(row => row && typeof row.word === 'string') : [];
   }
   function writeWrongs(records) {
-    try { localStorage.setItem(WRONG_KEY, JSON.stringify({ version: 1, records })); return true; }
+    try { localStorage.setItem(WRONG_KEY, JSON.stringify({ version: 2, records })); return true; }
     catch { storageProblem = true; return false; }
   }
   function nameKey(name) {
     return String(name || '').trim().replace(/\s+/g, ' ').toLocaleUpperCase('tr-TR').replace(/İ/g, 'I');
   }
-  function recordWrong(entry, names, classroomId = '') {
+  function recordAnswer(entry, answers, classroomId = '') {
     if (!Array.isArray(entry) || !entry[2]) return;
-    const people = [...new Set((names || []).map(name => String(name || '').trim()).filter(Boolean))];
+    const people = [...new Map((answers || [])
+      .filter(answer => answer && typeof answer.correct === 'boolean' && nameKey(answer.name))
+      .map(answer => [nameKey(answer.name), { name:String(answer.name).trim(), correct:answer.correct }])).values()];
     if (!people.length) return;
     const records = wrongs();
     const key = JSON.stringify([Number(entry[3]), Number(entry[5]), String(entry[2]).toLowerCase()]);
     let row = records.find(item => item.key === key);
     if (!row) {
       row = { key, word: String(entry[2]), meaning: String(entry[8] || ''), grade: Number(entry[3]),
-        unit: Number(entry[5]), difficulty: Number(entry[4]), image: String(entry[6] || ''), count: 0, students: [] };
+        unit: Number(entry[5]), difficulty: Number(entry[4]), image: String(entry[6] || ''), count: 0, exposures: 0, students: [] };
       records.push(row);
     }
     if (!Array.isArray(row.students)) row.students = [];
-    people.forEach(name => {
+    people.forEach(({ name, correct }) => {
       let student = row.students.find(item => item.classroomId === classroomId && nameKey(item.name) === nameKey(name));
-      if (!student) { student = { name, classroomId, count: 0 }; row.students.push(student); }
-      student.count++;
+      if (!student) { student = { name, classroomId, count: 0, exposures: 0 }; row.students.push(student); }
+      student.exposures++;
+      if (!correct) student.count++;
     });
-    row.count = (Number(row.count) || 0) + people.length;
-    row.lastWrongAt = Date.now();
+    const wrongCount = people.filter(answer => !answer.correct).length;
+    row.exposures = (Number(row.exposures) || 0) + people.length;
+    row.count = (Number(row.count) || 0) + wrongCount;
+    row.lastAnsweredAt = Date.now();
+    if (wrongCount) row.lastWrongAt = row.lastAnsweredAt;
     if (!Array.isArray(row.reviewedClassroomIds)) {
       row.reviewedClassroomIds = row.reviewed ? [...new Set(row.students.map(student => student.classroomId))] : [];
     }
-    row.reviewedClassroomIds = row.reviewedClassroomIds.filter(id => id !== classroomId);
-    row.reviewed = false;
+    if (wrongCount) {
+      row.reviewedClassroomIds = row.reviewedClassroomIds.filter(id => id !== classroomId);
+      row.reviewed = false;
+    }
     writeWrongs(records);
   }
   function classrooms() { return window.TeacherControl?.getClassrooms?.() || []; }
@@ -190,8 +198,10 @@
     const recordsForClass = () => wrongs().map(row => {
       const students = (row.students || []).filter(student => lockedId && student.classroomId === lockedId);
       const reviewed = Array.isArray(row.reviewedClassroomIds) ? row.reviewedClassroomIds.includes(lockedId) : row.reviewed;
-      return { ...row, students, reviewed, count: students.reduce((sum, student) => sum + student.count, 0) };
-    }).filter(row => row.students.length);
+      const count = students.reduce((sum, student) => sum + student.count, 0);
+      const exposures = students.reduce((sum, student) => sum + student.exposures, 0);
+      return { ...row, students, reviewed, count, exposures, ratio:exposures ? count / exposures : 0 };
+    }).filter(row => row.exposures >= 5 && row.count * 10 >= row.exposures * 7);
     const records = recordsForClass();
     const units = [...new Set(records.map(row => row.unit))].sort((a, b) => a - b);
     const unit = select('ÜNİTE', [['', 'Tüm üniteler'], ...units.map(n => [n, n + '. ünite'])]);
@@ -209,18 +219,19 @@
         && (status.value === 'all' || Boolean(row.reviewed) === (status.value === 'done'))
         && (!query || [row.word, row.meaning, ...(row.students || []).map(student => student.name)]
           .join(' ').toLocaleLowerCase('tr-TR').includes(query)))
-        .sort((a, b) => b.count - a.count || b.lastWrongAt - a.lastWrongAt);
-      summary.textContent = rows.length + ' kelime · ' + rows.reduce((sum, row) => sum + row.count, 0) + ' yanlış cevap';
+        .sort((a, b) => b.ratio - a.ratio || b.exposures - a.exposures || b.lastAnsweredAt - a.lastAnsweredAt);
+      summary.textContent = rows.length + ' kelime';
       if (!rows.length) content.append(el('p', 'records-empty', all.length
         ? 'Bu filtrelerde kelime yok.' : lockedId
-          ? 'Henüz yanlış kelime kaydı yok. Yeni WRONG cevapları burada birikecek.' : 'Teacher HUD’da sınıfı kilitleyin.'));
+          ? 'Henüz en az 5 maruziyet ve %70 yanlış ölçütlerini karşılayan kelime yok.' : 'Teacher HUD’da sınıfı kilitleyin.'));
       const list = el('div', 'wrong-list');
       rows.forEach(row => {
         const card = el('article', 'wrong-card');
         const info = el('div', 'wrong-info');
-        info.append(el('div', 'wrong-meta', row.unit + '. ÜNİTE · ' + row.count + ' YANLIŞ'),
+        info.append(el('div', 'wrong-meta', row.unit + '. ÜNİTE · %' + (row.ratio * 100).toLocaleString('tr-TR', { maximumFractionDigits:1 })
+          + ' YANLIŞ · ' + row.count + ' / ' + row.exposures + ' MARUZİYET'),
           el('h2', '', row.word), el('p', 'wrong-meaning', row.meaning),
-          el('p', 'wrong-students', (row.students || []).map(student => student.name + ' ×' + student.count).join(' · ')));
+          el('p', 'wrong-students', (row.students || []).map(student => student.name + ' ' + student.count + '/' + student.exposures).join(' · ')));
         if (row.image) {
           const details = el('details', 'wrong-image');
           details.append(el('summary', '', 'Görseli göster'));
@@ -253,5 +264,5 @@
     search.oninput = render;
     render();
   }
-  window.WordDuelRecords = { open, recordWrong };
+  window.WordDuelRecords = { open, recordAnswer };
 })();

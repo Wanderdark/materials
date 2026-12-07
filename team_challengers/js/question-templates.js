@@ -2,6 +2,9 @@
   const TC = window.TeamChallengers;
 
   const TEMPLATE_INDEX = Object.freeze({
+    quizChoice: Object.freeze({ label: "Visual Quiz", description: "A picture prompt with four choices and a second chance in Quiz Mode.", requiredFields: ["image", "imageAlt"] }),
+    quizBinary: Object.freeze({ label: "Two-choice Visual Quiz", description: "A picture prompt with two choices and one attempt.", requiredFields: ["image", "imageAlt"] }),
+    quizTrueFalse: Object.freeze({ label: "True or False Visual Quiz", description: "Judge a pictured statement with True and False choices and one attempt.", requiredFields: ["image", "imageAlt"] }),
     dialogue: Object.freeze({ label: "Dialogue", description: "Portrait-supported conversation with one or more speakers.", requiredFields: ["lines"] }),
     dialogueSplit: Object.freeze({ label: "Split Dialogue", description: "A conversation on the left with answer choices on the right.", requiredFields: ["lines"] }),
     portraitSpeech: Object.freeze({ label: "Portrait Speech", description: "A large character portrait beside a speech bubble for a single-speaker passage.", requiredFields: ["lines"] }),
@@ -38,11 +41,29 @@
     return element;
   }
 
+  function imageCandidates(source) {
+    const path = String(source || "").replace(/^images\//, "assets/images/");
+    return /\.(?:png|webp)(?=[?#]|$)/i.test(path)
+      ? ["webp", "png"].map((extension) => path.replace(/\.(?:png|webp)(?=[?#]|$)/i, "." + extension))
+      : path ? [path] : [];
+  }
+
+  function attachImage(image, source) {
+    const candidates = imageCandidates(source);
+    let index = 0;
+    image.onerror = () => {
+      index += 1;
+      if (index < candidates.length) image.src = candidates[index];
+      else image.onerror = null;
+    };
+    if (candidates.length) image.src = candidates[0];
+  }
+
   function portraitCandidates(speaker) {
     const slug = String(speaker || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
     if (!slug) return [];
     return [
-      `../olivias_movie_memories/assets/portraits/${slug}.webp`
+      ...imageCandidates(`../olivias_movie_memories/assets/portraits/${slug}.webp`)
     ];
   }
 
@@ -224,7 +245,9 @@
         button.replaceChildren(label);
         button.classList.add("picture-answer");
         button.setAttribute("aria-label", label.textContent + ": " + choice.label);
-        button.style.backgroundImage = 'url("' + choice.image + '")';
+        const image = makeElement("img");
+        image.onload = () => { button.style.backgroundImage = "url(" + JSON.stringify(image.src) + ")"; };
+        attachImage(image, choice.image);
         button.style.backgroundPosition = choice.position;
       });
       return;
@@ -241,7 +264,7 @@
       if (ticket.day || ticket.time) copy.appendChild(makeElement("span", "ticket-details", [ticket.day, ticket.time].filter(Boolean).join(" · ")));
       if (ticket.image) {
         const image = makeElement("img", "ticket-image");
-        image.src = ticket.image; image.alt = ticket.genre + " concert";
+        attachImage(image, ticket.image); image.alt = ticket.genre + " concert";
         button.insertBefore(image, copy); button.classList.add("has-ticket-image");
       }
       button.appendChild(makeElement("span", "ticket-stub", "ADMIT ONE"));
@@ -272,7 +295,7 @@
     const ticket = makeElement("article", "schedule-invitation-ticket");
     if (question.ticket.image) {
       const image = makeElement("img", "schedule-invitation-ticket-image");
-      image.src = question.ticket.image;
+      attachImage(image, question.ticket.image);
       image.alt = [question.ticket.title, question.ticket.venue, question.ticket.day, question.ticket.time].join(" · ");
       ticket.classList.add("has-ticket-image");
       ticket.appendChild(image);
@@ -441,7 +464,7 @@
       container.appendChild(intro);
     } else container.appendChild(passage);
     const image = makeElement("img", "image-invitation");
-    image.src = question.image;
+    attachImage(image, question.image);
     image.alt = question.imageAlt;
     container.appendChild(image);
   }
@@ -503,10 +526,19 @@
     container.appendChild(wrapper);
   }
 
+  function renderQuizVisual(container, question) {
+    const image = makeElement("img", "quiz-question-image");
+    attachImage(image, question.image);
+    image.alt = question.imageAlt;
+    image.decoding = "async";
+    container.appendChild(image);
+  }
+
   function renderQuestionTemplate(container, question) {
     container.replaceChildren();
     const template = question.template || "dialogue";
     if (!TEMPLATE_INDEX[template]) return;
+    if (["quizChoice", "quizBinary", "quizTrueFalse"].includes(template)) { renderQuizVisual(container, question); return; }
     if (template === "dialogue" || template === "dialogueSplit") renderDialogue(container, question);
     else if (template === "portraitSpeech") renderPortraitSpeech(container, question);
     else if (template === "interestCards") renderInterestCards(container, question);
@@ -539,6 +571,8 @@
       const definition = TEMPLATE_INDEX[question.template];
       if (!definition) return [`${question.id}: unknown template '${question.template}'`];
       const errors = definition.requiredFields.filter((field) => question[field] === undefined).map((field) => `${question.id}: missing '${field}'`);
+      if (["quizChoice", "quizBinary", "quizTrueFalse"].includes(question.template) && (!Array.isArray(question.options) || question.options.length !== (question.template === "quizChoice" ? 4 : 2) || !Number.isInteger(question.answer) || question.answer < 0 || question.answer >= question.options.length)) errors.push(`${question.id}: invalid quiz choices or answer`);
+      if (question.template === "quizTrueFalse" && (question.options[0] !== "True" || question.options[1] !== "False")) errors.push(`${question.id}: True/False choices must retain their order`);
       if (question.template === "learningWall" && (!Array.isArray(question.notes) || !question.notes.length || question.notes.some((note) => !note?.sender || !note.recipient || typeof note.text !== "string" || !note.text.trim()))) errors.push(`${question.id}: learning wall notes require senders, recipients and text`);
       if (question.template === "venueReviews" && (!Array.isArray(question.reviews) || question.reviews.length < 2 || question.reviews.some((review) => !review?.speaker || !review.venue || typeof review.text !== "string" || !review.text.trim()))) errors.push(`${question.id}: venue reviews require speakers, venue names and review text`);
       if (question.template === "blogReviews" && (!Array.isArray(question.reviews) || question.reviews.length !== question.options.length || new Set(question.options).size !== question.options.length || !question.options.every((band) => question.reviews.some((review) => review?.band === band && typeof review.text === "string" && review.text.trim())))) errors.push(`${question.id}: blog reviews must match all answer options`);
