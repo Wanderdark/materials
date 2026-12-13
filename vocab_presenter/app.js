@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  document.addEventListener("contextmenu", (event) => event.preventDefault(), true);
+  document.addEventListener("contextmenu", event => { if (!window.ClassroomRadial?.handlesContextMenu?.(event)) event.preventDefault(); }, true);
   document.addEventListener("selectstart", (event) => event.preventDefault(), true);
 
   const $ = (id) => document.getElementById(id);

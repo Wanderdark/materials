@@ -7,13 +7,19 @@
     shuffleSound.loop = true;
     function stopShuffleSound() { shuffleSound.pause(); shuffleSound.currentTime = 0; }
     s.root.querySelectorAll(".cm-kicker, .cm-hint").forEach(node => node.remove());
-    let order = [], swapping = false;
+    let order = [], swapping = false, roundPoints = null;
     function pick(id) {
       if (!s.settle()) return;
       stopShuffleSound();
       swapping = false;
       const selection = s.resolve(id);
-      const winner = s.arena.querySelector(`[data-cup="${selection.type.id}"]`);
+      const slot = s.slots.find(slot => slot.id === id);
+      if (Number.isFinite(slot?.points)) {
+        selection.type = { ...selection.type, points: slot.points };
+        if (roundPoints) roundPoints[selection.type.id] = slot.points;
+      }
+      const winner = s.arena.querySelector(`[data-cup="${slot ? slot.id : selection.type.id}"]`);
+      winner.style.setProperty("--prize-color", selection.type.color);
       s.arena.querySelectorAll(".cs-cup").forEach(cup => { cup.disabled = true; cup.classList.add("is-muted"); });
       winner.classList.remove("is-muted"); winner.classList.add("is-lifted", "is-winning");
       winner.querySelector(".cs-token b").textContent = Number.isFinite(selection.type.points) ? `+${selection.type.points}` : selection.type.symbol;
@@ -51,7 +57,8 @@
       show(ids, callback, played, stage, rules = {}) {
         s.show(ids, callback, played, stage, rules);
         if (!s.active) return;
-        s.cleanup(stopShuffleSound);
+        roundPoints = rules.points || null;
+        s.cleanup(() => { stopShuffleSound(); roundPoints = null; });
         swapping = false;
         order = s.slots.map(slot => slot.id);
         s.arena.innerHTML = '<div class="cs-table"><div class="cs-spotlight"></div><div class="cs-cups"></div><div class="cs-positions"><span>1</span><span>2</span><span>3</span><span>4</span></div><div class="cs-table-edge"></div></div>';
@@ -67,8 +74,15 @@
         });
         s.status.textContent = "Take a good look before you start.";
         const card = s.root.querySelector(".cm-card");
-        card.style.height = "auto";
-        card.style.height = card.getBoundingClientRect().height + "px";
+        const fitCard = () => {
+          card.style.height = "auto";
+          card.style.height = card.getBoundingClientRect().height + "px";
+          card.scrollTop = 0;
+        };
+        fitCard();
+        const layoutObserver = new ResizeObserver(fitCard);
+        layoutObserver.observe(s.arena.querySelector(".cs-table"));
+        s.cleanup(() => layoutObserver.disconnect());
         s.startButton.onclick = () => {
           if (!s.start(() => pick(null))) return;
           swapping = true;

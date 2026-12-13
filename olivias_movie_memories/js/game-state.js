@@ -53,7 +53,7 @@ function isSingleHelpTranslation(state) {
 }
 
 function getMixedQuestionPoints(state) {
-  if (window.__oliviasMovieMemoriesStudentMode || window.__oliviasMovieMemoriesFriendMode || state.gameMode !== "omni") return null;
+  if (window.__oliviasMovieMemoriesStudentMode || state.gameMode !== "omni") return null;
   const points = state.mixedTypePoints?.[state.question?.omniQuestionType || state.omniType];
   return Number.isSafeInteger(points) && points >= 0 ? Math.max(0, points - (state.videoPlays > 1 ? 25 : 0) - (state.subtitlesShown && (state.question?.omniQuestionType || state.omniType) === "translation" ? 25 : 0)) : null;
 }

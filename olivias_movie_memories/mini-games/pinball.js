@@ -8,12 +8,12 @@
     let holding = false, frame = 0, power = 0, startedAt = 0, slots = [];
     let ball, shadow, flight, trails, meter, readout, targets, machine;
     let audioContext = null, chargeTone = null, chargeGain = null;
-    let scoreFrame = 0, scoreStartedAt = 0, scoreSpeeds = [], scorePhases = [], livePoints = null;
+    let scoreFrame = 0, scoreStartedAt = 0, scoreSpeeds = [], scorePhases = [], livePoints = null, roundPoints = null;
     const scorePattern = [50, 75, 100, 75];
     function cyclePoints(now) {
       if (!s.active || s.settling || !livePoints) return;
       slots.forEach((slot, index) => {
-        const step = Math.floor((now - scoreStartedAt) * scoreSpeeds[index] / 1000);
+        const step = Math.floor(Math.max(0, now - scoreStartedAt) * scoreSpeeds[index] / 1000);
         const points = scorePattern[(scorePhases[index] + step) % scorePattern.length];
         const label = targets[index].querySelector(".pb-pocket-points");
         if (slot.points !== points) { slot.points = points; label.textContent = `+${points}`; }
@@ -64,13 +64,18 @@
     }
     function charge() {
       if (!s.active || s.settling || holding) return;
-      if (!s.started && !s.start(() => shoot(true))) return;
+      if (!s.started) return;
       holding = true; startedAt = performance.now();
       s.root.classList.add("is-charging");
       s.status.textContent = "";
       s.startButton.setAttribute("aria-pressed", "true");
       setPower(0); startChargeSound();
       frame = requestAnimationFrame(tick);
+    }
+    function autoShoot() {
+      if (!s.active || s.settling) return;
+      setPower(0); holding = true;
+      shoot();
     }
     function shoot(random = false) {
       if (!s.active || s.settling || (!holding && !random)) return;
@@ -79,22 +84,44 @@
       s.root.classList.remove("is-charging");
       s.startButton.setAttribute("aria-pressed", "false");
       if (!s.settle()) return;
-      const selection = s.resolve(random ? null : slots[Math.min(3, Math.floor(power * 4))].id);
-      const index = random ? slots.findIndex(slot => slot.id === selection.type.id) : Math.min(3, Math.floor(power * 4));
-      if (livePoints) {
-        slots.forEach(slot => { livePoints[slot.id] = slot.points; });
+      const powerIndex = power < .375 ? 0 : power < .625 ? 1 : power <= .75 ? 2 : 3;
+      const selection = s.resolve(random ? null : slots[powerIndex].id);
+      const index = random ? slots.findIndex(slot => slot.id === selection.type.id) : powerIndex;
+      if (roundPoints) {
+        slots.forEach(slot => { roundPoints[slot.id] = slot.points; });
         selection.type = { ...selection.type, points: slots[index].points };
-        livePoints[selection.type.id] = selection.type.points;
+        roundPoints[selection.type.id] = selection.type.points;
       }
       const pocket = pockets[index], target = targets[index];
       s.status.textContent = random ? "AUTO SHOT" : "BALL IN PLAY";
       s.startButton.textContent = "BALL IN PLAY";
-      const path = `M310 550 L310 ${pocket.y}`;
+      const peakY = 550 - Math.max(.25, power) * 440;
+      const nudged = pocket.y < peakY - 1;
+      const reduced = s.reduced();
+      function position(progress) {
+        if (progress < .55) {
+          const rise = progress / .55;
+          return { x: 310, y: 550 + (peakY - 550) * (1 - (1 - rise) ** 2), lift: Math.sin(rise * Math.PI) * 7 };
+        }
+        const settle = (progress - .55) / .45;
+        const decay = 1 - settle;
+        const travel = nudged ? 1 - decay ** 3 : settle ** 2;
+        const bounce = reduced ? 0 : Math.abs(Math.sin(settle * Math.PI * 3)) * decay * 19;
+        return {
+          x: 310 + (reduced ? 0 : Math.sin(settle * Math.PI * 4) * decay * (nudged ? 12 : 7)),
+          y: peakY + (pocket.y - peakY) * travel - bounce,
+          lift: bounce
+        };
+      }
+      const path = Array.from({ length: 49 }, (_, i) => {
+        const point = position(i / 48);
+        return `${i ? "L" : "M"}${point.x} ${point.y}`;
+      }).join(" ");
       flight.setAttribute("d", path);
       trails.forEach(trail => trail.setAttribute("d", path));
-      const length = flight.getTotalLength(), duration = s.reduced() ? 350 : 1500 + power * 350;
+      const length = flight.getTotalLength(), duration = reduced ? 350 : 2300 + power * 350;
       const launchedAt = performance.now();
-      let landed = false;
+      let landed = false, shakeStarted = false;
       function land() {
         if (landed || !s.active) return;
         landed = true; cancelAnimationFrame(frame);
@@ -112,13 +139,21 @@
       }
       function move(now) {
         if (!s.active || landed) return;
-        const progress = Math.min(1, (now - launchedAt) / duration);
-        const distance = length * (1 - Math.pow(1 - progress, 1.65));
-        const point = flight.getPointAtLength(distance);
-        const lift = Math.sin(progress * Math.PI);
-        const scale = (1 + lift * .22) * (progress > .85 ? (1 - progress) / .15 : 1);
-        ball.setAttribute("transform", `translate(${point.x} ${point.y - lift * 18}) scale(${scale})`);
-        shadow.setAttribute("transform", `translate(${point.x} ${point.y + 5}) scale(${1 - lift * .3})`);
+        const progress = Math.max(0, Math.min(1, (now - launchedAt) / duration));
+        const point = position(progress), distance = length * progress;
+        if (nudged && progress >= .55 && !shakeStarted) {
+          shakeStarted = true;
+          if (!reduced) s.animate(machine, [
+            { transform: "translate(0,0) rotate(0)" },
+            { transform: "translate(-4px,2px) rotate(-.6deg)" },
+            { transform: "translate(5px,-3px) rotate(.7deg)" },
+            { transform: "translate(-3px,1px) rotate(-.35deg)" },
+            { transform: "translate(0,0) rotate(0)" }
+          ], { duration: 420, easing: "ease-out" });
+        }
+        const scale = (1 + point.lift / 100) * (progress > .92 ? (1 - progress) / .08 : 1);
+        ball.setAttribute("transform", `translate(${point.x} ${point.y}) scale(${scale})`);
+        shadow.setAttribute("transform", `translate(${point.x} ${point.y + 5 + point.lift}) scale(${1 - point.lift / 80})`);
         trails.forEach((trail, i) => {
           const tail = Math.min(distance, length * (.05 + i * .05));
           trail.setAttribute("stroke-dasharray", `${tail} ${length + tail}`);
@@ -148,7 +183,8 @@
         trails = [...s.arena.querySelectorAll(".pb-trails path")];
         meter = s.arena.querySelector(".pb-power-meter"); readout = s.arena.querySelector(".pb-power-value");
         targets = [...s.arena.querySelectorAll(".pb-target")];
-        livePoints = rules.dynamicPoints !== false ? rules.points || null : null;
+        roundPoints = rules.points || null;
+        livePoints = rules.dynamicPoints !== false ? roundPoints : null;
         if (livePoints) {
           scoreSpeeds = L.shuffleMiniGameItems([.25, .5, .75, 1]);
           scorePhases = L.shuffleMiniGameItems([0, 1, 2, 3]);
@@ -182,13 +218,14 @@
         const silenceWhenHidden = () => { if (document.hidden) stopChargeSound(); };
         document.addEventListener("visibilitychange", silenceWhenHidden);
         s.cleanup(() => {
-          cancelAnimationFrame(scoreFrame); livePoints = null;
+          cancelAnimationFrame(scoreFrame); livePoints = roundPoints = null;
           holding = false; cancelAnimationFrame(frame); stopChargeSound();
           window.removeEventListener("blur", release);
           document.removeEventListener("visibilitychange", silenceWhenHidden);
         });
-        const card = s.root.querySelector(".cm-card");
-        card.style.height = "auto"; card.style.height = card.getBoundingClientRect().height + "px";
+        s.fitCard();
+        s.start(autoShoot);
+        s.later(autoShoot, 10000);
       }
     };
   };

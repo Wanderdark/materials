@@ -108,12 +108,40 @@
       window.ToastManager?.show?.(`DAILY TASK BOARD COMPLETE · +25 POINTS`, "success", 4200);
     }
   }
+  let taskTooltip = null, tooltipTask = null;
+  function hideTaskTooltip() {
+    if (tooltipTask) {
+      tooltipTask.setAttribute("aria-expanded", "false");
+      tooltipTask.removeAttribute("aria-describedby");
+    }
+    tooltipTask = null;
+    if (taskTooltip) taskTooltip.hidden = true;
+  }
+  function showTaskTooltip(task) {
+    hideTaskTooltip();
+    if (!taskTooltip) {
+      taskTooltip = document.createElement("div");
+      taskTooltip.id = "omm-task-tooltip";
+      taskTooltip.className = "omm-task-tooltip";
+      taskTooltip.setAttribute("role", "tooltip");
+      document.body.append(taskTooltip);
+    }
+    tooltipTask = task;
+    taskTooltip.textContent = task.dataset.taskText;
+    taskTooltip.hidden = false;
+    task.setAttribute("aria-expanded", "true");
+    task.setAttribute("aria-describedby", taskTooltip.id);
+    const rect = task.getBoundingClientRect(), width = taskTooltip.offsetWidth, height = taskTooltip.offsetHeight;
+    taskTooltip.style.left = Math.max(8, Math.min(innerWidth - width - 8, rect.left + rect.width / 2 - width / 2)) + "px";
+    taskTooltip.style.top = Math.max(8, rect.bottom + height + 8 <= innerHeight ? rect.bottom + 8 : rect.top - height - 8) + "px";
+  }
   function renderJourneyHeader(day, session) {
+    hideTaskTooltip();
     const header = document.querySelector("#omm-daily-game-tasks");
     if (!header) return;
     header.innerHTML = '<div class="omm-daily-game-title"><span>DAILY TASKS</span><strong>' + day.tasks.filter((task) => task.claimed).length + ' / 3</strong></div><div class="omm-daily-game-list">' + day.tasks.map((task) => {
       const progress = Math.min(task.target, taskProgress(task, session));
-      return '<div class="omm-daily-game-task' + (task.claimed ? ' is-complete' : '') + '"><span>' + escape(task.label) + '</span><strong>' + progress + '/' + task.target + '</strong></div>';
+      return '<div class="omm-daily-game-task' + (task.claimed ? ' is-complete' : '') + '" role="button" tabindex="0" aria-expanded="false" aria-label="' + escape(task.label) + '" data-task-text="' + escape(task.label) + '"><span>' + escape(task.label) + '</span><strong>' + progress + '/' + task.target + '</strong></div>';
     }).join("") + '</div>';
   }
   function renderJourneyScore(day, session) {
@@ -178,6 +206,13 @@
       }
       renderJourneyLanding();
       return true;
+    },
+    recordWordBonus() {
+      const day = readJourneyDay(), session = day.session;
+      if (!session?.active || session.completed) return;
+      session.points += 1;
+      saveJourneyDay(day);
+      renderJourneyLanding();
     },
     recordResult(result) {
       const day = readJourneyDay();
@@ -360,6 +395,7 @@
   if (exit) exit.title = "Back to Olivia's Movie Memories";
   if (scoreboard) scoreboard.hidden = true;
   if (overrideReplay) overrideReplay.hidden = true;
+  document.querySelectorAll("[data-video-speed]").forEach(input => input.closest("label")?.remove());
   if (scoreboard) {
     new MutationObserver(() => {
       const day = readJourneyDay();
@@ -369,6 +405,30 @@
   if (roundProgress) {
     roundProgress.classList.add("omm-daily-game-header");
     roundProgress.innerHTML = '<div id="omm-daily-game-tasks" aria-label="Daily tasks"></div>';
+    roundProgress.addEventListener("pointerover", event => {
+      const task = event.target.closest(".omm-daily-game-task");
+      if (task && event.pointerType !== "touch") showTaskTooltip(task);
+    });
+    roundProgress.addEventListener("pointerout", event => {
+      if (event.pointerType !== "touch" && tooltipTask && !tooltipTask.contains(event.relatedTarget)) hideTaskTooltip();
+    });
+    roundProgress.addEventListener("focusin", event => {
+      const task = event.target.closest(".omm-daily-game-task");
+      if (task) showTaskTooltip(task);
+    });
+    roundProgress.addEventListener("focusout", hideTaskTooltip);
+    roundProgress.addEventListener("click", event => {
+      const task = event.target.closest(".omm-daily-game-task");
+      if (task) showTaskTooltip(task);
+    });
+    roundProgress.addEventListener("keydown", event => {
+      const task = event.target.closest(".omm-daily-game-task");
+      if (task && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); showTaskTooltip(task); }
+    });
+    document.addEventListener("click", event => { if (!event.target.closest(".omm-daily-game-task")) hideTaskTooltip(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") hideTaskTooltip(); });
+    window.addEventListener("resize", hideTaskTooltip);
+    document.addEventListener("scroll", hideTaskTooltip, true);
   }
   const gameScreen = document.querySelector("#game-screen");
   if (gameScreen) {
@@ -377,8 +437,8 @@
     syncGameBackground();
   }
   if (leaderboard) leaderboard.hidden = true;
-  if (noSubtitles) noSubtitles.textContent = "2× POINTS · +2";
-  if (showSubtitles) showSubtitles.textContent = "1× POINTS · +1";
+  if (noSubtitles) noSubtitles.textContent = "+1 POINT";
+  if (showSubtitles) showSubtitles.textContent = "+1 POINT";
 
   document.querySelector("#omm-watch-button")?.addEventListener("click", () => start?.click());
   document.querySelector("#omm-book-button")?.addEventListener("click", openBook);

@@ -23,16 +23,22 @@
   }
 
   function createQuestionPicker(questions, selection = questions[0]) {
-    const historyKey = selection?.mode === "quiz"
-      ? `${TC.friendMode ? "studentFriend:" : ""}teamChallengersQuizSeenQuestionIdsV1${Number.isInteger(selection.grade) && Number.isInteger(selection.unit) ? ":" + selection.grade + ":" + selection.unit : ""}`
-      : `${TC.friendMode ? "studentFriend:" : ""}teamChallengersSeenQuestionIdsV1:${selection?.grade}:${selection?.unit}`;
+    function questionHistoryKey(question) {
+      const scope = `${TC.friendMode ? "studentFriend:" : ""}teamChallengers${selection?.mode === "quiz" ? "Quiz" : ""}SeenQuestionIdsV1`;
+      const grade = Number(selection?.grade ?? question?.grade), unit = Number(question?.unit ?? selection?.unit);
+      return Number.isInteger(grade) && Number.isInteger(unit) ? `${scope}:${grade}:${unit}` : selection?.mode === "quiz" ? scope : `${scope}:${selection?.grade}:${selection?.unit}`;
+    }
+    const historyKeys = [...new Set((questions.length ? questions : [selection]).map(questionHistoryKey))];
+    const seenByKey = new Map();
     const seenIds = new Set();
     const consumedIds = new Set();
     function readHistory() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(historyKey) || "[]");
-        if (Array.isArray(saved)) saved.filter((id) => typeof id === "string").forEach((id) => seenIds.add(id));
-      } catch {}
+      historyKeys.forEach((key) => {
+        try {
+          const saved = JSON.parse(localStorage.getItem(key) || "[]");
+          if (Array.isArray(saved)) { const ids = new Set(saved.filter((id) => typeof id === "string")); seenByKey.set(key, ids); ids.forEach((id) => seenIds.add(id)); }
+        } catch {}
+      });
     }
     readHistory();
     let reviewQueue = [];
@@ -61,15 +67,20 @@
       return reviewQueue.length ? reviewQueue : priorityOneQueue.length ? priorityOneQueue : priorityTwoQueue.length ? priorityTwoQueue : regularQueue;
     }
 
-    const pick = (difficulty) => {
-      const firstQueue = activeQueue();
-      const queue = difficulty === undefined ? firstQueue : [reviewQueue, priorityOneQueue, priorityTwoQueue, regularQueue].find((items) => items.some((question) => question.difficulty === difficulty)) || [];
-      const index = difficulty === undefined ? 0 : queue.findIndex((question) => question.difficulty === difficulty);
+    const pick = (difficulty, eligible) => {
+      activeQueue();
+      const matches = (question) => (difficulty === undefined || question.difficulty === difficulty) && (!eligible || eligible(question));
+      const queue = [reviewQueue, priorityOneQueue, priorityTwoQueue, regularQueue].find((items) => items.some(matches)) || [];
+      const index = queue.findIndex(matches);
       if (index < 0) return undefined;
       const [question] = queue.splice(index, 1);
       if (question) consumedIds.add(question.id);
       previousId = question?.id || "";
       return question;
+    };
+    pick.hasEligible = (eligible) => {
+      activeQueue();
+      return [reviewQueue, priorityOneQueue, priorityTwoQueue, regularQueue].some((items) => items.some(eligible));
     };
     pick.availableDifficulties = () => {
       activeQueue();
@@ -79,11 +90,12 @@
     pick.recordShown = (question) => {
       if (question.reviewFirst === true) return true;
       readHistory(); seenIds.add(question.id);
-      try { localStorage.setItem(historyKey, JSON.stringify([...seenIds])); return true; } catch { return false; }
+      const key = questionHistoryKey(question), ids = seenByKey.get(key) || new Set(); ids.add(question.id); seenByKey.set(key, ids);
+      try { localStorage.setItem(key, JSON.stringify([...ids])); return true; } catch { return false; }
     };
     pick.resetHistory = () => {
-      try { localStorage.removeItem(historyKey); } catch { return false; }
-      seenIds.clear(); consumedIds.clear(); previousId = "";
+      try { historyKeys.forEach((key) => localStorage.removeItem(key)); } catch { return false; }
+      seenIds.clear(); seenByKey.clear(); consumedIds.clear(); previousId = "";
       reviewQueue = []; priorityOneQueue = []; priorityTwoQueue = []; regularQueue = [];
       return true;
     };
@@ -113,8 +125,9 @@
   }
 
   function filterQuestions(questions, selection) {
+    const units = new Set((Array.isArray(selection.units) ? selection.units : [selection.unit]).map(Number));
     return questions.filter((question) => Number(question.grade) === Number(selection.grade)
-      && Number(question.unit) === Number(selection.unit));
+      && units.has(Number(question.unit)));
   }
 
   Object.assign(TC, { buildQuestionCatalog, createQuestionPicker, filterQuestions, shuffleQuestionOptions });

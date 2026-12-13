@@ -7,6 +7,7 @@
 
   let portraitAmbientTimer = null;
   let portraitAmbientKey = "";
+  let nextQuizStudent = null;
 
   function portraitTier(level) { return level >= 13 ? 7 : level >= 11 ? 6 : level >= 9 ? 5 : level >= 7 ? 4 : level >= 5 ? 3 : level >= 3 ? 2 : 1; }
   function portraitFrameClass(student) {
@@ -74,7 +75,17 @@
   function renderGame(state) {
     $(".game-header").dataset.teamCount = String(state.groups.length);
     const active = TC.activeTurn(state);
+    const nextSlot = state.turnOrder[(state.turnIndex + 1) % state.turnOrder.length];
+    nextQuizStudent = state.questionMode === "quiz" ? state.groups[nextSlot.groupIndex].students[nextSlot.studentIndex] : null;
     els.scoreboard.replaceChildren();
+    if (state.questionMode === "quiz") {
+      const player = document.createElement("div"); player.className = "quiz-header-player";
+      const portrait = document.createElement("img"); portrait.alt = active.student.name;
+      portrait.onerror = () => { portrait.onerror = null; portrait.src = "../images/avatar_outline.webp"; };
+      portrait.src = active.student.avatarPath || "../images/avatar_outline.webp";
+      const name = document.createElement("strong"); name.textContent = active.student.name;
+      player.append(portrait, name); els.scoreboard.appendChild(player);
+    }
     state.groups.forEach((group) => { const card = document.createElement("div"); card.className = `score-card${group.id === active.group.id ? " is-active" : ""}`; card.dataset.groupId = group.id; card.style.setProperty("--team-color", `var(--${group.color})`); const name = document.createElement("span"); name.textContent = group.name; const score = document.createElement("strong"); score.textContent = group.score; card.append(name, score); els.scoreboard.appendChild(card); });
     const level = Math.max(1, Number(active.student.level) || 1); const playerKey = `${active.groupIndex}:${active.studentIndex}:${active.student.id}:${level}`;
     els.activeTeam.textContent = active.group.name; els.activeTeam.style.setProperty("--team-color", `var(--${active.group.color})`); els.activeName.textContent = active.student.name;
@@ -125,6 +136,7 @@
     const highlights = question.questionHighlights || [];
     els.questionText.replaceChildren();
     els.questionText.style.color = "";
+    els.questionText.style.whiteSpace = "pre-line";
     const escaped = highlights.filter(Boolean).map((text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     if (!escaped.length) { els.questionText.textContent = question.question; return; }
     const pattern = new RegExp("\\b(" + escaped.join("|") + ")\\b", "gi");
@@ -137,10 +149,6 @@
 
   function showQuestion(question, points, onAnswer, gameMode = "classic", questionMode = "lgs") {
     closeTeamScores();
-    const attemptStatus = $("#quiz-attempt-status");
-    attemptStatus.hidden = questionMode !== "quiz";
-    attemptStatus.dataset.attempt = question.options.length === 4 ? "first" : "single";
-    attemptStatus.textContent = question.options.length === 4 ? `FIRST TRY · ${points} POINTS | SECOND CHANCE · ${points / 2} POINTS` : `ONE TRY · ${points} POINTS`;
     $("#header-points-group").hidden = false;
     $("#question-difficulty-badge").hidden = gameMode !== "difficulty";
     $("#question-difficulty-name").textContent = question.difficulty === 2 ? "MEDIUM" : "EASY";
@@ -166,16 +174,11 @@ question.options.forEach((optionText, index) => { const button = document.create
     const wrong = els.answers.children[selectedIndex];
     if (wrong) { wrong.disabled = true; wrong.classList.add("is-wrong"); }
     els.questionPoints.textContent = points;
-    const status = $("#quiz-attempt-status");
-    status.hidden = false; status.dataset.attempt = "second";
-    status.textContent = `SECOND CHANCE · ${points} POINTS`;
     els.nextTurn.hidden = true;
   }
 
   function activateDoublePoints(points) {
     els.questionPoints.textContent = points; els.spinResultValue.textContent = `${points} POINTS`;
-    const status = $("#quiz-attempt-status");
-    if (!status.hidden) status.textContent = `${status.dataset.attempt === "second" ? "SECOND CHANCE" : status.dataset.attempt === "single" ? "ONE TRY" : "FIRST TRY"} · ${points} POINTS`;
   }
 
   function showFeedback(result, selectedIndex, correctIndex, timedOut = false) {
@@ -281,6 +284,27 @@ question.options.forEach((optionText, index) => { const button = document.create
 
   Object.assign(TC, { showTeamScores, closeTeamScores, showSecondChance });
   function showToast(message) { els.toast.textContent = message; els.toast.classList.add("show"); clearTimeout(showToast.timer); showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 2600); }
+
+  const quizNext = $("#quiz-next-turn-button");
+  function syncQuizNext() {
+    const quizMode = document.body.dataset.questionMode === "quiz";
+    const visible = quizMode && !els.nextTurn.hidden;
+    const actions = $("#quiz-answer-actions");
+    actions.hidden = !quizMode; actions.dataset.ready = String(visible); actions.setAttribute("aria-hidden", String(!visible));
+    quizNext.hidden = !quizMode; quizNext.inert = !visible;
+    quizNext.disabled = !visible || els.nextTurn.disabled; quizNext.replaceChildren();
+    const label = document.createElement("span"); label.textContent = visible ? els.nextTurn.textContent : "NEXT"; quizNext.appendChild(label);
+    if (nextQuizStudent) {
+      const portrait = document.createElement("img"); portrait.alt = "";
+      portrait.onerror = () => { portrait.onerror = null; portrait.src = "../images/avatar_outline.webp"; };
+      portrait.src = nextQuizStudent.avatarPath || "../images/avatar_outline.webp";
+      const name = document.createElement("strong"); name.textContent = nextQuizStudent.name;
+      quizNext.append(portrait, name);
+    }
+    quizNext.dataset.action = visible ? els.nextTurn.dataset.action : "next";
+  }
+  quizNext.addEventListener("click", () => els.nextTurn.click());
+  new MutationObserver(syncQuizNext).observe(els.nextTurn, { attributes: true, childList: true, characterData: true, subtree: true });
 
   Object.assign(TC, { activateDoublePoints, animateScoreFlight, celebrateActivePortrait, eliminateAnswers, els, launchJackpotConfetti, refreshPortraitEffects, renderGame, renderRound, renderSetup, resetAnswerTimerView, revealAnswer, showFeedback, showQuestion, showScreen, showSpinResult, showToast, showWheel, startAnswerTimerView, stopPortraitEffects: clearPortraitAmbient, updateAnswerTimerView });
 })();

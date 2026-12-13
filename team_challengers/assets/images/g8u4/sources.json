@@ -1,0 +1,227 @@
+{
+  "grade": 8,
+  "unit": 4,
+  "title": "On the Phone",
+  "questions": 70,
+  "images": [
+    {
+      "filename": "presentation-write-letters.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/write-letters.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-send-text-messages.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/send-text-messages.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-speak-face-to-face.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/speak-face-to-face.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-send-emails.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/send-emails.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-use-sign-language.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/use-sign-language.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-make-phone-calls.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/make-phone-calls.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-use-social-networks.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/use-social-networks.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-leave-message-notes.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/leave-message-notes.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-send-faxes.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/send-faxes.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-send-postcards.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/send-postcards.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "available-8-4.webp",
+      "source": "F:/imagelibrary/available-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "engaged-8-4.webp",
+      "source": "F:/imagelibrary/engaged-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "dial-8-4.webp",
+      "source": "F:/imagelibrary/dial-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "pick-up-8-4.webp",
+      "source": "F:/imagelibrary/pick-up-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "hang-up-8-4.webp",
+      "source": "F:/imagelibrary/hang-up-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "hold-the-line-8-4.webp",
+      "source": "F:/imagelibrary/hold-the-line-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "bad-line-8-4.webp",
+      "source": "F:/imagelibrary/bad-line-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "out-of-order-8-4.webp",
+      "source": "F:/imagelibrary/out-of-order-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "call-center-8-4.webp",
+      "source": "F:/imagelibrary/call-center-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "hang-on-8-4.webp",
+      "source": "F:/imagelibrary/hang-on-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "percentage-49.svg",
+      "source": "New quiz graphic",
+      "kind": "N"
+    },
+    {
+      "filename": "connect-8-4.webp",
+      "source": "F:/imagelibrary/connect-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "presentation-jack-emily-speaking.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/jack-emily-speaking.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-hannah-sophie-speaking.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/hannah-sophie-speaking.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-ella-olivia-speaking.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/ella-olivia-speaking.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "presentation-ava-elodie-speaking.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/following-phone-conversations/ava-elodie-speaking.webp",
+      "kind": "P"
+    },
+    {
+      "filename": "portrait-mia.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/common/students/mia.webp",
+      "kind": "S"
+    },
+    {
+      "filename": "portrait-ava.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/common/students/ava.webp",
+      "kind": "S"
+    },
+    {
+      "filename": "portrait-chloe.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/common/students/chloe.webp",
+      "kind": "S"
+    },
+    {
+      "filename": "portrait-victoria.webp",
+      "source": "F:/OYUN_SITESI/func_presenter/images/common/students/victoria.webp",
+      "kind": "S"
+    },
+    {
+      "filename": "speak-louder-8-4.webp",
+      "source": "F:/imagelibrary/speak-louder-8-4.webp",
+      "kind": "L"
+    },
+    {
+      "filename": "communication-survey.svg",
+      "source": "New quiz graphic",
+      "kind": "N"
+    },
+    {
+      "filename": "percentage-50.svg",
+      "source": "New quiz graphic",
+      "kind": "N"
+    },
+    {
+      "filename": "percentage-100.svg",
+      "source": "New quiz graphic",
+      "kind": "N"
+    },
+    {
+      "filename": "percentage-0.svg",
+      "source": "New quiz graphic",
+      "kind": "N"
+    },
+    {
+      "filename": "percentage-20.svg",
+      "source": "New quiz graphic",
+      "kind": "N"
+    }
+  ],
+  "newSurvey": {
+    "title": "How students keep in touch",
+    "sampleSize": 100,
+    "data": [
+      {
+        "label": "Text messages",
+        "percentage": 48
+      },
+      {
+        "label": "Voice calls",
+        "percentage": 28
+      },
+      {
+        "label": "Social networks",
+        "percentage": 18
+      },
+      {
+        "label": "E-mails",
+        "percentage": 6
+      }
+    ]
+  },
+  "revisedGraphQuestions": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    60,
+    67,
+    68,
+    69,
+    70
+  ],
+  "wordingCorrection": {
+    "question": 35,
+    "oldDistractor": "I’ll call you yesterday",
+    "newDistractor": "Could you speak louder"
+  }
+}

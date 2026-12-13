@@ -71,9 +71,7 @@
           return hole;
         });
         s.status.textContent = "";
-        const card = s.root.querySelector(".cm-card");
-        card.style.height = "auto";
-        card.style.height = card.getBoundingClientRect().height + "px";
+        s.fitCard();
         s.startButton.onclick = (event) => {
           if (!s.start(() => choose(null))) return;
           keyboardStart = event.detail === 0;

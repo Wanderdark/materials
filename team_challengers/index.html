@@ -8,8 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=13">
   <link rel="stylesheet" href="transitions.css">
+  <link rel="stylesheet" href="border-effects.css?v=2">
   <style>
     #text-scale-button{min-width:46px;height:36px;padding:0 8px;border:1px solid rgba(103,232,249,.45);border-radius:10px;background:rgba(34,211,238,.08);color:#a5f3fc;font:800 12px "Barlow Condensed",sans-serif;letter-spacing:.04em;cursor:pointer}#text-scale-button[data-text-scale="150"]{border-color:#fde047;color:#fde047;background:rgba(250,204,21,.13)}#text-scale-button[data-text-scale="200"]{border-color:#86efac;color:#86efac;background:rgba(74,222,128,.14)}.question-zone{--question-scale:1;max-width:100%}.question-zone[data-text-scale="150"]{--question-scale:1.5;width:min(1120px,100%);padding:16px 30px}.question-zone[data-text-scale="200"]{--question-scale:2;width:min(1280px,100%);padding:20px 36px}.question-zone[data-text-scale="150"] h2{font-size:clamp(33px,3.15vw,48px)}.question-zone[data-text-scale="200"] h2{font-size:clamp(44px,4.2vw,64px)}.question-zone[data-text-scale="150"] .dialogue-text,.question-zone[data-text-scale="150"] .friend-opinion-text,.question-zone[data-text-scale="150"] .writing-exercise-speech{font-size:clamp(22px,2vw,28px)}.question-zone[data-text-scale="200"] .dialogue-text,.question-zone[data-text-scale="200"] .friend-opinion-text,.question-zone[data-text-scale="200"] .writing-exercise-speech{font-size:clamp(28px,2.55vw,36px)}.question-zone[data-text-scale="150"] .situation-copy{font-size:25px}.question-zone[data-text-scale="200"] .situation-copy{font-size:32px}.question-zone[data-text-scale="150"] .answer-grid,.question-zone[data-text-scale="200"] .answer-grid{grid-template-columns:1fr}.question-zone[data-text-scale="150"] .answer-button{min-height:102px;padding:19px 23px;font-size:21px}.question-zone[data-text-scale="200"] .answer-button{min-height:132px;padding:25px 30px;font-size:28px}.question-zone[data-text-scale="150"] .answer-option-portrait{width:60px;height:60px;flex-basis:60px}.question-zone[data-text-scale="200"] .answer-option-portrait{width:76px;height:76px;flex-basis:76px}.question-zone[data-text-scale="150"] .answer-option-label{flex-basis:48px!important;height:48px!important;font-size:22px!important}.question-zone[data-text-scale="200"] .answer-option-label{flex-basis:62px!important;height:62px!important;font-size:29px!important}.question-zone[data-text-scale="150"] .dialogue-portrait,.question-zone[data-text-scale="150"] .friend-opinion-portrait,.question-zone[data-text-scale="150"] .writing-exercise-portrait{width:72px;height:72px}.question-zone[data-text-scale="200"] .dialogue-portrait,.question-zone[data-text-scale="200"] .friend-opinion-portrait,.question-zone[data-text-scale="200"] .writing-exercise-portrait{width:92px;height:92px}.question-zone[data-text-scale="150"] .dialogue-line,.question-zone[data-text-scale="150"] .writing-exercise-card,.question-zone[data-text-scale="150"] .friend-opinion-card{padding:18px}.question-zone[data-text-scale="200"] .dialogue-line,.question-zone[data-text-scale="200"] .writing-exercise-card,.question-zone[data-text-scale="200"] .friend-opinion-card{padding:24px}.question-zone[data-text-scale="150"] .friend-opinions-grid,.question-zone[data-text-scale="200"] .friend-opinions-grid,.question-zone[data-text-scale="150"] .friend-messages-grid,.question-zone[data-text-scale="200"] .friend-messages-grid{grid-template-columns:1fr}.question-zone[data-text-scale="150"] .writing-exercise-card,.question-zone[data-text-scale="200"] .writing-exercise-card{grid-template-columns:1fr}.question-zone[data-text-scale="150"] .writing-exercise-speaker,.question-zone[data-text-scale="200"] .writing-exercise-speaker{justify-content:center}.question-zone[data-text-scale="150"] .points-badge strong,.question-zone[data-text-scale="150"] .answer-timer strong{font-size:42px}.question-zone[data-text-scale="200"] .points-badge strong,.question-zone[data-text-scale="200"] .answer-timer strong{font-size:54px}@media(max-width:760px){.question-zone[data-text-scale="150"],.question-zone[data-text-scale="200"]{padding:12px}.question-zone[data-text-scale="150"] h2{font-size:32px}.question-zone[data-text-scale="200"] h2{font-size:40px}.question-zone[data-text-scale="150"] .dialogue-text,.question-zone[data-text-scale="150"] .friend-opinion-text,.question-zone[data-text-scale="150"] .writing-exercise-speech{font-size:21px}.question-zone[data-text-scale="200"] .dialogue-text,.question-zone[data-text-scale="200"] .friend-opinion-text,.question-zone[data-text-scale="200"] .writing-exercise-speech{font-size:26px}}
   </style>
@@ -113,7 +114,10 @@
             <button class="choice-button" type="button" data-group-count="3">3 TEAMS</button>
           </div>
           <div id="group-name-fields" class="group-name-fields"></div>
-          <div class="question-mode-setting"><span>QUESTION MODE</span><button id="question-mode-switch" class="question-mode-switch" type="button" role="switch" aria-label="Quiz mode" aria-checked="false" data-mode="lgs"><span class="mode-lgs-label">LGS MODE</span><span class="mode-quiz-label">QUIZ MODE</span></button></div>
+          <div class="alternate-wheel-setting"><span id="alternate-music-label">ALTERNATE MUSIC <small>EXPERIMENTAL</small></span><button id="alternate-music-switch" class="wheel-enabled-switch" type="button" role="switch" aria-labelledby="alternate-music-label" aria-checked="true" data-enabled="true"><span class="wheel-off-label">OFF</span><span class="wheel-on-label">ON</span></button></div>
+          <div class="alternate-wheel-setting"><span id="alternate-wheel-label">ALTERNATE WHEEL OF FORTUNE</span><button id="alternate-wheel-switch" class="wheel-enabled-switch" type="button" role="switch" aria-labelledby="alternate-wheel-label" aria-checked="true" data-enabled="true"><span class="wheel-off-label">OFF</span><span class="wheel-on-label">ON</span></button></div>
+          <div class="alternate-wheel-setting"><span id="alternative-points-wheel-label">ALTERNATIVE WHEEL OF FORTUNE <small>20 · 30 · 40 · 50 · 100</small></span><button id="alternative-points-wheel-switch" class="wheel-enabled-switch" type="button" role="switch" aria-labelledby="alternative-points-wheel-label" aria-checked="false" data-enabled="false"><span class="wheel-off-label">OFF</span><span class="wheel-on-label">ON</span></button></div>
+          <div class="question-mode-setting"><span>QUESTION MODE</span><button id="question-mode-switch" class="question-mode-switch" type="button" role="switch" aria-label="Quiz mode" aria-checked="true" data-mode="quiz"><span class="mode-lgs-label">LGS MODE</span><span class="mode-quiz-label">QUIZ MODE</span></button></div>
           <label id="game-format-field" class="curriculum-field" for="game-mode-select"><span>GAME FORMAT</span><select id="game-mode-select"><option value="classic">CLASSIC</option><option value="difficulty" selected>DIFFICULTY BASED</option></select></label>
           <div class="wheel-setting"><span id="wheel-setting-label">Wheel of fortune</span><button id="wheel-enabled-switch" class="wheel-enabled-switch" type="button" role="switch" aria-labelledby="wheel-setting-label" aria-checked="true" data-enabled="true"><span class="wheel-off-label">OFF</span><span class="wheel-on-label">ON</span></button></div>
         </article>
@@ -141,8 +145,8 @@
           <label class="curriculum-field" for="grade-select"><span>GRADE LEVEL</span><select id="grade-select"></select></label>
         </article>
         <article class="setup-card filter-card accent-cyan">
-          <div class="step-number">05</div><p class="eyebrow">Unit</p><h2>Choose the unit</h2>
-          <label class="curriculum-field" for="unit-select"><span>CURRICULUM UNIT</span><select id="unit-select"></select></label>
+          <div class="step-number">05</div><p class="eyebrow">Units</p><h2>Choose the units</h2>
+          <fieldset class="unit-picker"><legend>CURRICULUM UNITS</legend><div class="unit-actions"><button id="select-all-units" class="secondary-button" type="button">Select all</button><button id="clear-units" class="secondary-button" type="button">Clear</button></div><div id="unit-select" class="unit-checks"></div></fieldset>
           <p id="question-pool-status" class="pool-status" aria-live="polite"></p>
         </article>
       </div>
@@ -155,7 +159,7 @@
         <div class="header-brand-wrap"><div class="header-brand"><span>⚡</span><div><small>TEAM</small><strong>CHALLENGERS</strong></div></div><div id="answer-timer" class="header-answer-timer" hidden aria-live="polite"><strong id="answer-timer-value">32</strong><small>SEC</small></div></div>
         <div id="scoreboard" class="scoreboard" aria-label="Team scores"></div>
         <div id="header-points-group" class="header-points-group" hidden><div id="question-difficulty-badge" class="question-difficulty-badge" hidden><strong id="question-difficulty-name"></strong><span id="question-difficulty-stars"></span></div><div id="question-points-badge" class="points-badge header-points-badge" hidden><small>For</small><strong id="question-points">0</strong><small>Pts</small></div></div><div id="question-controls" class="header-question-controls" hidden><button id="use-joker-button" class="joker-button" type="button">🃏 USE JOKER</button><button id="start-timer-button" class="start-timer-button" type="button">TIMER</button></div>
-        <div class="header-actions"><button id="next-turn-button" class="primary-button" style="padding:8px 12px;font-size:13px;white-space:nowrap" type="button" aria-label="Next challenger" hidden>NEXT</button><button id="scores-button" class="lite-mode-button" type="button" aria-haspopup="dialog" aria-controls="team-scores-overlay" aria-expanded="false">SCORES</button><button id="lite-mode-button" class="lite-mode-button" type="button" aria-label="Toggle lite mode" aria-pressed="false">LITE</button><button id="text-scale-button" type="button" aria-label="Change question text size" aria-pressed="false" data-text-scale="100" title="Question text size: default">A+ 100%</button><button id="fullscreen-button" class="fullscreen-button" type="button" aria-label="Toggle full screen" title="Full screen">⛶</button><button id="finish-game-button" class="finish-button" type="button" aria-label="Finish game">END</button></div>
+        <div class="header-actions"><button id="next-turn-button" class="primary-button" style="padding:8px 12px;font-size:13px;white-space:nowrap" type="button" aria-label="Next challenger" hidden>NEXT</button><button id="scores-button" class="lite-mode-button" type="button" aria-haspopup="dialog" aria-controls="team-scores-overlay" aria-expanded="false">SCORES</button><button id="lite-mode-button" class="lite-mode-button" type="button" aria-label="Toggle lite mode" aria-pressed="false">LITE</button><button id="text-scale-button" type="button" aria-label="Change interface size" aria-pressed="false" data-text-scale="100" title="Interface size: 100%">A+ 100%</button><button id="fullscreen-button" class="fullscreen-button" type="button" aria-label="Toggle full screen" title="Full screen">⛶</button><button id="finish-game-button" class="finish-button" type="button" aria-label="Finish game">END</button></div>
       </header>
       <div class="game-layout">
         <aside class="player-panel">
@@ -180,8 +184,8 @@
           <div id="question-zone" class="question-zone" hidden>
             <div id="question-context" class="question-context"></div>
             <h2 id="question-text"></h2>
-            <p id="quiz-attempt-status" class="quiz-attempt-status" role="status" hidden></p>
             <div id="answer-grid" class="answer-grid"></div>
+            <div id="quiz-answer-actions" class="quiz-answer-actions" hidden><button id="quiz-next-turn-button" class="primary-button" type="button" hidden>NEXT</button></div>
           </div>
         </section>
       </div>
@@ -231,18 +235,22 @@
   <script src="js/dependencies.js"></script>
   <script src="questions.js"></script>
   <script src="quiz-banks/g7u4.js"></script>
+  <script src="quiz-banks/g8u4.js"></script>
+  <script src="quiz-banks/g8u5.js?v=5"></script>
   <script src="quiz-questions.js?v=2"></script>
-  <script src="js/config.js"></script>
+  <script src="js/config.js?v=3"></script>
   <script src="js/question-templates.js?v=3"></script>
   <script src="js/roster-adapter.js"></script>
-  <script src="js/game-state.js?v=2"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/wheel.js"></script>
-  <script src="js/quiz.js?v=4"></script>
+  <script src="js/game-state.js?v=5"></script>
+  <script src="../olivias_movie_memories/js/background-tracks.js"></script>
+  <script src="js/audio.js?v=6"></script>
+  <script src="js/wheel.js?v=7"></script>
+  <script src="js/quiz.js?v=6"></script>
   <script src="js/final-scores.js"></script>
-  <script src="js/ui.js?v=2"></script>
+  <script src="js/ui.js?v=6"></script>
   <script src="js/transitions.js"></script>
   <script src="js/leaderboard.js"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/app.js?v=23"></script>
+  <script src="border-effects.js?v=2"></script>
 </body>
 </html>

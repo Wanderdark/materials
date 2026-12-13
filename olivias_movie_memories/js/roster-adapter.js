@@ -14,6 +14,18 @@ function getClassrooms() {
   return window.TeacherControl?.getClassrooms?.() || [];
 }
 
+function getStudentVideoSpeed(classroomId, studentId) {
+  const classroom = getClassrooms().find(room => room.id === classroomId);
+  const roster = (classroom?.roster || []).filter(student => String(student?.name || "").trim());
+  const student = studentId && roster.find(student => student.id === studentId);
+  if (!student) return 100;
+  const score = effectiveScore(student);
+  const rank = 1 + roster.filter(other => effectiveScore(other) > score).length;
+  const topCut = Math.max(1, Math.floor(roster.length * .2));
+  const middleCut = Math.max(topCut, Math.floor(roster.length * .7));
+  return rank <= topCut ? 100 : rank <= middleCut ? 93 : 85;
+}
+
 function getLockedClassroom() {
   if (!window.TeacherControl?.isActiveClassroomLocked?.()) return null;
   const activeClassroomId = window.TeacherControl?.getActiveClassroomId?.();
@@ -70,5 +82,5 @@ function transferRosterPoints(groups, classroomId, ratio) {
   return window.TeacherControl?.awardFinalPoints?.(awards, classroomId) || { awarded: [], missing: [] };
 }
 
-Object.assign(window.LeagueListening, { distributeBalanced, getClassrooms, getLockedClassroom, getPresentStudents, setActiveClassroom, getRosterPointAwards, transferRosterPoints });
+Object.assign(window.LeagueListening, { distributeBalanced, getClassrooms, getStudentVideoSpeed, getLockedClassroom, getPresentStudents, setActiveClassroom, getRosterPointAwards, transferRosterPoints });
 })();

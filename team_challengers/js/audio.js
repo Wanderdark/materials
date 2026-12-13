@@ -14,6 +14,90 @@
   let powerTone = null;
   let tickTimer = 0;
   let tickRun = 0;
+  const karaokeMusic = new Audio();
+  const vocalMusic = new Audio();
+  const musicPlayers = [karaokeMusic, vocalMusic];
+  musicPlayers.forEach((player) => { player.preload = "auto"; });
+  let music = karaokeMusic;
+  let alternateMusic = false;
+  let musicQuestion = false;
+  let musicSwitchRun = 0;
+  let pendingMusicPosition = null;
+  vocalMusic.preload = "none";
+  const musicTracks = window.LeagueListening?.backgroundTracks || [];
+  let musicQueue = [];
+  let musicStarted = false;
+  let previousTrack = "";
+  let musicDucked = false;
+  const musicVolume = 0.18;
+  TC.backgroundMusic = music;
+
+  function switchQuizMusic(target) {
+    if (music === target) return;
+    const position = pendingMusicPosition ?? (music.currentTime || 0);
+    pendingMusicPosition = position;
+    music.pause(); music = target; TC.backgroundMusic = music;
+    const run = ++musicSwitchRun;
+    const play = () => {
+      if (run !== musicSwitchRun || music !== target) return;
+      pendingMusicPosition = null;
+      target.volume = musicVolume * (musicDucked ? 0.5 : 1);
+      if (musicStarted) target.play().catch(() => {});
+    };
+    const resume = () => {
+      if (run !== musicSwitchRun || music !== target) return;
+      target.onseeked = null;
+      try { target.currentTime = Math.min(position, Number.isFinite(target.duration) ? Math.max(0, target.duration - .05) : position); } catch {}
+      if (target.seeking) target.onseeked = () => { target.onseeked = null; play(); };
+      else play();
+    };
+    target.onloadedmetadata = null;
+    if (target.readyState >= 1) resume();
+    else target.onloadedmetadata = resume;
+  }
+  function syncQuizMusicVariant() { switchQuizMusic(alternateMusic && !musicQuestion ? vocalMusic : karaokeMusic); }
+  function setAlternateMusic(enabled) { alternateMusic = Boolean(enabled); vocalMusic.preload = alternateMusic ? "auto" : "none"; syncQuizMusicVariant(); }
+  function setQuizMusicQuestion(question) { musicQuestion = Boolean(question); syncQuizMusicVariant(); }
+
+  function nextQuizTrack() {
+    if (!musicStarted || !musicTracks.length) return;
+    if (!musicQueue.length) {
+      musicQueue = [...musicTracks];
+      for (let i = musicQueue.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [musicQueue[i], musicQueue[j]] = [musicQueue[j], musicQueue[i]];
+      }
+      if (musicQueue.length > 1 && musicQueue[musicQueue.length - 1] === previousTrack) [musicQueue[0], musicQueue[musicQueue.length - 1]] = [musicQueue[musicQueue.length - 1], musicQueue[0]];
+    }
+    previousTrack = musicQueue.pop();
+    musicSwitchRun += 1; pendingMusicPosition = null;
+    musicPlayers.forEach((player) => { player.pause(); player.onloadedmetadata = null; player.onseeked = null; });
+    karaokeMusic.src = previousTrack === "sidebyside.mp3" ? "assets/audio/sidebyside-karaoke.mp3" : "../song_presenter/kareoke/" + previousTrack;
+    vocalMusic.src = "../song_presenter/songs/" + previousTrack;
+    music = alternateMusic && !musicQuestion ? vocalMusic : karaokeMusic;
+    TC.backgroundMusic = music;
+    music.volume = musicVolume * (musicDucked ? 0.5 : 1);
+    music.play().catch(() => {});
+  }
+
+  function startQuizMusic() {
+    musicStarted = true; musicDucked = false; musicQuestion = false; syncQuizMusicVariant(); music.volume = musicVolume;
+    if (music.src) music.play().catch(() => {});
+    else nextQuizTrack();
+  }
+  function duckQuizMusic() { musicDucked = true; music.volume = musicVolume * 0.5; }
+  function restoreQuizMusic() { musicDucked = false; music.volume = musicVolume; }
+  function stopQuizMusic() { musicStarted = false; musicSwitchRun += 1; pendingMusicPosition = null; musicPlayers.forEach((player) => { player.pause(); player.onloadedmetadata = null; player.onseeked = null; }); }
+  musicPlayers.forEach((player) => {
+    player.addEventListener("ended", () => { if (music === player) nextQuizTrack(); });
+    player.addEventListener("error", () => {
+      if (!musicStarted || music !== player) return;
+      if (player === vocalMusic) switchQuizMusic(karaokeMusic);
+      else if (musicQueue.length) nextQuizTrack();
+    });
+  });
+  Object.assign(TC, { startQuizMusic, duckQuizMusic, restoreQuizMusic, stopQuizMusic, setAlternateMusic, setQuizMusicQuestion });
+  window.addEventListener("pagehide", stopQuizMusic);
 
   function getAudioContext() {
     if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();

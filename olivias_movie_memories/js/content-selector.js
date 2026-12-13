@@ -20,6 +20,7 @@ function isMixedQuestionTypeAllowed(item, type) {
   return allowed.some(value => typeof value === "string" && value.trim().toLowerCase() === mixedQuestionTypes[type]);
 }
 function createRandomItemPicker(items, options = {}) {
+  if (window.__oliviasMovieMemoriesStudentMode && options.omni) return window.LeagueListening.createStudentMixedPicker(items);
   if (window.__oliviasMovieMemoriesStudentMode) {
     const storageKey = "oliviasMovieMemoriesWatchedV1";
     const playable = getPlayableItems(items);
@@ -161,7 +162,7 @@ function createRandomItemPicker(items, options = {}) {
     return item;
   };
 
-  pick.canSelectCharacter = () => shownVideoIds.size >= 50;
+  pick.canSelectCharacter = () => options.characterSelection === true || (options.characterSelection !== false && shownVideoIds.size >= 50);
   const canonicalCandidates = (characterId, candidates) => pick.canSelectCharacter() && ((characterSelections[characterId] || 0) + 1) % 4 === 0
     ? candidates.filter(item => item.canonical === true && item.characterIds?.includes(characterId) && !shownVideoIds.has(item.id) && !watched(item)) : [];
   const recordCharacterSelection = (characterId) => {
@@ -223,10 +224,12 @@ function createRandomItemPicker(items, options = {}) {
 
   if (options.omni || options.correctOrder) {
     const compareOrderItems = (left, right) => {
+      const lineCount = window.LeagueListening.correctOrderPreference(left) - window.LeagueListening.correctOrderPreference(right);
+      if (lineCount) return lineCount;
       const leftPriority = priorityItems.includes(left), rightPriority = priorityItems.includes(right);
       if (leftPriority !== rightPriority) return leftPriority ? -1 : 1;
       const priority = leftPriority ? Number(left.priority) - Number(right.priority) : 0;
-      return priority || getVideoRating(right) - getVideoRating(left) || window.LeagueListening.correctOrderPreference(left) - window.LeagueListening.correctOrderPreference(right);
+      return priority || getVideoRating(right) - getVideoRating(left);
     };
     const compareTranslationItems = (left, right) => {
       const leftPriority = priorityItems.includes(left), rightPriority = priorityItems.includes(right);
@@ -237,7 +240,18 @@ function createRandomItemPicker(items, options = {}) {
     };
     const omniCandidates = (type = options.correctOrder ? "correct-order" : undefined, unfiltered = false) => {
       refillRegularPool();
-      let candidates = [...priorityPool, ...pool].filter((item) => (!options.omni || isMixedQuestionTypeAllowed(item, type)) && window.LeagueListening.canUseOmniType(item, type));
+      const matchesType = item => (!options.omni || isMixedQuestionTypeAllowed(item, type)) && window.LeagueListening.canUseOmniType(item, type);
+      let candidates = [...priorityPool, ...pool].filter(matchesType);
+      if (friendMode && !candidates.length) {
+        const replayable = playable.filter(item => !excluded.has(item.id) && matchesType(item));
+        if (replayable.length) {
+          replayable.forEach(item => { shown.delete(item.id); priorityShown.delete(item.id); });
+          priorityPool = priorityItems.filter(item => !excluded.has(item.id) && !watched(item));
+          pool = orderRegularItems(availableRegularItems().filter(item => !watched(item)));
+          saveHistory();
+          candidates = [...priorityPool, ...pool].filter(matchesType);
+        }
+      }
       if (unfiltered) return candidates;
       if (options.omni && !window.__oliviasMovieMemoriesFriendMode && type !== "correct-order" && type !== "translation") {
         const shorterItems = candidates.filter((item) => ![4, 5].includes(window.LeagueListening.getCorrectOrderLines(item).length));
@@ -265,7 +279,7 @@ function createRandomItemPicker(items, options = {}) {
     };
     pick.pickForCharacter = (characterId, type = options.correctOrder ? "correct-order" : undefined) => {
       const matching = omniCandidates(type).filter((item) => item.characterIds?.includes(characterId));
-      const canonical = canonicalCandidates(characterId, omniCandidates(type, true));
+      const canonical = canonicalCandidates(characterId, omniCandidates(type, true)).filter(item => type !== "correct-order" || window.LeagueListening.correctOrderPreference(item) === window.LeagueListening.correctOrderPreference(matching[0]));
       if (!matching.length && !canonical.length) return null;
       const characterPriority = friendMode ? priorityItems.find((item) => matching.includes(item)) : null;
       const highestRating = getVideoRating(matching[0]);
@@ -282,5 +296,5 @@ function createRandomItemPicker(items, options = {}) {
   return pick;
 }
 
-Object.assign(window.LeagueListening, { getPlayableItems, createRandomItemPicker, getVideoRating });
+Object.assign(window.LeagueListening, { getPlayableItems, createRandomItemPicker, getVideoRating, isMixedQuestionTypeAllowed });
 })();

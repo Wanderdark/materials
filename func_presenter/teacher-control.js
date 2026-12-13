@@ -99,6 +99,7 @@
   const shouldFlipAvatar = (path = "") => /AV_Anime_(Nova|Terra)_head(?:_sad)?\.(?:webp|png)(?:[?#].*)?$/i.test(path);
 
   function resolveSadAvatarPath(path = "") {
+    if (/_sad\.(?:webp|png)(?:[?#].*)?$/i.test(path)) return new URL(path, controlScriptUrl).href;
     const value = resolveAvatarPath(path);
     const anime = value.match(/\/AV_Anime_([^/?#]+)_head(?:_sad)?\.(?:webp|png)(?:[?#].*)?$/i);
     const character = anime && AVATAR_OPTIONS.find(option => option.name.toLowerCase() === anime[1].toLowerCase());
@@ -478,6 +479,13 @@
       animation: none;
     }
     .tc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .tc-settings-list { display: grid; gap: 10px; }
+    .tc-settings-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #2b4084; border-radius: 12px; background: #101f43; color: #f4f7ff; font: 700 14px system-ui, sans-serif; text-align: left; cursor: pointer; }
+    .tc-settings-track { position: relative; flex: 0 0 38px; height: 22px; border-radius: 20px; background: #455476; }
+    .tc-settings-track::before { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #f4f7ff; }
+    .tc-settings-switch[aria-checked="true"] .tc-settings-track { background: #16805c; }
+    .tc-settings-switch[aria-checked="true"] .tc-settings-track::before { transform: translateX(16px); }
+    .tc-radial-trigger-select { min-width: 0; max-width: 60%; padding: 8px; border: 1px solid #36549d; border-radius: 8px; background: #14295a; color: #f4f7ff; font: inherit; cursor: pointer; }
     .tc-class-edit-actions[hidden] { display: none; }
     .tc-auth-form { display: grid; gap: 10px; margin-top: 18px; }
     .tc-auth-form input { width: 100%; min-height: 46px; box-sizing: border-box; border: 1px solid #2f4d9a; border-radius: 12px; outline: none; background: #0d1a3d; color: #f4f7ff; padding: 0 14px; font: 800 14px/1 var(--font-ui, sans-serif); }
@@ -1008,6 +1016,7 @@
   }
 
   function openWhistlePenaltyConfirm() {
+    stopWhistle();
     const card = makeOverlay("CLASSROOM", "TÜM SINIFA EKSİ VERİLSİN Mİ?", "", whistleButton);
     const actions = el("div", "tc-actions");
     const yes = el("button", "tc-action danger", "EVET");
@@ -1212,6 +1221,7 @@
   const levelUpMessages = ["GOOD JOB!", "WELL DONE!", "YOU ARE AWESOME!", "EXCELLENT!", "CONGRATULATIONS!"];
   const levelUpQueue = [];
   let pointAwardSpotlight = null;
+  let pointAwardPreview = null;
   let levelUpOverlayOpen = false;
   const showNextLevelUpOverlay = () => {
     if (levelUpOverlayOpen || pointAwardSpotlight || !levelUpQueue.length) return;
@@ -1427,6 +1437,7 @@
   function closeOverlays({ immediate = false } = {}) {
     cancelStudentPointHold?.();
     cancelStudentPointHold = null;
+    pointAwardPreview?.cancel();
     document.querySelectorAll(".tc-overlay").forEach(node => dismissHudOverlay(node, immediate));
   }
 
@@ -2252,6 +2263,7 @@
         };
         bindStudentPointHold(item, student, true, value => { suppressProfileClick = value; }, { standalone: true });
       }
+      bindRosterAttendanceSwipe(item, student, card);
       item.addEventListener("click", (event) => {
         if (suppressProfileClick && event.detail !== 0) return;
         if (profileOrigin) {
@@ -2324,6 +2336,70 @@
     if (guidedTutorial?.step === 8) window.setTimeout(() => setGuidedTutorialStep(9), 0);
   }
 
+  function playAttendanceFlip(item, absent) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !item.animate) return null;
+    return item.animate([
+      { transform: "perspective(800px) rotateY(0turn)", opacity: 1 },
+      { transform: "perspective(800px) rotateY(.5turn)", opacity: .65, offset: .5 },
+      { transform: "perspective(800px) rotateY(1turn)", opacity: 1 }
+    ], { duration: 520, easing: "ease-in-out", direction: absent ? "normal" : "reverse" });
+  }
+
+  let rosterSwipeClickUntil = 0;
+
+  function bindRosterAttendanceSwipe(item, student, card) {
+    const classroomId = state.activeClassroomId;
+    let gesture = null, animation = null;
+    item.dataset.rosterStudentId = student.id;
+    item.style.touchAction = "pan-y";
+    item.style.userSelect = "none";
+    const reset = () => {
+      const previous = gesture;
+      gesture = null;
+      if (!previous) return;
+      if (item.hasPointerCapture(previous.id)) item.releasePointerCapture(previous.id);
+    };
+    item.addEventListener("dragstart", event => event.preventDefault());
+    item.addEventListener("click", event => {
+      if (Date.now() >= rosterSwipeClickUntil) return;
+      event.preventDefault(); event.stopImmediatePropagation();
+    }, true);
+    item.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || event.isPrimary === false || gesture || state.activeClassroomId !== classroomId) return;
+      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dragging: false };
+    });
+    item.addEventListener("pointermove", event => {
+      if (!gesture || gesture.id !== event.pointerId) return;
+      const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+      if (!gesture.dragging) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { cancelStudentPointHold?.(); reset(); return; }
+        if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+        gesture.dragging = true;
+        cancelStudentPointHold?.(false);
+        item.setPointerCapture(event.pointerId);
+      }
+      event.preventDefault();
+      gesture.dx = dx;
+      rosterSwipeClickUntil = Date.now() + 500;
+    });
+    item.addEventListener("pointerup", event => {
+      if (!gesture || gesture.id !== event.pointerId) return;
+      const changed = gesture.dragging && Math.abs(gesture.dx) >= Math.min(90, Math.max(48, item.getBoundingClientRect().width * .18));
+      if (gesture.dragging) { event.preventDefault(); rosterSwipeClickUntil = Date.now() + 500; }
+      reset();
+      if (!changed || !item.isConnected || !card.isConnected || state.activeClassroomId !== classroomId || !getStudent(student.id)) return;
+      animation?.cancel();
+      toggleAttendance(student.id);
+      const absent = isAbsent(getStudent(student.id));
+      const target = card.querySelector(`[data-roster-student-id="${CSS.escape(student.id)}"]`) || item;
+      target.classList.toggle("is-absent", absent);
+      target.classList.toggle("is-selected", student.id === state.selectedStudentId);
+      animation = playAttendanceFlip(target, absent);
+    });
+    item.addEventListener("pointercancel", reset);
+    item.addEventListener("lostpointercapture", reset);
+  }
+
   function toggleAttendance(studentId) {
     const student = getStudent(studentId);
     if (!student) return;
@@ -2363,13 +2439,7 @@
         status.textContent = absent ? "✕" : "✓";
         status.title = absent ? "Absent" : "Present";
         copy.textContent = `Present : ${presentStudents().length} students.`;
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && item.animate) {
-          attendanceAnimation = item.animate([
-            { transform: "perspective(800px) rotateY(0turn)", opacity: 1 },
-            { transform: "perspective(800px) rotateY(.5turn)", opacity: .65, offset: .5 },
-            { transform: "perspective(800px) rotateY(1turn)", opacity: 1 }
-          ], { duration: 520, easing: "ease-in-out", direction: absent ? "normal" : "reverse" });
-        }
+        attendanceAnimation = playAttendanceFlip(item, absent);
       });
       grid.append(item);
     });
@@ -2822,7 +2892,11 @@
     const actions = el("div", "tc-actions");
     const cancel = el("button", "tc-action", "CANCEL");
     const reset = el("button", "tc-action danger", confirmText);
-    const close = () => confirmOverlay.remove();
+    const pendingPointPreview = pointAwardPreview;
+    const close = () => {
+      confirmOverlay.remove();
+      if (pointAwardPreview === pendingPointPreview) pendingPointPreview?.cancel();
+    };
     cancel.type = reset.type = "button";
     cancel.addEventListener("click", close);
     reset.addEventListener("click", () => {
@@ -3030,13 +3104,14 @@
         showToast("Add at least one student first.");
         return;
       }
+      window.TeacherCloud?.recordRosterRemovals?.(state.activeClassroomId, state.roster, nextRoster);
       state.roster = nextRoster;
       const rosterIds = new Set(state.roster.map((student) => student.id));
       state.absentStudentIds = state.absentStudentIds.filter((id) => rosterIds.has(id));
       resetRandomPool();
       if (!getStudent()) state.selectedStudentId = "";
       syncSelectedTrigger();
-      save();
+      save({ changeType: "roster" });
       updateHud();
       openRoster();
     });
@@ -3324,6 +3399,7 @@
       { enabled: () => multiple && selected.size > 0, confirm: confirmMultiple });
     multi.addEventListener("click", () => {
       if (suppressMultipleClick) return;
+      cancelStudentPointHold?.();
       if (!multiple) { multiple = true; refreshMultiple(); }
       else if (selected.size) applyMultiple(multipleAmount());
       else { multiple = false; refreshMultiple(); }
@@ -3347,6 +3423,7 @@
       let suppressClick = false;
       bindStudentPointHold(item, student, isAward, (suppressed) => { suppressClick = suppressed; }, {
         enabled: () => multiple ? selected.size > 0 : (!isAward || !bankAmount),
+        tapAward: () => !multiple && (!isAward || !bankAmount),
         get confirm() { return multiple ? confirmMultiple : undefined; }
       });
       const mark = el("span", "tc-multi-mark", isAward ? "✓" : "☠\uFE0E");
@@ -3362,6 +3439,7 @@
       refreshSelection();
       item.addEventListener("click", () => {
         if (suppressClick) return;
+        cancelStudentPointHold?.();
         if (multiple) {
           if (selected.has(student.id)) selected.delete(student.id); else selected.add(student.id);
           refreshSelection();
@@ -3419,18 +3497,21 @@
   function bindStudentPointHold(item, student, defaultIsAward, suppressClick, options = {}) {
     let isAward = defaultIsAward;
     let holdClassroomId;
+    let clickPreview = null;
+    let clickOrigin = null;
     let pending = 0, repeating = 0, limitTimer = 0, amount = 1, pointerId = null, counter = null, tone = null, gain = null;
-    const cleanup = () => {
+    const cleanup = (releaseCapture = true) => {
       clearTimeout(pending);
       clearInterval(repeating);
       clearTimeout(limitTimer);
       pending = repeating = limitTimer = 0;
       counter?.remove();
       counter = null;
+      clickPreview?.cancel(); clickPreview = null;
       if (tone) { tone.stop(); tone.disconnect(); gain.disconnect(); tone = gain = null; }
       const capturedPointer = pointerId;
       pointerId = null;
-      if (capturedPointer !== null && item.hasPointerCapture(capturedPointer)) item.releasePointerCapture(capturedPointer);
+      if (releaseCapture && capturedPointer !== null && item.hasPointerCapture(capturedPointer)) item.releasePointerCapture(capturedPointer);
       if (cancelStudentPointHold === cleanup) cancelStudentPointHold = null;
     };
     const renderAmount = () => {
@@ -3440,8 +3521,60 @@
     item.style.touchAction = options.standalone ? "pan-y" : "none";
     item.style.userSelect = "none";
     item.addEventListener("contextmenu", event => event.preventDefault());
+    if (!options.standalone) item.addEventListener("click", event => {
+      if (options.enabled?.() === false || options.tapAward?.() === false) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressClick(true);
+      if (!counter) {
+        cancelStudentPointHold?.();
+        holdClassroomId = state.activeClassroomId;
+        amount = 0;
+        counter = el("div", "tc-point-hold-counter");
+        counter.hidden = true;
+        const rect = item.getBoundingClientRect();
+        clickOrigin = { left: event.detail === 0 ? rect.left + rect.width / 2 : event.clientX, top: event.detail === 0 ? rect.top : event.clientY, width: 0, height: 0 };
+        counter.style.left = `${Math.max(65, Math.min(window.innerWidth - 65, event.detail === 0 ? rect.left + rect.width / 2 : event.clientX))}px`;
+        counter.style.top = `${Math.max(100, event.detail === 0 ? rect.top : event.clientY)}px`;
+        counter.style.color = isAward ? "#31d158" : "#ff453a";
+        document.body.append(counter);
+        cancelStudentPointHold = cleanup;
+      }
+      amount = Math.min(isAward ? 99 : 10, amount + 1);
+      if (amount === 1 && student) clickPreview = showPointAwardSpotlight(student, student.points, isAward ? 1 : -1, clickOrigin, null, true);
+      else clickPreview?.update(isAward ? amount : -amount);
+      if (amount > 1 && !clickPreview) { counter.hidden = false; renderAmount(); }
+      clearTimeout(pending);
+      pending = window.setTimeout(() => {
+        const chosenAmount = amount;
+        const classroomId = holdClassroomId;
+        const originRect = item.getBoundingClientRect();
+        const preview = clickPreview;
+        clickPreview = null;
+        cleanup();
+        if (state.activeClassroomId !== classroomId || options.enabled?.() === false) {
+          preview?.cancel();
+          showToast("Classroom or point pool changed. Please try again.");
+          return;
+        }
+        if (student && (!getStudent(student.id) || (isAward && isAbsent(getStudent(student.id))))) {
+          preview?.cancel(); showToast("Classroom or attendance changed. Please try again."); return;
+        }
+        if (options.confirm) { options.confirm(chosenAmount); return; }
+        const apply = () => {
+          if (state.activeClassroomId === classroomId && getStudent(student.id) && (!isAward || !isAbsent(getStudent(student.id))) && (!isAward || !state.pointBank)) {
+            if (isAward) awardPoints(student.id, chosenAmount, originRect);
+            else removePoint(student.id, chosenAmount, originRect);
+          } else { preview?.cancel(); showToast("Classroom or point pool changed. Please try again."); }
+          closeOverlays();
+        };
+        if (chosenAmount === 1) apply();
+        else confirmPointsReset(`${isAward ? "+" : "−"}${chosenAmount} POINTS TO ${student.name}`, "", "CONFIRM", apply);
+      }, 500);
+    }, true);
     item.addEventListener("pointerdown", (event) => {
       const rightHold = options.standalone && event.pointerType === "mouse" && event.button === 2;
+      if (!options.standalone) { suppressClick(false); return; }
       if ((event.button !== 0 && !rightHold) || event.isPrimary === false || pointerId !== null || options.enabled?.() === false) return;
       suppressClick(false);
       cancelStudentPointHold?.();
@@ -3586,15 +3719,28 @@
     animateHudOverlayFromButton(overlay, dialog, plusButton);
   }
 
-  function showPointAwardSpotlight(student, previousPoints, awarded, originRect, onComplete) {
-    if (guidedTutorial || levelUpOverlayOpen) { onComplete?.(); return; }
-    pointAwardSpotlight?.remove();
+  function showPointAwardSpotlight(student, previousPoints, awarded, originRect, onComplete, previewOnly = false) {
+    if (!previewOnly && pointAwardPreview) {
+      const preview = pointAwardPreview;
+      if (preview.studentId === student.id && preview.classroomId === state.activeClassroomId && preview.awarded === awarded && preview.previousPoints === previousPoints) {
+        pointAwardPreview = null;
+        preview.commit(student, onComplete);
+        return;
+      }
+      preview.cancel();
+    }
+    if (guidedTutorial || levelUpOverlayOpen) {
+      if (onComplete) queueMicrotask(onComplete);
+      return;
+    }
     const overlay = el("div", "tc-point-award-spotlight");
     overlay.setAttribute("aria-hidden", "true");
     overlay.inert = true;
     const motion = el("div", "tc-point-award-motion");
-    const cardOptions = { static: true, ranked: true, showAvatar: true, showLevelProgress: true };
+    const cardOptions = { static: true, ranked: true, showAvatar: true, showLevelProgress: true, normalAvatar: awarded > 0 };
     const animate = motion.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (previewOnly && !animate) return null;
+    pointAwardSpotlight?.remove();
     const updatedCard = studentCard(student, cardOptions);
     const card = animate ? studentCard({ ...student, points: previousPoints }, cardOptions) : updatedCard;
     const isRemoval = awarded < 0;
@@ -3609,22 +3755,86 @@
       amount.style.color = "#ff4d5e";
       amount.style.textShadow = "0 3px 10px #081028, 0 0 16px rgba(255, 77, 94, .55)";
     }
-    motion.append(card);
-    motion.append(amount);
+    if (!previewOnly) motion.append(card, amount);
     overlay.append(motion);
+    if (previewOnly) {
+      amount.style.position = "fixed";
+      amount.style.left = `${originRect.left + originRect.width / 2}px`;
+      amount.style.top = `${originRect.top + originRect.height / 2}px`;
+      overlay.append(amount);
+    }
     const fullscreen = document.fullscreenElement || document.webkitFullscreenElement;
     const container = fullscreen?.contains(plusButton) && document.body.contains(fullscreen)
       ? fullscreen
       : document.body;
     container.append(overlay);
     pointAwardSpotlight = overlay;
+    let completion = onComplete;
     const finish = () => {
       overlay.remove();
-      if (pointAwardSpotlight !== overlay) { onComplete?.(); return; }
+      if (pointAwardSpotlight !== overlay) { completion?.(); return; }
       pointAwardSpotlight = null;
-      onComplete?.();
+      completion?.();
       showNextLevelUpOverlay();
     };
+    if (previewOnly) {
+      let opening = null;
+      const startSpin = () => amount.animate([
+        { transform: "perspective(280px) rotateY(0turn) scale(.78)", opacity: 0 },
+        { opacity: 1, offset: .15 },
+        { transform: "perspective(280px) rotateY(1turn) scale(1)", opacity: 1 }
+      ], { duration: 500, fill: "forwards" });
+      let spin = startSpin();
+      let cancelled = false;
+      const preview = {
+        studentId: student.id, classroomId: state.activeClassroomId, awarded, previousPoints,
+        update(value) {
+          if (cancelled) return;
+          preview.awarded = value;
+          amount.textContent = `${value < 0 ? "−" : "+"}${Math.abs(value)}`;
+          spin.cancel(); spin = startSpin();
+        },
+        cancel() {
+          if (cancelled) return;
+          cancelled = true; opening?.cancel(); spin.cancel();
+          if (pointAwardPreview === preview) pointAwardPreview = null;
+          finish();
+        },
+        async commit(updatedStudent, onDone) {
+          if (cancelled || !overlay.isConnected) return;
+          completion = onDone;
+          try {
+            spin.finish();
+            motion.append(card);
+            const origin = hudButtonTransform(motion, { getBoundingClientRect: () => originRect }, .85) || "scale(.85)";
+            opening = motion.animate([{ transform: origin, opacity: .45 }, { transform: "translate(0, 0) scale(1)", opacity: 1 }], { duration: hudOverlayOpenMs, fill: "forwards", easing: "ease-out" });
+            await opening.finished;
+            if (!overlay.isConnected) return;
+            const updated = studentCard(updatedStudent, cardOptions);
+            if (isRemoval) {
+              const image = updated.querySelector(".tc-student-avatar img");
+              if (image) image.src = resolveSadAvatarPath(image.src);
+            }
+            const score = card.querySelector(".tc-student-details > span").getBoundingClientRect();
+            const rect = amount.getBoundingClientRect();
+            const x = score.left + score.width / 2 - rect.left - rect.width / 2;
+            const y = score.top + score.height / 2 - rect.top - rect.height / 2;
+            await amount.animate([
+              { transform: "perspective(280px) rotateY(1turn) scale(1)", opacity: 1 },
+              { transform: `translate(${x}px, ${y}px) scale(.25)`, opacity: 0 }
+            ], { duration: 260, fill: "forwards", easing: "ease-in" }).finished;
+            if (!overlay.isConnected) return;
+            amount.remove(); card.replaceWith(updated);
+            await updated.querySelector(".tc-student-details > span").animate([{ scale: 1 }, { scale: 1.24, color: isRemoval ? "#ff4d5e" : "#fff5ad" }, { scale: 1 }], { duration: 230 }).finished;
+            await new Promise(resolve => window.setTimeout(resolve, 300));
+            await motion.animate([{ transform: "translate(0, 0) scale(1)", opacity: 1 }, { transform: hudButtonTransform(motion, isRemoval ? minusButton : plusButton) || "scale(.16)", opacity: 0 }], { duration: hudOverlayCloseMs, fill: "forwards" }).finished;
+          } catch { /* Keep point application independent of animation support. */ }
+          finally { finish(); }
+        }
+      };
+      pointAwardPreview = preview;
+      return preview;
+    }
     if (!animate) {
       window.setTimeout(finish, 1000);
       return;
@@ -3679,6 +3889,21 @@
     showPointAwardSpotlight(student, previousPoints, awarded, originRect);
     notifyLevelUp(student, previousLevel);
     if (guidedTutorial?.step === 6) window.setTimeout(() => setGuidedTutorialStep(7), 0);
+  }
+
+  function awardQuickPoint(studentId, classroomId, originRect, onComplete) {
+    if (guidedTutorial || window.ClassQuickPlay?.isActive() || !classroomId || classroomId !== state.activeClassroomId) return false;
+    const student = getStudent(studentId);
+    if (!student || isAbsent(student)) return false;
+    const previousLevel = studentLevel(student);
+    const previousPoints = Number(student.points) || 0;
+    student.points = previousPoints + 1;
+    save({ deferPoints: true, changeType: "increment" });
+    updateHud();
+    playTeacherFeedback(true);
+    showPointAwardSpotlight(student, previousPoints, 1, originRect, onComplete);
+    notifyLevelUp(student, previousLevel);
+    return true;
   }
 
   function awardCurrentPool() {
@@ -3910,6 +4135,50 @@
     updateHudControlsWidth();
   }
 
+  function setHudLite(enabled) {
+    hudLite = enabled;
+    radialLockButton.dataset.hudLite = String(enabled);
+    try { sessionStorage.setItem(HUD_LITE_KEY, enabled ? "1" : "0"); }
+    catch { /* Keep the current page in the chosen mode. */ }
+    if (enabled) document.querySelectorAll(".tc-overlay > .tc-card").forEach(card => stopCardEntrances.get(card)?.());
+  }
+
+  function openHudSettings() {
+    const card = makeOverlay("TEACHER HUD", "SETTINGS", "", settingsButton);
+    const list = el("div", "tc-settings-list");
+    function addSwitch(label, isEnabled, setEnabled) {
+      const button = el("button", "tc-settings-switch", label);
+      const track = el("span", "tc-settings-track");
+      track.setAttribute("aria-hidden", "true");
+      button.type = "button";
+      button.setAttribute("role", "switch");
+      const refresh = () => button.setAttribute("aria-checked", String(isEnabled()));
+      button.addEventListener("click", () => {
+        setEnabled(!isEnabled());
+        refresh();
+      });
+      refresh();
+      button.append(track);
+      list.append(button);
+    }
+    addSwitch("LITE Mode", () => hudLite, setHudLite);
+    const triggerRow = el("label", "tc-settings-switch", "Radial Menu");
+    const trigger = el("select", "tc-radial-trigger-select");
+    trigger.setAttribute("aria-label", "Radial menu trigger");
+    [["hold-left", "HOLD LEFT"], ["right-click", "RIGHT CLICK"]].forEach(([value, label]) => {
+      const option = el("option", "", label); option.value = value; trigger.append(option);
+    });
+    let savedTrigger = "right-click";
+    try { savedTrigger = localStorage.getItem("fpTeacherRadialTriggerV1") || savedTrigger; } catch {}
+    trigger.value = savedTrigger === "hold-left" ? "hold-left" : "right-click";
+    trigger.addEventListener("change", () => {
+      try { localStorage.setItem("fpTeacherRadialTriggerV1", trigger.value); } catch { /* Apply the choice for the current page. */ }
+      window.dispatchEvent(new CustomEvent("teacher-radial-trigger-change", { detail: trigger.value }));
+    });
+    triggerRow.append(trigger); list.append(triggerRow);
+    card.append(list);
+  }
+
   load();
   state.attendanceDate ||= todayKey();
 
@@ -3934,12 +4203,13 @@
   radialLockButton.dataset.hudLite = String(hudLite);
   radialLockButton.addEventListener("contextmenu", (event) => {
     event.preventDefault();
-    hudLite = !hudLite;
-    radialLockButton.dataset.hudLite = String(hudLite);
-    try { sessionStorage.setItem(HUD_LITE_KEY, hudLite ? "1" : "0"); }
-    catch { /* Keep the current page in the chosen mode. */ }
-    if (hudLite) document.querySelectorAll(".tc-overlay > .tc-card").forEach(card => stopCardEntrances.get(card)?.());
+    setHudLite(!hudLite);
   });
+  const settingsButton = el("button", "tc-settings", "⚙️");
+  settingsButton.type = "button";
+  settingsButton.title = "Settings";
+  settingsButton.setAttribute("aria-label", "Settings");
+  settingsButton.addEventListener("click", openHudSettings);
   const mainMenuButton = el("button", "tc-main-menu", "🏠");
   mainMenuButton.type = "button";
   mainMenuButton.title = "Main Menu";
@@ -4057,20 +4327,21 @@
   collapseButton.setAttribute("aria-label", collapseButton.title);
   collapseButton.addEventListener("click", () => setHudSize(hudSize === 2 ? 1 : hudSize + 1));
   timerControl.append(hudTimerDisplayButton, hudTimerPlayButton);
-  [accountButton, timerControl, radialLockButton, helpButton, mainMenuButton].forEach(control => control.classList.add("tc-full-only"));
-  controls.append(rosterButton, randomButton, plusButton, minusButton, syncButton, whistleButton, accountButton, timerControl, radialLockButton, helpButton, mainMenuButton, bank);
+  [accountButton, timerControl, radialLockButton, settingsButton, helpButton, mainMenuButton].forEach(control => control.classList.add("tc-full-only"));
+  controls.append(rosterButton, randomButton, plusButton, minusButton, syncButton, whistleButton, accountButton, timerControl, radialLockButton, settingsButton, helpButton, mainMenuButton, bank);
   hud.append(chosenBanner, controls, collapseButton, expandButton);
   const buttonHelp = new Map([
     [rosterButton, ["CLASS ROSTER", "Open your class roster to view student scores, profiles, and attendance."]],
     [randomButton, ["RANDOM STUDENT", "Pick a random student from the students marked present."]],
     [plusButton, ["AWARD POINTS", "Give the available pool points to a student. When the pool is empty, you can award points manually."]],
-    [minusButton, ["REMOVE POINTS", "Choose a student to subtract points from. Hold a student’s card to choose how many points to remove."]],
+    [minusButton, ["REMOVE POINTS", "Click a student repeatedly to increase the deduction. After 500 ms, one point is applied directly; larger deductions need confirmation."]],
     [accountButton, ["CLOUD ACCOUNT", "Sign in or manage your cloud account to sync classrooms."]],
     [syncButton, ["SYNC CLASSROOM", "Sync your locked classroom with the cloud when you’re signed in."]],
     [hudTimerDisplayButton, ["TIMER", "Click the time to open timer settings, or right-click it to reset the countdown."]],
     [hudTimerPlayButton, ["START OR PAUSE TIMER", "Start, pause, or resume the countdown."]],
     [whistleButton, ["WHISTLE", "Press to sound the whistle. Hold it to open the countdown, or right-click to reduce the whistle count."]],
     [radialLockButton, ["RADIAL MENU LOCK", "Click to lock or unlock the radial menu. Right-click to toggle LITE mode and reduce visual effects."]],
+    [settingsButton, ["SETTINGS", "Choose HOLD LEFT or RIGHT CLICK to open the radial menu, or toggle LITE mode."]],
     [mainMenuButton, ["MAIN MENU", "Return to the site’s home page after confirming."]],
     [bank, ["POINT POOL", "See how many points are available to award. Click to clear the pool after confirming."]],
     [chosenBanner, ["SELECTED STUDENT", "See who is selected. Click to clear the selection after confirming."]],
@@ -4107,6 +4378,7 @@
 
   window.TeacherControl = {
     onCorrect,
+    awardQuickPoint,
     awardStars,
     awardFinalPoints,
     getStudentLevel: (student) => studentLevel(student),

@@ -25,17 +25,23 @@
   function getCharacterPopularity(id) {
     const data = readPopularity();
     const selections = count(data.selections[id]);
-    return { selections, visible: data.completedVideos >= 50,
-      stars: data.completedVideos >= 50 ? Math.min(12, Math.floor(selections / 5)) : 0 };
+    const visible = data.completedVideos >= 50, progress = Math.min(36, Math.floor(selections / 5));
+    const purpleStars = visible ? Math.max(0, progress - 24) : 0;
+    return { selections, visible, stars: visible ? Math.min(12, progress) : 0,
+      purpleStars, blueStars: visible ? Math.min(12, Math.max(0, progress - 12)) - purpleStars : 0 };
+  }
+  function resetCharacterPopularity() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
   }
   function renderCharacterPopularityStars(id) {
-    const { stars } = getCharacterPopularity(id);
+    const { stars, blueStars, purpleStars } = getCharacterPopularity(id);
     return Array.from({ length: stars }, (_, index) => {
       const angle = (45 - index * 30) * Math.PI / 180;
       const left = (50 + 50 * Math.cos(angle)).toFixed(2);
       const top = (50 + 50 * Math.sin(angle)).toFixed(2);
-      return '<span class="character-popularity-star" aria-hidden="true" style="left:' + left + '%;top:' + top + '%">★</span>';
+      const color = index < purpleStars ? " is-purple" : index < purpleStars + blueStars ? " is-blue" : "";
+      return '<span class="character-popularity-star' + color + '" aria-hidden="true" style="left:' + left + '%;top:' + top + '%">★</span>';
     }).join("");
   }
-  Object.assign(window.LeagueListening, { recordCharacterSelection, recordCharacterVideoCompletion, getCharacterPopularity, renderCharacterPopularityStars });
+  Object.assign(window.LeagueListening, { recordCharacterSelection, recordCharacterVideoCompletion, getCharacterPopularity, renderCharacterPopularityStars, resetCharacterPopularity });
 })();

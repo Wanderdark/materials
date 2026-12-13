@@ -1,5 +1,6 @@
 (() => {
   window.LeagueListening = window.LeagueListening || {};
+  const setPlaybackRate = rate => window.LeagueListening.setVideoPlaybackBaseRate(rate);
   const EVENTS = Object.freeze([
     { id: "complete-silence", unlockAt: 12, name: "COMPLETE SILENCE", description: "The video has NO SOUND" },
     { id: "one-shot", unlockAt: 0, name: "ONE LIFE", description: "One chance. Watch carefully! No regular video replay." },
@@ -90,7 +91,7 @@
       continueTurn = null;
       dialog.hidden = true;
       els.video.muted = originalMuted;
-      els.video.playbackRate = 1;
+      setPlaybackRate(1);
     }
     function startTurn(mode, onContinue) {
       resetTurn();
@@ -146,13 +147,13 @@
     function startPlayback(baseRate = 1, slowTimeJoker = false) {
       effectsPlaying = true;
       els.video.muted = current?.id === "complete-silence" || originalMuted;
-      els.video.playbackRate = current?.id === "rapid-time" ? (slowTimeJoker ? 1 : 1.3) : baseRate;
+      setPlaybackRate(current?.id === "rapid-time" ? (slowTimeJoker ? 1 : 1.3) : baseRate);
     }
     function suspendPlayback() {
       effectsPlaying = false;
       stopBlackout();
       els.video.muted = originalMuted;
-      els.video.playbackRate = 1;
+      setPlaybackRate(1);
     }
     function prepareAnswers(item) {
       clearAnswerMask();

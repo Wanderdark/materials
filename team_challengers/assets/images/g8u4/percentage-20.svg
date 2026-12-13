@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="900" viewBox="0 0 800 900" role="img" aria-label="20% of students choose phone calls">
+<rect width="800" height="900" rx="28" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif" text-anchor="middle">
+<text x="400" y="90" font-size="35" font-weight="700" fill="#17253d">COMMUNICATION SURVEY</text>
+<circle cx="400" cy="400" r="215" fill="none" stroke="#e2e8f0" stroke-width="80"/>
+<circle cx="400" cy="400" r="215" fill="none" stroke="#38bdf8" stroke-width="80" stroke-dasharray="270.176968 1080.707873" transform="rotate(-90 400 400)"/>
+<text x="400" y="430" font-size="96" font-weight="700" fill="#17253d">20%</text>
+<text x="400" y="730" font-size="32" fill="#24324b">Students choosing phone calls</text>
+</g>
+</svg>

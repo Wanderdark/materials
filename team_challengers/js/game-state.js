@@ -56,7 +56,7 @@
     const attempts = state.attemptedAnswers || (state.attemptedAnswers = []);
     if (!Number.isInteger(answerIndex) || answerIndex < -1 || answerIndex >= state.question.options.length || attempts.includes(answerIndex)) return null;
     if (answerIndex >= 0) attempts.push(answerIndex);
-    if (state.questionMode === "quiz" && state.question.options.length === 4 && !timedOut && answerIndex >= 0 && answerIndex !== state.question.answer && attempts.length === 1) {
+    if (state.questionMode === "quiz" && state.question.options.length === 4 && state.question.maxAttempts !== 1 && !timedOut && answerIndex >= 0 && answerIndex !== state.question.answer && attempts.length === 1) {
       state.secondChance = true;
       return { correct: false, retry: true, points: 0, remainingPoints: questionPoints(state) * (state.turnJokers.doublePoints ? 2 : 1) };
     }
@@ -81,7 +81,7 @@
     if (!group.jokers.remaining || Object.values(state.turnJokers).some(Boolean)) return false;
     if (type === "spinAgain") return state.phase === "spin" && !group.jokers.spinAgainUsed;
     if (type === "fiftyFifty") return state.phase === "answer" && state.question?.options.length === 4 && !state.turnJokers.fiftyFifty;
-    if (type === "doublePoints") return state.phase === "answer" && !state.turnJokers.doublePoints;
+    if (type === "doublePoints") return state.phase === "answer" && state.wheelValue !== 100 && !state.turnJokers.doublePoints;
     return false;
   }
 

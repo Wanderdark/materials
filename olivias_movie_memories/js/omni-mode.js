@@ -2,13 +2,13 @@
   window.LeagueListening = window.LeagueListening || {};
   const TYPES = Object.freeze([
     { id: "translation", label: "TRANSLATION", angle: 0, color: "#f6b542" },
-    { id: "word", label: "FILL IN BLANK", angle: window.__oliviasMovieMemoriesFriendMode ? 120 : 90, color: "#63adff" },
-    { id: "true-false", label: "TRUE / FALSE", angle: window.__oliviasMovieMemoriesFriendMode ? 240 : 180, color: "#b984ff" },
-    ...(window.__oliviasMovieMemoriesFriendMode ? [] : [{ id: "correct-order", label: "CORRECT ORDER", angle: 270, color: "#50df9a" }])
+    { id: "word", label: "FILL IN BLANK", angle: 90, color: "#63adff" },
+    { id: "true-false", label: "TRUE / FALSE", angle: 180, color: "#b984ff" },
+    { id: "correct-order", label: "CORRECT ORDER", angle: 270, color: "#50df9a" }
   ]);
   function canUseOmniType(item, type) {
     if (type === "translation") return true;
-    if (type === "correct-order") return !window.__oliviasMovieMemoriesFriendMode && Number.isFinite(window.LeagueListening.correctOrderPreference(item));
+    if (type === "correct-order") return Number.isFinite(window.LeagueListening.correctOrderPreference(item));
     if (type === "word") return window.LeagueListening.getCorrectOptionQuestions(item).length > 0;
     return type === "true-false" && typeof item.truefalsequestion === "string" && item.truefalsequestion.trim() !== "" && typeof item.truefalseanswer === "boolean";
   }
@@ -33,7 +33,7 @@
       complete() { count += 1; save(); }, reset() { count = 0; save(); } };
   }
   function omniRegionPoints(angle) {
-    const radius = window.__oliviasMovieMemoriesFriendMode ? 87 : 96;
+    const radius = 96;
     const radians = angle * Math.PI / 180;
     const x = 300 + Math.sin(radians) * 170, y = 270 - Math.cos(radians) * 170;
     return Array.from({ length: 5 }, (_, index) => {
@@ -46,7 +46,6 @@
     const radians = normalized * Math.PI / 180;
     const tip = { x: 300 + Math.sin(radians) * 116, y: 270 - Math.cos(radians) * 116 };
     const hit = layout.find((type) => {
-      if (window.__oliviasMovieMemoriesFriendMode) return Math.abs(((normalized - type.angle + 540) % 360) - 180) <= 30;
       const points = omniRegionPoints(type.angle);
       const sides = points.map((point, index) => {
         const next = points[(index + 1) % points.length];
@@ -55,7 +54,9 @@
       return sides.every((side) => side >= 0) || sides.every((side) => side <= 0);
     });
     if (hit && available.includes(hit.id) && !played.includes(hit.id)) return { type: hit.id, random: false };
-    return { type: available[Math.floor(random() * available.length)] || null, random: true };
+    const unplayed = window.__oliviasMovieMemoriesFriendMode ? available.filter(type => !played.includes(type)) : available;
+    const choices = unplayed.length ? unplayed : available;
+    return { type: choices[Math.floor(random() * choices.length)] || null, random: true };
   }
   let selectorCount = 0;
   function createOmniSelector() {
@@ -219,11 +220,9 @@
       lastFrameAt = performance.now();
       nextDirectionChange = chaosStage >= 2 ? lastFrameAt + 1200 + Math.random() * 1800 : Infinity;
       countdownProgress.setAttribute("stroke-dashoffset", "0");
-      countdown.toggleAttribute("hidden", Boolean(window.__oliviasMovieMemoriesFriendMode));
-      if (!window.__oliviasMovieMemoriesFriendMode) {
-        selectionDeadline = lastFrameAt + 10000;
-        selectionTimer = setTimeout(() => stop(true), 10000);
-      }
+      countdown.removeAttribute("hidden");
+      selectionDeadline = lastFrameAt + 10000;
+      selectionTimer = setTimeout(() => stop(true), 10000);
       draw(lastFrameAt);
       frame = requestAnimationFrame(animate);
     }
@@ -283,9 +282,9 @@
       available = TYPES.filter((type) => types.includes(type.id)).map((type) => type.id);
       if (!available.length) return callback(null);
       onChoose = callback;
-      dialog.classList.toggle("omni-score-layout", Boolean(rules.points) && !window.__oliviasMovieMemoriesFriendMode);
-      dialog.classList.toggle("omni-enhanced", !document.body.classList.contains("lite-mode") && !window.__oliviasMovieMemoriesFriendMode);
-      chaosStage = window.__oliviasMovieMemoriesFriendMode ? 0 : Math.max(0, Math.min(5, Number(stage) || 0));
+      dialog.classList.toggle("omni-score-layout", Boolean(rules.points));
+      dialog.classList.toggle("omni-enhanced", !document.body.classList.contains("lite-mode"));
+      chaosStage = Math.max(0, Math.min(5, Number(stage) || 0));
       const speedRoll = chaosStage >= 5 ? Math.floor(Math.random() * 100) + 1 : 100;
       rotationSpeed = .28 * (speedRoll <= 10 ? 2 : speedRoll <= 20 ? 1.5 : 1);
       const slots = TYPES.map((type) => type.angle);
@@ -304,11 +303,11 @@
           [colorsByRegion[index], colorsByRegion[swap]] = [colorsByRegion[swap], colorsByRegion[index]];
         }
       }
-      playedTypes = !window.__oliviasMovieMemoriesFriendMode && rules.playedEnabled ? played : null;
-      if (playedTypes && TYPES.every((type) => playedTypes.has(type.id))) playedTypes.clear();
+      playedTypes = rules.playedEnabled ? played : null;
+      if (playedTypes && (window.__oliviasMovieMemoriesFriendMode ? available.every(id => playedTypes.has(id)) : TYPES.every(type => playedTypes.has(type.id)))) playedTypes.clear();
       const mysteryCandidates = available.filter((id) => !playedTypes?.has(id));
       const mysteries = new Set();
-      if (!window.__oliviasMovieMemoriesFriendMode && rules.mysteryChance > 0 && mysteryCandidates.length >= 2 && Math.random() < rules.mysteryChance) {
+      if (rules.mysteryChance > 0 && mysteryCandidates.length >= 2 && Math.random() < rules.mysteryChance) {
         while (mysteries.size < 2) mysteries.add(mysteryCandidates.splice(Math.floor(Math.random() * mysteryCandidates.length), 1)[0]);
       }
       dialog.querySelectorAll("[data-omni-type]").forEach((node, index) => {
@@ -347,16 +346,15 @@
       stopButton.setAttribute("aria-label", "START");
       pointer.setAttribute("visibility", "hidden");
       countdown.setAttribute("hidden", "");
-      dialog.querySelector(".omni-selector-help").textContent = window.__oliviasMovieMemoriesFriendMode ? "Press STOP to choose. Land in a gap for a random question type." : "Press START when you are ready, then STOP to choose.";
+      dialog.querySelector(".omni-selector-help").textContent = "Press START when you are ready, then STOP to choose.";
       dialog.hidden = false;
-      livePoints = rules.dynamicPoints !== false && !window.__oliviasMovieMemoriesFriendMode && !window.__oliviasMovieMemoriesStudentMode ? rules.points || null : null;
+      livePoints = rules.dynamicPoints !== false && !window.__oliviasMovieMemoriesStudentMode ? rules.points || null : null;
       if (livePoints) {
         scoreSpeeds = window.LeagueListening.shuffleMiniGameItems([.25, .5, .75, 1]);
         scorePhases = window.LeagueListening.shuffleMiniGameItems([0, 1, 2, 3]);
         scoreStartedAt = performance.now();
         cyclePoints(scoreStartedAt);
       }
-      if (window.__oliviasMovieMemoriesFriendMode) start();
       stopButton.focus();
     }
     return { show, cancel };

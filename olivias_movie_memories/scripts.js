@@ -8,10 +8,12 @@ window.LEAGUE_OF_LISTENING_ITEMS = [
 
 {
     id: "6_school_life_hannah",
-    correctOptionQuestions: [{"sentence":"Hannah : OK, kids, listen up! Mrs Brown : Oh, there is a new ___ at our school.","target":"teacher","choices":["teacher","preacher","student","doctor"],"bonus":{"target":"öğretmen","choices":["öğretmen","öğrenci","doktor","mühendis"]}},{"sentence":"Hannah : OK, kids, listen up! Mrs Brown : Oh, there is a new teacher at our ___.","target":"school","choices":["school","pool","house","park"],"bonus":{"target":"okul","choices":["okul","havuz","ev","park"]}}],
+    correctOptionQuestions: [{"sentence":"Hannah : OK, kids, listen up! Mrs Brown : Oh, there is a new ___ at our school.","target":"teacher","choices":["teacher","preacher","student","doctor"],"bonus":{"target":"dikkatle dinleyin","choices":["dikkatle dinleyin","konuşmaya başlayın","sessizce okuyun","ayağa kalkın"],"word":"listen up"}}],
     status: "published",
     priority: "1", 
     videoSrc: "assets/video/6_school_life_hannah.mp4",
+    startframe: "00:00.900",
+    
     title: "Hannah pretends to be a teacher.",
     transcript: "Hannah : OK, kids, /listen up/! Mrs Brown : Oh, there is a new /teacher/ at our school.",
     answerOptions: [
@@ -33,10 +35,12 @@ evidenceEnd: null,
 
   {
     id: "winter_holiday_ava_emma_victoria",
-    correctOptionQuestions: [{"sentence":"Emma : Ava, you're going too ___! Victoria : Ava, slow down! Ava : I'm fine!","target":"fast","choices":["fast","last","slow","high"],"bonus":{"target":"hızlı","choices":["hızlı","yavaş","yüksek","sessiz"]}}],
+    correctOptionQuestions: [{"sentence":"Emma : Ava, you're going too ___! Victoria : Ava, slow down! Ava : I'm fine!","target":"fast","choices":["fast","last","slow","high"],"bonus":{"target":"yavaşla","choices":["yavaşla","hızlan","dur","zıpla"],"word":"slow down"}}],
     status: "published",
     priority: "2",
     videoSrc: "assets/video/winter_holiday_ava_emma_victoria.mp4",
+    startframe: "00:04.985",
+    
     title: "Ava insists she is fine after falling while snowboarding.",
     transcript: "Emma : Ava, you're going /too fast/! Victoria : Ava, /slow down/! Ava : I'm fine! Ava : I'm still fine.",
     answerOptions: [
@@ -58,10 +62,12 @@ evidenceEnd: null,
 
 {
     id: "6_school_life_ella2",
-    correctOptionQuestions: [{"sentence":"Teacher : Who is ___? Ella : Who?","target":"sleeping","choices":["sleeping","sweeping","reading","writing"],"bonus":{"target":"uyuyor","choices":["uyuyor","süpürüyor","okuyor","yazıyor"]}}],
+    correctOptionQuestions: [{"sentence":"Teacher : Who is ___? Ella : Who?","target":"sleeping","choices":["sleeping","sweeping","reading","writing"],"bonus":{"target":"kim","choices":["ne","kim","nerede","ne zaman"],"word":"who"}}],
     status: "published",
     priority: "3",
     videoSrc: "assets/video/6_school_life_ella2.mp4",
+    startframe: "00:00.901",
+    
     title: "Ella wakes up when the teacher asks who is sleeping.",
     transcript: "Teacher : /Who/ is sleeping? Ella : Who?",
     answerOptions: [
@@ -85,10 +91,11 @@ evidenceEnd: "0:07.848",
 
 {
     id: "5_life_in_the_nature_ella_sunny3",
-    correctOptionQuestions: [{"sentence":"Ella : I wonder who it is, Sunny : She is Olivia. Ella : You can ___ now?","target":"read","choices":["read","reed","write","paint"],"bonus":{"target":"okumak","choices":["okumak","yazmak","boyamak","konuşmak"]}}],
+    correctOptionQuestions: [{"sentence":"Ella : I wonder who it is, Sunny : She is Olivia. Ella : You can ___ now?","target":"read","choices":["read","reed","write","paint"],"bonus":{"target":"merak etmek","choices":["hatırlamak","unutmak","merak etmek","anlatmak"],"word":"wonder"}}],
     status: "published",
     priority: "4",
     videoSrc: "assets/video/5_life_in_the_nature_ella_sunny3.mp4",
+    startframe: "00:03.150",
     title: "Ella is surprised that Sunny can read.",
     transcript: "Ella : I wonder who it is, Sunny : She is Olivia. Ella : You /can read/ now?",
     answerOptions: [
@@ -109,11 +116,13 @@ evidenceEnd: "0:07.848",
 
 {
     id: "5_life_in_the_world_emma_sophie",
-    correctOptionQuestions: [{"sentence":"Emma : Mom, can I add some more ___? Sophie : Sure, but just a little.","target":"cheese","choices":["cheese","seas","bread","rice"],"bonus":{"target":"peynir","choices":["peynir","tereyağı","ekmek","pirinç"]}}],
+    correctOptionQuestions: [{"sentence":"Emma : Mom, can I add some more cheese? Sophie : Sure, but ___ .","target":"just a little","choices":["just a little","A lot","Just a few","Very much"],"bonus":{"target":"peynir","choices":["peynir","pizza","süt","un"],"word":"cheese"}}],
     status: "published",
     priority: "5",
     needsRemaster: false,
     videoSrc: "assets/video/5_life_in_the_world_emma_sophie.mp4",
+    startframe: "00:05.400",
+    
     title: "Emma asks Sophie for permission to add cheese.",
     transcript: "Emma : Mom, /can I/ add some more cheese? Sophie : Sure, but /just a little/.",
     answerOptions: [
@@ -133,10 +142,12 @@ evidenceEnd: "0:03.690",
   },
 {
     id: "6_life_in_the_city_mia_lars",
-    correctOptionQuestions: [{"sentence":"Lars : Mia, What are you doing with so many ___? Mia : Hello, sir, I think I'm a bit lost, Where is the library? Lars : It's opposite the hospital, Here, I'll help you.","target":"books","choices":["books","looks","bags","boxes"],"bonus":{"target":"kitaplar","choices":["kitaplar","çantalar","kutular","kalemler"]}},{"sentence":"Lars : Mia! What are you doing with so many books? Mia : Hello, sir, I think I'm a bit lost, Where is the library? Lars : It's opposite the ___, Here, I'll help you.","target":"hospital","choices":["hospital","hostel","market","station"],"bonus":{"target":"hastane","choices":["hastane","otel","market","istasyon"]}}],
+    correctOptionQuestions: [{"sentence":"Mia : Hello, sir, I think I'm a bit lost, Where is the library? Lars : It's ___ the hospital, Here, I'll help you.","target":"opposite","choices":["opposite","near","in front of","next to"],"bonus":{"target":"kütüphane","choices":["kütüphane","hastane","postane","kitapçı"],"word":"library"}}],
     status: "published",
     priority: "6",
     videoSrc: "assets/video/6_life_in_the_city_mia_lars.mp4",
+    startframe: "00:09.625",
+    
     title: "Lars helps Mia find the library.",
     transcript: "Lars : Mia, What are you doing with so many books? Mia : Hello, sir, I think I'm a bit lost, Where is the /library/? Lars : It's /opposite/ the hospital, Here, I'll help you.",
     answerOptions: [
@@ -158,11 +169,14 @@ evidenceEnd: "0:08.907",
 
   {
     id: "6_life_in_the_future_emma_hannah",
-    correctOptionQuestions: [{"sentence":"Hannah : Do you think we will still use ___ in the future?","target":"phones","choices":["phones","bones","books","cars"],"bonus":{"target":"telefonlar","choices":["telefonlar","kemikler","kitaplar","arabalar"]}}],
+    correctOptionQuestions: [{"sentence":"Hannah : Do you think we will still use ___ in the future?","target":"phones","choices":["phones","bones","books","cars"],"bonus":{"target":"gelecek","choices":["gelecek","geçmiş","şu an","fatura"],"word":"future"}}],
     status: "published",
     priority: "7",
     timeline: "future_7",
     videoSrc: "assets/video/6_life_in_the_future_emma_hannah.mp4",
+    startframe: "00:07.901",
+    
+    
     title: "Hannah and Emma predict phone-free holographic communication.",
     transcript: "Hannah : Do you think we will still /use phones/ in the future? Emma : No, I think we /won't/ need phones.",
     answerOptions: [
@@ -184,10 +198,12 @@ evidenceEnd: "0:06.966",
 
 {
     id: "fun_ella_olivia_3",
-    correctOptionQuestions: [{"sentence":"Ella : I think I need a ___.","target":"mirror","choices":["mirror","nearer","camera","comb"],"bonus":{"target":"ayna","choices":["ayna","kamera","tarak","pencere"]}}],
+    correctOptionQuestions: [{"sentence":"Ella : I think I ___ need a mirror.","target":"need","choices":["need","feed","seed","read"],"bonus":{"target":"ayna","choices":["ayna","tarak","makas","saç fırçası"],"word":"mirror"}}],
     status: "published",
-    priority: "8",
+    rating: 7,
+    
     videoSrc: "assets/video/fun_ella_olivia_3.mp4",
+    startframe: "00:00.650",
     title: "Ella changes her mind about needing a mirror.",
     transcript: "Ella : I /don't need/ a mirror. Olivia : Hahaha. Ella : I think I /need/ a mirror.",
     answerOptions: [
@@ -198,7 +214,7 @@ evidenceEnd: "0:06.966",
     correctOptionId: "b",
     explanation: "",
     characterIds: ["ella", "olivia"],
-    grades: [5],
+    grades: [5,6],
     functions: ["expressing_needs", "fun"],
     theme: "personal_life",
     unit: "",
@@ -209,10 +225,12 @@ evidenceEnd: null,
 
  {
     id: "6_life_in_the_future_mia_giulia",
-    correctOptionQuestions: [{"sentence":"Giulia : Which job will you do in the future? Mia : I will be a ___ and use future technology in my classroom.","target":"teacher","choices":["teacher","preacher","doctor","farmer"],"bonus":{"target":"öğretmen","choices":["öğretmen","öğrenci","doktor","mühendis"]}},{"sentence":"Giulia : Which job will you do in the future? Mia : I will be a teacher and use future technology in my ___.","target":"classroom","choices":["classroom","bathroom","office","kitchen"],"bonus":{"target":"sınıf","choices":["sınıf","banyo","ofis","mutfak"]}}],
+    correctOptionQuestions: [{"sentence":"Giulia : Which job will you do in the future? Mia : I will be a teacher and use ___ technology in my classroom.","target":"future","choices":["future","feature","furniture","picture"],"bonus":{"target":"sınıf","choices":["sınıf","okul","öğretmen","ders"],"word":"classroom"}}],
     status: "published",
     priority: "9",
     videoSrc: "assets/video/6_life_in_the_future_mia_giulia.mp4",
+    startframe: "00:07.901",
+    
     title: "Mia predicts she will teach with future technology.",
     transcript: "Giulia : Which job will you do in the future? Mia : I will be a /teacher/ and use /future technology/ in my classroom.",
     answerOptions: [
@@ -236,10 +254,11 @@ truefalseanswer: true,
 
 {
     id: "5_life_in_the_city_hannah_lars",
-    correctOptionQuestions: [{"sentence":"Hannah : This ___ is higher than I expected! Lars : And more dangerous than the last one! Hannah : Whoa!","target":"bridge","choices":["bridge","fridge","tower","river"],"bonus":{"target":"köprü","choices":["köprü","buzdolabı","kule","nehir"]}}],
+    correctOptionQuestions: [{"sentence":"Hannah : This ___ is higher than I expected! Lars : And more dangerous than the last one! Hannah : Whoa!","target":"bridge","choices":["bridge","fridge","tower","river"],"bonus":{"target":"tehlikeli","choices":["güvenli","tehlikeli","rahat","sağlam"],"word":"dangerous"}}],
     status: "published",
     priority: "10",
     videoSrc: "assets/video/5_life_in_the_city_hannah_lars.mp4",
+    startframe: "00:05.651",
     title: "Hannah and Lars compare two bridges.",
     transcript: "Hannah : This bridge is high/er than/ I expected! Lars : And /more/ dangerous /than/ the last one! Hannah : Whoa!",
     answerOptions: [
@@ -260,10 +279,11 @@ truefalseanswer: true,
 
 {
     id: "6_life_in_the_future_ethan_james",
-    correctOptionQuestions: [{"sentence":"James : What do you think you will do in the future? Ethan : I think I will play in a rock ___.","target":"band","choices":["band","hand","team","club"],"bonus":{"target":"müzik grubu","choices":["müzik grubu","takım","kulüp","şarkı"]}},{"sentence":"James : What do you think you will do in the future? Ethan : I think I will play in a ___ band.","target":"rock","choices":["rock","clock","jazz","pop"],"bonus":{"target":"rock müziği","choices":["rock müziği","klasik müzik","caz müziği","pop müziği"]}}],
+    correctOptionQuestions: [{"sentence":"James : What do you think you will do in the ___ ? Ethan : I think I will play in a rock band.","target":"future","choices":["future","feature","furniture","picture"],"bonus":{"target":"rock grubu","choices":["rock grubu","bateri","bando","şarkıcı"],"word":"rock band"}}],
     status: "published",
     priority: "11",
     videoSrc: "assets/video/6_life_in_the_future_ethan_james.mp4",
+    startframe: "00:06.400",
     title: "Ethan predicts that he will play in a rock band.",
     transcript: "James : What do you think you /will/ do in the future? Ethan : I think I /will/ play in a rock band.",
     answerOptions: [
@@ -287,10 +307,11 @@ truefalseanswer: true,
 
 {
     id: "5_classroom_life_ella_sunny2",
-    correctOptionQuestions: [{"sentence":"Ella : Try ___, but try better.","target":"again","choices":["again","regain","today","tomorrow"],"bonus":{"target":"tekrar","choices":["tekrar","bugün","yarın","dün"]}}],
+    correctOptionQuestions: [{"sentence":"Ella : Try again but try ___ .","target":"better","choices":["better","bitter","butter","letter"],"bonus":{"target":"papağan","choices":["papağan","kuş","bağırmak","taklit etmek"],"word":"parrot"}}],
     status: "published",
     priority: "12",
     videoSrc: "assets/video/5_classroom_life_ella_sunny2.mp4",
+    startframe: "00:04.903",
     title: "Ella asks Sunny to improve the attempt.",
     transcript: "Ella : /Try again/, but try /better/.",
     answerOptions: [
@@ -310,10 +331,11 @@ truefalseanswer: true,
   },
  {
     id: "6_classroom_life_chloe_emma",
-    correctOptionQuestions: [{"sentence":"Chloe : You like ___ experiments, don't you? Emma : Yes, especially if they work.","target":"science","choices":["science","silence","music","history"],"bonus":{"target":"fen bilimi","choices":["fen bilimi","sessizlik","müzik","tarih"]}},{"sentence":"Chloe : You like science ___, don't you? Emma : Yes, especially if they work.","target":"experiments","choices":["experiments","experienced","projects","lessons"],"bonus":{"target":"deneyler","choices":["deneyler","projeler","dersler","kitaplar"]}}],
+    correctOptionQuestions: [{"sentence":"Chloe : You like ___ experiments, don't you? Emma : Yes, especially if they work.","target":"science","choices":["science","silence","music","history"],"bonus":{"target":"deney","choices":["deney","deney tüpü","patlama","fen bilgisi"],"word":"experiment"}}],
     status: "published",
     priority: "13",
     videoSrc: "assets/video/6_classroom_life_chloe_emma.mp4",
+    startframe: "00:00.901",
     title: "Emma's science experiment works a little too dramatically.",
     transcript: "Chloe : You like science experiments, /don't you/? Emma : Yes, especially if they work.",
     answerOptions: [
@@ -337,10 +359,11 @@ evidenceEnd: "0:08.095",
 
 {
     id: "6_life_in_the_city_emma_hannah3",
-    correctOptionQuestions: [{"sentence":"Hannah : I love riding roller coasters! Emma : I prefer watching from the ___!","target":"ground","choices":["ground","round","sky","water"],"bonus":{"target":"zemin","choices":["zemin","gökyüzü","su","çatı"]}}],
+    correctOptionQuestions: [{"sentence":"Hannah : I love riding roller coasters! Emma : I ___ watching from the ground !","target":"prefer","choices":["prefer","prepare","refer","present"],"bonus":{"target":"hız treni","choices":["hız treni","lunapark","korku treni","dönme dolap"],"word":"roller coaster"}}],
     status: "published",
     priority: "14",
     videoSrc: "assets/video/6_life_in_the_city_emma_hannah3.mp4",
+    startframe: "00:06.900",
     title: "Hannah and Emma talk about roller coasters.",
     transcript: "Hannah : I /love/ riding roller coasters! Emma : I prefer /watching/ from the ground!",
     answerOptions: [
@@ -364,10 +387,11 @@ truefalseanswer: true,
 
 {
     id: "6_life_in_the_nature_chloe_hannah",
-    correctOptionQuestions: [{"sentence":"Chloe : What did you do last weekend? Hannah : We camped in the ___.","target":"forest","choices":["forest","florist","garden","desert"],"bonus":{"target":"orman","choices":["orman","bahçe","çöl","tarla"]}},{"sentence":"Chloe : What did you do last ___? Hannah : We camped in the forest.","target":"weekend","choices":["weekend","weakened","morning","holiday"],"bonus":{"target":"hafta sonu","choices":["hafta sonu","sabah","tatil","hafta içi"]}}],
+    correctOptionQuestions: [{"sentence":"Chloe : What did you do last weekend? Hannah : We ___ in the forest.","target":"camped","choices":["camped","walked","jammed","came"],"bonus":{"target":"orman","choices":["orman","sahil","ağaç","dağ"],"word":"forest"}}],
     status: "published",
     priority: "15",
     videoSrc: "assets/video/6_life_in_the_nature_chloe_hannah.mp4",
+    startframe: "00:05.401",
     title: "Hannah tells Chloe about camping in the forest.",
     transcript: "Chloe : What did you /do last weekend/? Hannah : We /camped/ in the forest.",
     answerOptions: [
@@ -378,7 +402,7 @@ truefalseanswer: true,
     correctOptionId: "a",
     explanation: "",
     characterIds: ["chloe", "hannah"],
-    grades: [6],
+    grades: [6,7],
     functions: ["simple_past_tense"],
     theme: "life_in_the_nature",
     unit: "life_in_the_nature",
@@ -396,10 +420,11 @@ truefalseanswer: false,
 
  {
     id: "6_life_in_the_nature_emma_hannah",
-    correctOptionQuestions: [{"sentence":"Emma : What did you do last weekend? Hannah : I rode my ___ in the forest.","target":"horse","choices":["horse","house","bike","camel"],"bonus":{"target":"at","choices":["at","ev","bisiklet","deve"]}},{"sentence":"Emma : What did you do last weekend? Hannah : I rode my horse in the ___.","target":"forest","choices":["forest","florist","garden","desert"],"bonus":{"target":"orman","choices":["orman","bahçe","çöl","tarla"]}}],
+    correctOptionQuestions: [{"sentence":"Emma : What did you do last weekend? Hannah : I ___ my horse in the forest.","target":"rode","choices":["rode","drove","road","rope"],"bonus":{"target":"at","choices":["at","ata binmek","eyer","kask"],"word":"horse"}}],
     status: "published",
     priority: "16",
     videoSrc: "assets/video/6_life_in_the_nature_emma_hannah.mp4",
+    startframe: "00:05.401",
     title: "Hannah tells Emma about riding her horse in the forest.",
     transcript: "Emma : What did you do /last weekend/? Hannah : I /rode/ my horse in the forest.",
     answerOptions: [
@@ -410,7 +435,7 @@ truefalseanswer: false,
     correctOptionId: "b",
     explanation: "",
     characterIds: ["emma", "hannah"],
-    grades: [6],
+    grades: [6,7],
     functions: ["simple_past_tense"],
     theme: "life_in_the_nature",
     unit: "life_in_the_nature",
@@ -426,10 +451,11 @@ truefalseanswer: false,
 
 {
     id: "6_life_in_the_world_ella_olivia",
-    correctOptionQuestions: [{"sentence":"Olivia : How was Italy last summer? Ella : Amazing, I sang at a ___ festival. Olivia : Really?","target":"street","choices":["street","sweet","school","music"],"bonus":{"target":"sokak","choices":["sokak","okul","meydan","köprü"]}},{"sentence":"Olivia : How was Italy last summer? Ella : Amazing, I sang at a street ___. Olivia : Really?","target":"festival","choices":["festival","vegetable","concert","party"],"bonus":{"target":"festival","choices":["festival","konser","düğün","toplantı"]}}],
+    correctOptionQuestions: [{"sentence":"Olivia : How was Italy last summer? Ella : Amazing, I sang at a ___ festival. Olivia : Really?","target":"street","choices":["street","sweet","school","music"],"bonus":{"target":"şarkı söyledi","choices":["şarkı söyledi","resim çizdi","dans etti","gitar çaldı"],"word":"sang"}}],
     status: "published",
     priority: "17",
     videoSrc: "assets/video/6_life_in_the_world_ella_olivia.mp4",
+    startframe: "00:11.151",
     title: "Ella tells Olivia about singing at a street festival in Italy.",
     transcript: "Olivia : How was Italy /last summer/? Ella : Amazing, I /sang/ at a street festival. Olivia : Really?",
     answerOptions: [
@@ -440,7 +466,7 @@ truefalseanswer: false,
     correctOptionId: "b",
     explanation: "",
     characterIds: ["ella", "olivia"],
-    grades: [6],
+    grades: [6,7],
     functions: ["simple_past_tense"],
     theme: "life_in_the_world",
     unit: "life_in_the_world",
@@ -455,10 +481,11 @@ truefalseanswer: true,
   },
 {
     id: "fun_hannah_emma",
-    correctOptionQuestions: [{"sentence":"Hannah : I'm from Norway, I never get ___.","target":"cold","choices":["cold","gold","warm","hot"],"bonus":{"target":"soğuk","choices":["soğuk","sıcak","ılık","nemli"]}}],
+    correctOptionQuestions: [{"sentence":"Hannah : I'm from Norway, I never get ___.","target":"cold","choices":["cold","gold","warm","hot"],"bonus":{"target":"asla","choices":["her zaman","asla","bazen","genellikle"],"word":"never"}}],
     status: "published",
     priority: "18",
     videoSrc: "assets/video/fun_hannah_emma.mp4",
+    startframe: "00:01.150",
     title: "Hannah feels a little cold.",
     transcript: "Hannah : I'm from Norway, I /never/ get cold, Well, It's a little cold.",
     answerOptions: [
@@ -482,10 +509,11 @@ truefalseanswer: false,
 
 {
     id: "6_life_in_the_city_ella_olivia7",
-    correctOptionQuestions: [{"sentence":"Ella : Would you like to ___ this one?","target":"sing","choices":["sing","sink","dance","read"],"bonus":{"target":"şarkı söylemek","choices":["şarkı söylemek","dans etmek","okumak","yüzmek"]}}],
+    correctOptionQuestions: [{"sentence":"Ella : Would you like to sing this one? Olivia : I ___ listening to singing.","target":"prefer","choices":["prefer","prepare","refer","present"],"bonus":{"target":"şarkı söylemek","choices":["şarkı söylemek","dinlemek","oynamak","yüzmek"],"word":"sing"}}],
     status: "published",
     priority: "19",
     videoSrc: "assets/video/6_life_in_the_city_ella_olivia7.mp4",
+    startframe: "00:05.901",
     title: "Ella offers to sing a song.",
     transcript: "Ella : Would you like to sing this one? Olivia : I /prefer listening to singing/. Ella : Fine, I'll sing then!",
     answerOptions: [
@@ -496,7 +524,7 @@ truefalseanswer: false,
     correctOptionId: "b",
     explanation: "",
     characterIds: ["ella", "olivia"],
-    grades: [6],
+    grades: [6,7],
     functions: ["expressing_a_preference", "gerunds_and_infinitives"],
     theme: "life_in_the_city",
     unit: "life_in_the_city",
@@ -507,10 +535,11 @@ evidenceEnd: "0:04.525",
 
 {
     id: "5_life_in_the_nature_jack",
-    correctOptionQuestions: [{"sentence":"Jack : The biggest ___ is coming, luckiest catch ever.","target":"fish","choices":["fish","dish","bird","rabbit"],"bonus":{"target":"balık","choices":["balık","tabak","kuş","tavşan"]}},{"sentence":"Jack : The biggest fish is coming, luckiest ___ ever.","target":"catch","choices":["catch","cash","trip","meal"],"bonus":{"target":"yakalama","choices":["yakalama","atış","düşüş","koşu"]}}],
+    correctOptionQuestions: [{"sentence":"Jack : The biggest fish is coming, luckiest ___ever.","target":"catch","choices":["catch","cash","watch","match"],"bonus":{"target":"balık","choices":["balık","bot","yemek","olta"],"word":"fish"}}],
     status: "published",
     priority: "20",
     videoSrc: "assets/video/5_life_in_the_nature_jack.mp4",
+    startframe: "00:00.000",
     title: "Jack sees a huge fish approaching.",
     transcript: "Jack : /The biggest/ fish is coming, /luckiest/ catch ever.",
     answerOptions: [
@@ -532,10 +561,11 @@ truefalseanswer: false,
   },
 {
     id: "fun_lucas",
-    correctOptionQuestions: [{"sentence":"Lucas : Best ___ ever, Watch, Perhaps next time.","target":"shot","choices":["shot","shop","goal","kick"],"bonus":{"target":"atış","choices":["atış","mağaza","kale","tekme"]}},{"sentence":"Lucas : Best shot ever, ___, Perhaps next time.","target":"Watch","choices":["Watch","Wash","Listen","Play"],"bonus":{"target":"izle","choices":["izle","yıka","dinle","bekle"]}}],
+    correctOptionQuestions: [{"sentence":"Lucas : Best shot ever, ___ . Perhaps next time.","target":"watch","choices":["watch","wash","what","witch"],"bonus":{"target":"şut","choices":["şut","kaleci","ıskalamak","top"],"word":"shot"}}],
     status: "published",
     priority: "21",
     videoSrc: "assets/video/fun_lucas.mp4",
+    startframe: "00:02.651",
     title: "Lucas reacts to a missed shot.",
     transcript: "Lucas : Best shot ever, Watch, /Perhaps next time/.",
     answerOptions: [
@@ -559,10 +589,11 @@ truefalseanswer: true,
 
 {
     id: "6_life_in_the_city_ella_olivia5",
-    correctOptionQuestions: [{"sentence":"Olivia : Where did the ___ go? Ella : It's behind the bush. Olivia : Look at the babies!","target":"duck","choices":["duck","luck","cat","bird"],"bonus":{"target":"ördek","choices":["ördek","kedi","kuş","tavuk"]}},{"sentence":"Olivia : Where did the duck go? Ella : It's behind the ___. Olivia : Look at the babies!","target":"bush","choices":["bush","push","tree","bench"],"bonus":{"target":"çalı","choices":["çalı","ağaç","bank","çiçek"]}}],
+    correctOptionQuestions: [{"sentence":"Olivia : Where did the duck go? Ella : It's ___the bush. Olivia : Look at the babies!","target":"behind","choices":["behind","beside","remind","rewind"],"bonus":{"target":"çalılık","choices":["çalılık","ördek","çiçek","ağaç"],"word":"bush"}}],
     status: "published",
     priority: "22",
     videoSrc: "assets/video/6_life_in_the_city_ella_olivia5.mp4",
+    startframe: "00:05.150",
     title: "Ella and Olivia find a duck and her ducklings.",
     transcript: "Olivia : Where did the duck go? Ella : It's /behind/ the bush. Olivia : Look at the babies!",
     answerOptions: [
@@ -573,21 +604,24 @@ truefalseanswer: true,
     correctOptionId: "b",
     explanation: "",
     characterIds: ["ella", "olivia"],
-    grades: [6],
+    grades: [6,7],
     functions: ["fun", "askingaboutlocation", "prepositions_of_place"],
     theme: "life_in_the_city",
     unit: "life_in_the_city",
     evidenceStart: "0:02.670",
 evidenceEnd: "0:07.268",
     evidenceSentence: "Olivia : Where did the duck go? Ella : It's /behind/ the bush. Olivia : Look at the babies!",
+    truefalsequestion: "The ducks are behind the tree.",
+    truefalseanswer: false,
   },
 
 {
     id: "6_life_in_the_world_david_ethan",
-    correctOptionQuestions: [{"sentence":"David : I went to Egypt last summer. Ethan : What did you do there? David : I rode a ___!","target":"camel","choices":["camel","caramel","horse","bike"],"bonus":{"target":"deve","choices":["deve","at","bisiklet","eşek"]}},{"sentence":"David : I went to Egypt last ___. Ethan : What did you do there? David : I rode a camel!","target":"summer","choices":["summer","simmer","winter","spring"],"bonus":{"target":"yaz","choices":["yaz","kış","ilkbahar","sonbahar"]}}],
+    correctOptionQuestions: [{"sentence":"David : I ___ to Egypt last summer. Ethan : What did you do there? David : I rode a camel !","target":"went","choices":["went","want","rode","go"],"bonus":{"target":"deve","choices":["deve","at","çöl","kum"],"word":"camel"}}],
     status: "published",
     priority: "23",
     videoSrc: "assets/video/6_life_in_the_world_david_ethan.mp4",
+    startframe: "00:05.901",
     title: "David tells Ethan about riding a camel in Egypt.",
     transcript: "David : I /went/ to Egypt last summer. Ethan : What /did you do/ there? David : I /rode/ a camel!",
     answerOptions: [
@@ -598,7 +632,7 @@ evidenceEnd: "0:07.268",
     correctOptionId: "b",
     explanation: "",
     characterIds: ["david", "ethan"],
-    grades: [6],
+    grades: [6,7],
     functions: ["simple_past_tense"],
     theme: "life_in_the_world",
     unit: "life_in_the_world",
@@ -612,10 +646,11 @@ truefalseanswer: true,
   },
 {
     id: "6_personal_life_ella_olivia2",
-    correctOptionQuestions: [{"sentence":"Ella : Delete that one quickly! Olivia : No way, It's the funniest ___! Ella : Olivia!","target":"photo","choices":["photo","potato","picture","video"],"bonus":{"target":"fotoğraf","choices":["fotoğraf","video","mektup","harita"]}}],
+    correctOptionQuestions: [{"sentence":"Ella : Delete that one quickly! Olivia : No way, It's the funniest ___ ! Ella : Olivia!","target":"photo","choices":["photo","phone","one","game"],"bonus":{"target":"en komik","choices":["en komik","en korkunç","daha komik","daha korkunç"],"word":"funniest"}}],
     status: "published",
     priority: "24",
     videoSrc: "assets/video/6_personal_life_ella_olivia2.mp4",
+    startframe: "00:01.401",
     title: "Ella wants Olivia to delete a funny photo.",
     transcript: "Ella : /Delete/ that one quickly! Olivia : No way, It's the /funniest/ photo! Ella : Olivia!",
     answerOptions: [
@@ -626,7 +661,7 @@ truefalseanswer: true,
     correctOptionId: "b",
     explanation: "",
     characterIds: ["ella", "olivia"],
-    grades: [6],
+    grades: [6,7],
     functions: ["comparative_and_superlative_adjectives"],
     theme: "personal_life",
     unit: "personal_life",
@@ -641,10 +676,11 @@ truefalseanswer: false,
 
 {
     id: "6_life_in_the_world_lucas_daniel",
-    correctOptionQuestions: [{"sentence":"Lucas : How was Venice? Daniel : Amazing, I rode a ___.","target":"gondola","choices":["gondola","granola","bicycle","taxi"],"bonus":{"target":"gondol","choices":["gondol","bisiklet","taksi","otobüs"]}}],
+    correctOptionQuestions: [{"sentence":"Lucas : How was Venice? Daniel : Amazing, I ___ a gondola.","target":"rode","choices":["rode","ride","road","rope"],"bonus":{"target":"kayık","choices":["kayık","köprü","gezmek","binmek"],"word":"gondola"}}],
     status: "published",
     priority: "25",
     videoSrc: "assets/video/6_life_in_the_world_lucas_daniel.mp4",
+    startframe: "00:05.651",
     title: "Daniel tells Lucas about riding a gondola in Venice.",
     transcript: "Lucas : How was Venice? Daniel : /Amazing/, I /rode/ a gondola.",
     answerOptions: [
@@ -655,7 +691,7 @@ truefalseanswer: false,
     correctOptionId: "a",
     explanation: "",
     characterIds: ["lucas", "daniel"],
-    grades: [6],
+    grades: [6,7],
     functions: ["simple_past_tense"],
     theme: "life_in_the_world",
     unit: "life_in_the_world",
@@ -671,10 +707,11 @@ truefalseanswer: false,
 
    {
     id: "fun_daniel_lucas",
-    correctOptionQuestions: [{"sentence":"Daniel : Watch and learn. Lucas : Wrong ___.","target":"basket","choices":["basket","biscuit","bucket","bottle"],"bonus":{"target":"sepet","choices":["sepet","bisküvi","kova","şişe"]}}],
+    correctOptionQuestions: [{"sentence":"Daniel : Watch and learn Lucas : ___ basket.","target":"wrong","choices":["wrong","strong","long","wrung"],"bonus":{"target":"öğrenmek","choices":["öğrenmek","öğretmek","izlemek","basket atmak"],"word":"learn"}}],
     status: "published",
     priority: "26",
     videoSrc: "assets/video/fun_daniel_lucas.mp4",
+    startframe: "00:03.901",
     title: "Daniel accidentally scores in the rubbish bin.",
     transcript: "Daniel : Watch and learn. Lucas : /Wrong/ basket.",
     answerOptions: [
@@ -685,7 +722,7 @@ truefalseanswer: false,
     correctOptionId: "a",
     explanation: "",
     characterIds: ["daniel", "lucas"],
-    grades: [5],
+    grades: [5,6,7],
     functions: ["fun"],
     theme: "fun",
     unit: "",
@@ -700,10 +737,12 @@ truefalseanswer: true,
 
 {
     id: "5_family_life_chloe_luna",
-    correctOptionQuestions: [{"sentence":"Chloe : Luna, what’re you doing, fine, you play it, I’ll ___.","target":"listen","choices":["listen","glisten","watch","sing"],"bonus":{"target":"dinlemek","choices":["dinlemek","izlemek","şarkı söylemek","okumak"]}}],
+    correctOptionQuestions: [{"sentence":"Chloe : Luna, what’re you doing, fine, you play it, I’ll ___.","target":"listen","choices":["listen","glisten","watch","sing"],"bonus":{"target":"çalmak","choices":["dinlemek","söylemek","yazmak","çalmak"],"word":"play"}}],
     status: "published",
     priority: "27",
     videoSrc: "assets/video/5_family_life_chloe_luna.mp4",
+    startframe: "00:02.900",
+    
     title: "Chloe asks Luna what she is doing.",
     transcript: "Chloe : Luna, /what’re you doing/, fine, you play it, I’ll /listen/.",
     answerOptions: [
@@ -713,22 +752,25 @@ truefalseanswer: true,
     easyDistractor: "Chloe : Luna, ne yapıyorsun, tamam, sen onu bırak, ben oynayacağım.",
     correctOptionId: "a",
     characterIds: ["chloe","luna"],
-    grades: [5],
+    grades: [5,6],
     functions: ["present_progressive","fun"],
     theme: "family_life",
     unit: "family_life",
     evidenceStart: "0:01.451",
     evidenceEnd: "0:03.232",
     evidenceSentence: "Chloe : Luna, /what’re you doing/",
+    truefalsequestion: "Chloe's cat wants to play the piano.",
+    truefalseanswer: true,
   },
 
 {
     id: "school_trip_museum_chloe",
-    correctOptionQuestions: [{"sentence":"Chloe : Where's the ___? Teacher : Go straight ahead, Turn left. Chloe : My left or your left?","target":"exit","choices":["exit","exist","entrance","office"],"bonus":{"target":"çıkış","choices":["çıkış","giriş","ofis","koridor"]}}],
+    correctOptionQuestions: [{"sentence":"Chloe : Where's the ___? Teacher : Go straight ahead, Turn left. Chloe : My left or your left?","target":"exit","choices":["exit","exist","entrance","office"],"bonus":{"target":"sol","choices":["sağ","ileri","geri","sol"],"word":"left"}}],
     status: "published",
     priority: "28",
     needsRemaster: false,
     videoSrc: "assets/video/school_trip_museum_chloe.mp4",
+    startframe: "00:00.900",
     title: "Chloe asks a teacher for directions to the exit.",
     transcript: "Chloe : Where's the exit? Teacher : /Go straight ahead/, /Turn left/. Chloe : My left or your left?",
     answerOptions: [
@@ -738,21 +780,24 @@ truefalseanswer: true,
     easyDistractor: "Chloe : Çıkış nerede? Öğretmen : Sağ dön, Dümdüz git.",
     correctOptionId: "a",
     characterIds: ["chloe"],
-    grades: [5],
+    grades: [5,6],
     functions: ["askingfordirections","givingdirections"],
     theme: "school-trip",
     unit: "",
     evidenceStart: "0:00.000",
 evidenceEnd: "0:06.283",
     evidenceSentence: "Chloe : Where's the exit? Teacher : Go straight ahead, /Turn left/. Chloe : My left or your left?",
+    truefalsequestion: "The exit is at the right corridor.",
+    truefalseanswer: false,
   },
 
 {
     id: "6_life_in_the_city_chloe_ava",
-    correctOptionQuestions: [{"sentence":"Chloe : Ava, look, Is that the lost dog? Ava : Yes, It's _____ the café. Chloe : Let's call the owner!","target":"in front of","choices":["in front of","behind","opposite to","near"],"bonus":{"target":"önünde","choices":["önünde","arkasında","bitişiğinde","karşısında"]}},{"sentence":"Chloe : Ava, look, Is that the lost dog? Ava : Yes, It's in front of the café. Chloe : Let's call the ___!","target":"owner","choices":["owner","honour","teacher","driver"],"bonus":{"target":"sahip","choices":["sahip","öğretmen","sürücü","komşu"]}}],
+    correctOptionQuestions: [{"sentence":"Chloe : Ava, look, Is that the lost dog? Ava : Yes, It's ___ the café. Chloe : Let's call the owner !","target":"in front of","choices":["in front of","behind","next to","opposite to"],"bonus":{"target":"kaybolmuş","choices":["kaybolmuş","yaralanmış","yorulmuş","acıkmış"],"word":"lost"}}],
     status: "published",
     priority: "29",
     videoSrc: "assets/video/6_life_in_the_city_chloe_ava.mp4",
+    startframe: "00:03.151",
     title: "Chloe and Ava find a lost dog.",
     transcript: "Chloe : Ava, look, Is that the lost dog? Ava : Yes, It's /in front of/ the café. Chloe : /Let's call the owner/!",
     answerOptions: [
@@ -763,22 +808,25 @@ evidenceEnd: "0:06.283",
     correctOptionId: "b",
     explanation: "",
     characterIds: ["chloe", "ava"],
-    grades: [6],
+    grades: [6,7],
     functions: ["suggesting", "prepositions_of_place"],
     theme: "life_in_the_city",
     unit: "life_in_the_city",
     evidenceStart: "0:05.545",
 evidenceEnd: "0:07.138",
     evidenceSentence: "Chloe : Ava, look, Is that the lost dog? Ava : Yes, It's /in front of/ the café. Chloe : Let's call the owner!",
+    truefalsequestion: "Chloe and Ava found the lost dog.",
+    truefalseanswer: true,
   },
 
 
 {
     id: "5_life_in_the_world_social_1",
-    correctOptionQuestions: [{"sentence":"Emily : What should we have for ___? Oliver : Let's eat out! Benjamin : Great!","target":"dinner","choices":["dinner","winner","lunch","breakfast"],"bonus":{"target":"akşam yemeği","choices":["akşam yemeği","öğle yemeği","kahvaltı","ara öğün"]}}],
+    correctOptionQuestions: [{"sentence":"Emily : What should we have for dinner? Oliver : Let's ___ out. Benjamin : Great!","target":"eat","choices":["eat","drink","dinner","ate"],"bonus":{"target":"akşam yemeği","choices":["akşam yemeği","öğle yemeği","kahvaltı","pizza yemek"],"word":"dinner"}}],
     status: "published",
     priority: "30",
     videoSrc: "assets/video/5_life_in_the_world_social_1.mp4",
+    startframe: "00:09.901",
     title: "Benjamin's family suggests eating out.",
     transcript: "Emily : What should we have for dinner? Oliver : /Let's eat out/! Benjamin : Great!",
     answerOptions: [
@@ -789,22 +837,25 @@ evidenceEnd: "0:07.138",
     correctOptionId: "b",
     explanation: "",
     characterIds: ["benjamin", "emily", "oliver"],
-    grades: [5],
+    grades: [5,6,7,8],
     functions: ["makingasuggestion", "target_social_language"],
     theme: "life_in_the_world",
     unit: "life_in_the_world",
     evidenceStart: "0:01.584",
 evidenceEnd: "0:02.718",
     evidenceSentence: "Emily : What should we have for dinner? Oliver : /Let's eat out/! Benjamin : Great!",
+    truefalsequestion: "They are eating out.",
+    truefalseanswer: false,
   },
 
 
 {
     id: "5_classroom_life_social_2",
-    correctOptionQuestions: [{"sentence":"Chloe : I was at my cousin's friend's uncle's daughter's ___.","target":"wedding","choices":["wedding","weeding","birthday","meeting"],"bonus":{"target":"düğün","choices":["düğün","doğum günü","toplantı","konser"]}},{"sentence":"Teacher : Chloe, why didn't you come to ___ yesterday?","target":"school","choices":["school","pool","park","hospital"],"bonus":{"target":"okul","choices":["okul","havuz","ev","park"]}}],
+    correctOptionQuestions: [{"sentence":"Chloe : I was at my cousin's friend's uncle's daughter's ___.","target":"wedding","choices":["wedding","weeding","birthday","meeting"],"bonus":{"target":"derse girmemek","choices":["derse geç kalmak","derste konuşmak","derse girmemek","dersi erken bitirmek"],"word":"skip the lesson"}}],
     status: "published",
     priority: "31",
     videoSrc: "assets/video/5_classroom_life_social_2.mp4",
+    startframe: "00:07.901",
     title: "A teacher reminds Chloe not to skip lessons.",
     transcript: "Teacher : Chloe, /why/ didn't you come to school yesterday? Chloe : I was at my cousin's friend's uncle's daughter's wedding. Teacher : /Don't skip the lesson next time/!",
     answerOptions: [
@@ -828,10 +879,11 @@ truefalseanswer: true,
 
 {
     id: "6_life_in_the_city_ava_chloe5",
-    correctOptionQuestions: [{"sentence":"Ava : I enjoy walking in the ___. Chloe : I prefer staying dry!","target":"rain","choices":["rain","train","snow","wind"],"bonus":{"target":"yağmur","choices":["yağmur","kar","rüzgâr","sis"]}},{"sentence":"Ava : I enjoy walking in the rain. Chloe : I prefer staying ___!","target":"dry","choices":["dry","try","wet","warm"],"bonus":{"target":"kuru","choices":["kuru","ıslak","sıcak","soğuk"]}}],
+    correctOptionQuestions: [{"sentence":"Ava : I enjoy walking in the rain. Chloe : I prefer staying ___!","target":"dry","choices":["dry","try","wet","warm"],"bonus":{"target":"yağmur","choices":["yağmur","kar","bulut","sis"],"word":"rain"}}],
     status: "published",
     priority: "32",
     videoSrc: "assets/video/6_life_in_the_city_ava_chloe5.mp4",
+    startframe: "00:02.150",
     title: "Ava and Chloe talk about rain.",
     transcript: "Ava : I /enjoy/ walking in the rain. Chloe : I /prefer/ staying dry!",
     answerOptions: [
@@ -855,10 +907,11 @@ truefalseanswer: true,
 
 {
     id: "fun_ava_buddy",
-    correctOptionQuestions: [{"sentence":"Ava : How am I going to ___ this. Ava : How can you do that?","target":"open","choices":["open","hoping","close","carry"],"bonus":{"target":"açmak","choices":["açmak","kapatmak","taşımak","saklamak"]}}],
+    correctOptionQuestions: [{"sentence":"Ava : ___ am I going to open this. Ava : How can you do that?","target":"How","choices":["How","Why","What","How often"],"bonus":{"target":"açmak","choices":["açmak","kapatmak","kitlemek","oturmak"],"word":"open"}}],
     status: "published",
     priority: "33",
     videoSrc: "assets/video/fun_ava_buddy.mp4",
+    startframe: "00:02.901",
     title: "Ava is surprised by Buddy.",
     transcript: "Ava : /How/ am I going to open this. Ava : /How/ can you do that?",
     answerOptions: [
@@ -868,21 +921,24 @@ truefalseanswer: true,
     easyDistractor: "Ava : Bunu nasıl açacağım. Ava : Bunu ne zaman yapıyorsun?",
     correctOptionId: "b",
     characterIds: ["ava","buddy"],
-    grades: [5],
+    grades: [5,6,7,8],
     functions: ["fun"],
     theme: "personal_life",
     unit: "",
     evidenceStart: "0:00.000",
     evidenceEnd: "0:01.997",
     evidenceSentence: "Ava : How am I going to /open/ this. Ava : /How/ can you do that?",
+    truefalsequestion: "Ava's dog closed the door.",
+    truefalseanswer: false,
   },
 
 {
     id: "5_family_life_social_3",
-    correctOptionQuestions: [{"sentence":"Amina : We make a good ___! Ava : We always get on well as a family! David : Almost always.","target":"team","choices":["team","teen","group","family"],"bonus":{"target":"takım","choices":["takım","aile","okul","oyuncu"]}}],
+    correctOptionQuestions: [{"sentence":"Amina : We make a good team ! Ava : We always ___ as a family. David : Almost always.","target":"get on well","choices":["get on well","get unwell","get on a wall","get along well"],"bonus":{"target":"aile","choices":["aile","akşam yemeği","sofra","köpek"],"word":"family"}}],
     status: "published",
     priority: "34",
     videoSrc: "assets/video/5_family_life_social_3.mp4",
+    startframe: "00:01.401",
     title: "Ava's family talks about working as a team.",
     transcript: "Amina : We make a good team! Ava : /We always get on well as a family/! David : Almost always.",
     answerOptions: [
@@ -893,7 +949,7 @@ truefalseanswer: true,
     correctOptionId: "a",
     explanation: "",
     characterIds: ["ava", "amina", "david_ava"],
-    grades: [5],
+    grades: [5,6,7,8],
     functions: ["target_social_language"],
     theme: "family_life",
     unit: "family_life",
@@ -904,10 +960,11 @@ evidenceEnd: "0:05.682",
 
 {
     id: "6_personal_life_benjamin_ethan",
-    correctOptionQuestions: [{"sentence":"Benjamin : The pirate ___ is scarier than the ghost train. Ethan : Maybe, but the roller coaster is the most exciting.","target":"ship","choices":["ship","sheep","car","boat"],"bonus":{"target":"gemi","choices":["gemi","koyun","araba","uçak"]}},{"sentence":"Benjamin : The pirate ship is scarier than the ghost train. Ethan : Maybe, but the roller coaster is the most _____.","target":"exciting","choices":["exciting","happy","scary","funny"],"bonus":{"target":"heyecanlı","choices":["heyecanlı","sıkıcı","korkunç","eğlenceli"]}}],
+    correctOptionQuestions: [{"sentence":"Benjamin : The pirate ship is scarier than the ghost train. Ethan : Maybe, but the roller coaster is the most _____.","target":"exciting","choices":["exciting","happy","scary","funny"],"bonus":{"target":"daha korkutucu","choices":["daha eğlenceli","daha sessiz","daha güvenli","daha korkutucu"],"word":"scarier"}}],
     status: "published",
     priority: "35",
     videoSrc: "assets/video/6_personal_life_benjamin_ethan.mp4",
+    startframe: "00:08.401",
     title: "Benjamin and Ethan choose the most exciting amusement park ride.",
     transcript: "Benjamin : The pirate ship is /scarier than/ the ghost train. Ethan : Maybe, but the roller coaster is /the most exciting./",
     answerOptions: [
@@ -918,7 +975,7 @@ evidenceEnd: "0:05.682",
     correctOptionId: "a",
     explanation: "",
     characterIds: ["benjamin", "ethan"],
-    grades: [6],
+    grades: [6,7],
     functions: ["comparative_and_superlative_adjectives"],
     theme: "personal_life",
     unit: "personal_life",
@@ -926,14 +983,17 @@ evidenceEnd: "0:05.682",
     evidenceStart: "0:00.000",
 evidenceEnd: "0:05.951",
     evidenceSentence: "Benjamin : The pirate ship is /scarier than/ the ghost train. Ethan : Maybe, but the roller coaster is /the most exciting./",
+    truefalsequestion: "They decided to ride the ghost train.",
+    truefalseanswer: false,
 
   },
 
   {
     id: "5_school_life_ella_olivia3",
-    correctOptionQuestions: [{"sentence":"Olivia : A ___ to the left, no, my left, perfect, perfect.","target":"little","choices":["little","litter","farther","closer"],"bonus":{"target":"biraz","choices":["biraz","çok","tamamen","hiç"]}}],
-    status: "published",
-    priority: "36",
+    correctOptionQuestions: [{"sentence":"Olivia : A ___ to the left, no, my left, perfect, perfect.","target":"little","choices":["little","litter","farther","closer"],"bonus":{"target":"sol","choices":["sağ","yukarı","aşağı","sol"],"word":"left"}}],
+    status: "",
+    rating: 1,
+    
     videoSrc: "assets/video/5_school_life_ella_olivia3.mp4",
     title: "Olivia gives Ella directions.",
     transcript: "Olivia : A little to the /left/, no, my left, perfect, perfect.",
@@ -954,10 +1014,11 @@ evidenceEnd: "0:05.951",
   },
  {
     id: "6_life_in_the_city_mia_zoe2",
-    correctOptionQuestions: [{"sentence":"Zoe : Did you hear that? Mia : There's a ___ inside the box!","target":"kitten","choices":["kitten","kitchen","puppy","cat"],"bonus":{"target":"yavru kedi","choices":["yavru kedi","yavru köpek","tavşan","kuş"]}},{"sentence":"Zoe : Did you hear that? Mia : There's a kitten inside the ___!","target":"box","choices":["box","fox","bag","basket"],"bonus":{"target":"kutu","choices":["kutu","tilki","çanta","sepet"]}}],
+    correctOptionQuestions: [{"sentence":"Zoe : Did you hear that? Mia : There's a kitten ___ the box!","target":"inside","choices":["inside","outside","indoor","outdoor"],"bonus":{"target":"yavru kedi","choices":["yavru kedi","kutu","battaniye","içinde"],"word":"kitten"}}],
     status: "published",
     priority: "37",
     videoSrc: "assets/video/6_life_in_the_city_mia_zoe2.mp4",
+    startframe: "00:03.901",
     title: "Mia and Zoe hear a kitten.",
     transcript: "Zoe : Did you /hear/ that? Mia : There's a kitten /inside/ the box!",
     answerOptions: [
@@ -968,7 +1029,7 @@ evidenceEnd: "0:05.951",
     correctOptionId: "a",
     explanation: "",
     characterIds: ["mia", "zoe"],
-    grades: [6],
+    grades: [6,7],
     functions: ["prepositions_of_place"],
     theme: "life_in_the_city",
     unit: "life_in_the_city",
@@ -980,7 +1041,7 @@ truefalseanswer: false,
   },
 {
     id: "fun_emma_chloe",
-    correctOptionQuestions: [{"sentence":"Emma : ___ until they cool down. Chloe : How long is this going to take?","target":"Wait","choices":["Wait","Weight","Stop","Look"],"bonus":{"target":"bekle","choices":["bekle","dur","bak","koş"]}}],
+    correctOptionQuestions: [{"sentence":"Emma : ___ until they cool down. Chloe : How long is this going to take?","target":"Wait","choices":["Wait","Weight","Stop","Look"],"bonus":{"target":"soğumak","choices":["ısınmak","soğumak","pişmek","erimek"],"word":"cool down"}}],
     status: "published",
     priority: "38",
     videoSrc: "assets/video/fun_emma_chloe.mp4",
@@ -1004,7 +1065,7 @@ evidenceEnd: null,
   },
 {
     id: "6_personal_life_noah_victoria",
-    correctOptionQuestions: [{"sentence":"Noah : Victoria, You've got a bandage on your ___, What happened? Victoria : I've got new VR goggles. Noah : I don't get it.","target":"nose","choices":["nose","knows","arm","leg"],"bonus":{"target":"burun","choices":["burun","kulak","kol","bacak"]}},{"sentence":"Noah : Victoria, You've got a ___ on your nose, What happened? Victoria : I've got new VR goggles. Noah : I don't get it.","target":"bandage","choices":["bandage","baggage","plaster","helmet"],"bonus":{"target":"bandaj","choices":["bandaj","bagaj","kask","gözlük"]}}],
+    correctOptionQuestions: [{"sentence":"Noah : Victoria, You've got a ___ on your nose, What happened? Victoria : I've got new VR goggles. Noah : I don't get it.","target":"bandage","choices":["bandage","baggage","plaster","helmet"],"bonus":{"target":"sanal gerçeklik gözlüğü","choices":["sanal gerçeklik gözlüğü","oyun kumandası","bilgisayar faresi","kulaklık"],"word":"VR goggles"}}],
     status: "published",
     priority: "39",
     videoSrc: "assets/video/6_personal_life_noah_victoria.mp4",
@@ -1058,7 +1119,7 @@ truefalseanswer: false,
   },
 {
     id: "fun_mia_zoe2",
-    correctOptionQuestions: [{"sentence":"Zoe : Mia, do you need help? Mia : Yes, ___. Zoe : Here, I got this.","target":"please","choices":["please","peas","sorry","thanks"],"bonus":{"target":"lütfen","choices":["lütfen","üzgünüm","teşekkürler","merhaba"]}}],
+    correctOptionQuestions: [{"sentence":"Zoe : Mia, do you need help? Mia : Yes, ___. Zoe : Here, I got this.","target":"please","choices":["please","peas","sorry","thanks"],"bonus":{"target":"yardım","choices":["izin","tavsiye","hediye","yardım"],"word":"help"}}],
     status: "published",
     priority: "41",
     videoSrc: "assets/video/fun_mia_zoe2.mp4",
@@ -1085,7 +1146,7 @@ truefalseanswer: true,
 
 {
     id: "6_personal_life_ethan_jack",
-    correctOptionQuestions: [{"sentence":"Ethan : Again! Jack : You lost ___. Ethan : Fine, You're the strongest.","target":"twice","choices":["twice","rice","once","again"],"bonus":{"target":"iki kez","choices":["iki kez","bir kez","üç kez","tekrar"]}}],
+    correctOptionQuestions: [{"sentence":"Ethan : Again! Jack : You lost ___. Ethan : Fine, You're the strongest.","target":"twice","choices":["twice","rice","once","again"],"bonus":{"target":"en güçlü","choices":["en güçlü","en zayıf","en hızlı","en uzun"],"word":"strongest"}}],
     status: "published",
     priority: "42",
     videoSrc: "assets/video/6_personal_life_ethan_jack.mp4",
@@ -1111,7 +1172,7 @@ evidenceEnd: "0:08.096",
   },
 {
     id: "fun_ella",
-    correctOptionQuestions: [{"sentence":"Ella : I am very prepared to learn something new today. Teacher : OK, kids, Today is the ___ day, Hope you are all ready.","target":"exam","choices":["exam","example","sports","music"],"bonus":{"target":"sınav","choices":["sınav","örnek","spor","müzik"]}},{"sentence":"Ella : I am very prepared to ___ something new today. Teacher : OK, kids, Today is the exam day, Hope you are all ready.","target":"learn","choices":["learn","burn","read","write"],"bonus":{"target":"öğrenmek","choices":["öğrenmek","yakmak","okumak","yazmak"]}}],
+    correctOptionQuestions: [{"sentence":"Ella : I am very prepared to learn something new today. Teacher : OK, kids, Today is the ___ day, Hope you are all ready.","target":"exam","choices":["exam","example","sports","music"],"bonus":{"target":"hazır","choices":["şaşkın","hazır","yorgun","isteksiz"],"word":"prepared"}}],
     status: "published",
     priority: "43",
     videoSrc: "assets/video/fun_ella.mp4",
@@ -1137,7 +1198,7 @@ evidenceEnd: "0:08.096",
   },
  {
     id: "6_life_in_the_city_olivia_ella",
-    correctOptionQuestions: [{"sentence":"Olivia : You were asleep during the ___, weren't you? Ella : No, I wasn't!","target":"movie","choices":["movie","moving","lesson","concert"],"bonus":{"target":"film","choices":["film","ders","konser","kitap"]}}],
+    correctOptionQuestions: [{"sentence":"Olivia : You were asleep during the ___, weren't you? Ella : No, I wasn't!","target":"movie","choices":["movie","moving","lesson","concert"],"bonus":{"target":"uykuda","choices":["uyanık","yorgun","uykuda","sıkılmış"],"word":"asleep"}}],
     status: "published",
     priority: "44",
     videoSrc: "assets/video/6_life_in_the_city_olivia_ella.mp4",
@@ -1163,7 +1224,7 @@ truefalseanswer: true,
   },
 {
     id: "5_life_in_the_city_jack_callum",
-    correctOptionQuestions: [{"sentence":"Jack : I can catch a bigger ___ than that. Callum : Then prove it. Jack : I got one!","target":"fish","choices":["fish","dish","bird","rabbit"],"bonus":{"target":"balık","choices":["balık","tabak","kuş","tavşan"]}}],
+    correctOptionQuestions: [{"sentence":"Jack : I can catch a bigger ___ than that. Callum : Then prove it. Jack : I got one!","target":"fish","choices":["fish","dish","bird","rabbit"],"bonus":{"target":"daha büyük","choices":["daha küçük","daha hızlı","daha ağır","daha büyük"],"word":"bigger"}}],
     status: "published",
     priority: "45",
     videoSrc: "assets/video/5_life_in_the_city_jack_callum.mp4",
@@ -1187,7 +1248,7 @@ truefalseanswer: true,
 
 {
   id: "canonical_ella",
-    correctOptionQuestions: [{"sentence":"Ella : I enjoy playing ___ and singing, I'll definitely be a singer when I grow up.","target":"guitar","choices":["guitar","sitar","piano","violin"],"bonus":{"target":"gitar","choices":["gitar","piyano","keman","davul"]}},{"sentence":"Ella : I enjoy playing guitar and singing, I'll definitely be a ___ when I grow up.","target":"singer","choices":["singer","finger","teacher","actor"],"bonus":{"target":"şarkıcı","choices":["şarkıcı","öğretmen","oyuncu","dansçı"]}}],
+    correctOptionQuestions: [{"sentence":"Ella : I enjoy playing guitar and singing, I'll definitely be a ___ when I grow up.","target":"singer","choices":["singer","finger","teacher","actor"],"bonus":{"target":"hoşlanmak","choices":["nefret etmek","özlemek","hoşlanmak","öğrenmek"],"word":"enjoy"}}],
   status: "published",
   priority: "46",
   videoSrc: "assets/video/canonical_ella.mp4",
@@ -1218,7 +1279,7 @@ truefalseanswer: false,
 
 {
   id: "canonical_ava_chloe2",
-    correctOptionQuestions: [{"sentence":"Ava : You really shouldn't throw ___ around. Driver : Really, why not? Ava : Did you like that, That's why.","target":"rubbish","choices":["rubbish","radish","paper","water"],"bonus":{"target":"çöp","choices":["çöp","sebze","yiyecek","su"]}}],
+    correctOptionQuestions: [{"sentence":"Ava : You really shouldn't throw ___ around. Driver : Really, why not? Ava : Did you like that, That's why.","target":"rubbish","choices":["rubbish","radish","paper","water"],"bonus":{"target":"atmak","choices":["toplamak","atmak","saklamak","temizlemek"],"word":"throw"}}],
   status: "published",
   priority: "47",
   videoSrc: "assets/video/canonical_ava_chloe2.mp4",
@@ -1244,10 +1305,12 @@ evidenceEnd: "0:11.478",
 },
 {
   id: "canonical_hannah",
-    correctOptionQuestions: [{"sentence":"Hannah : This might be a bit ___, but I must try it. Hannah : Don't even think of trying this yourself!","target":"challenging","choices":["challenging","changing","easy","boring"],"bonus":{"target":"zorlayıcı","choices":["zorlayıcı","kolay","sıkıcı","değişken"]}}],
+    correctOptionQuestions: [{"sentence":"Hannah : This might be a bit ___, but I must try it. Hannah : Don't even think of trying this yourself!","target":"challenging","choices":["challenging","changing","easy","boring"],"bonus":{"target":"denemek","choices":["vazgeçmek","beklemek","izlemek","denemek"],"word":"try"}}],
   status: "published",
   priority: "48",
   videoSrc: "assets/video/canonical_hannah.mp4",
+  startframe: "00:11.735",
+  
   title: "Hannah takes on a challenging downhill cycling trail.",
   transcript: "Hannah : This might be a bit /challenging/, but I /must/ try it. Hannah : /Don't even think/ of trying this yourself!",
   answerOptions: [
@@ -1271,7 +1334,7 @@ evidenceEnd: null,
 
 {
     id: "heartwarming_ella_charlotte",
-    correctOptionQuestions: [{"sentence":"Ella : Did I really draw that? Charlotte : You did, You were ___.","target":"six","choices":["six","sticks","seven","ten"],"bonus":{"target":"altı","choices":["altı","yedi","on","beş"]}},{"sentence":"Ella : Did I really ___ that? Charlotte : You did, You were six.","target":"draw","choices":["draw","drawer","paint","write"],"bonus":{"target":"çizmek","choices":["çizmek","boyamak","tutmak","yazmak"]}}],
+    correctOptionQuestions: [{"sentence":"Ella : Did I really draw that? Charlotte : You did, You were ___.","target":"six","choices":["six","sticks","seven","ten"],"bonus":{"target":"özel","choices":["sıradan","gereksiz","kusurlu","özel"],"word":"special"}}],
     status: "published",
     priority: "49",
     videoSrc: "assets/video/heartwarming_ella_charlotte.mp4",
@@ -1297,7 +1360,7 @@ truefalseanswer: false,
 
 {
   id: "fun_chloe_elodie",
-    correctOptionQuestions: [{"sentence":"Élodie : Little sis, you still play that ___? Chloe : You taught it to me. Élodie : Why don't we play together?","target":"song","choices":["song","long","tune","game"],"bonus":{"target":"şarkı","choices":["şarkı","oyun","şiir","hikâye"]}}],
+    correctOptionQuestions: [{"sentence":"Élodie : Little sis, you still play that ___? Chloe : You taught it to me. Élodie : Why don't we play together?","target":"song","choices":["song","long","tune","game"],"bonus":{"target":"öğrettin","choices":["öğrettin","unuttun","dinledin","söyledin"],"word":"taught"}}],
   status: "published",
   priority: "50",
   videoSrc: "assets/video/fun_chloe_elodie.mp4",
@@ -1326,7 +1389,7 @@ truefalseanswer: true,
 
 {
   id: "childhood_emma_hannah",
-    correctOptionQuestions: [{"sentence":"Emma : Do you remember this place? Hannah : Of course, this was our hideaway when we were little children. Emma : Yes, we used to play with our ___ in there.","target":"toys","choices":["toys","noise","books","games"],"bonus":{"target":"oyuncaklar","choices":["oyuncaklar","kitaplar","oyunlar","kalemler"]}},{"sentence":"Emma : Do you remember this place? Hannah : Of course, this was our ___ when we were little children. Emma : Yes, we used to play with our toys in there.","target":"hideaway","choices":["hideaway","highway","classroom","garden"],"bonus":{"target":"saklanma yeri","choices":["saklanma yeri","otoyol","sınıf","bahçe"]}}],
+    correctOptionQuestions: [{"sentence":"Emma : Do you remember this place? Hannah : Of course, this was our hideaway when we were little children. Emma : Yes, we used to play with our ___ in there.","target":"toys","choices":["toys","noise","books","games"],"bonus":{"target":"hatırlamak","choices":["unutmak","hatırlamak","aramak","tanışmak"],"word":"remember"}}],
   status: "published",
   timeline: "past_10",
   priority: "51",
@@ -1354,7 +1417,7 @@ evidenceEnd: "0:10.982",
 
 {
   id: "fun_olivia_ella2",
-    correctOptionQuestions: [{"sentence":"Olivia : I'm going to take my photography to the next level. Ella : Well, that's one level ___ the sea.","target":"below","choices":["below","above","behind","beside"],"bonus":{"target":"altında","choices":["altında","üstünde","içinde","yanında"]}},{"sentence":"Olivia : I'm going to take my photography to the next ___.","target":"level","choices":["level","bevel","place","floor"],"bonus":{"target":"seviye","choices":["seviye","deniz","zemin","yer"]}}],
+    correctOptionQuestions: [{"sentence":"Olivia : I'm going to take my photography to the next level. Ella : Well, that's one level ___ the sea.","target":"below","choices":["below","above","behind","beside"],"bonus":{"target":"fotoğrafçılık","choices":["fotoğrafçılık","ressamlık","balıkçılık","aşçılık"],"word":"photography"}}],
   status: "published",
   priority: "52",
   videoSrc: "assets/video/fun_olivia_ella2.mp4",
@@ -2167,6 +2230,7 @@ evidenceEnd: "0:04.781",
     status: "published",
     rating: 8,
     videoSrc: "assets/video/countries_hannah.mp4",
+    startframe: "00:11.401",
     title: "Hannah introduces herself and shares a fact about Norway.",
     transcript: "Hannah : Hi, I'm Hannah, I'm from Norway, In /summer/, the sun doesn't set /for weeks/ in some parts of Norway!",
     answerOptions: [
@@ -4194,6 +4258,7 @@ evidenceEnd: "0:09.579",
   status: "published",
   rating: 8,
   videoSrc: "assets/video/sad_ava.mp4",
+  startframe: "00:01.650",
   title: "Ava learns that the shelter dog has been adopted.",
   transcript: "Ava : Where is he? Shelter worker : A family /adopted/ him this morning. Ava : That's good, I just wish I could've /said goodbye/.",
   answerOptions: [
@@ -4480,6 +4545,7 @@ evidenceEnd: "0:08.414",
   status: "published",
   rating: 8,
   videoSrc: "assets/video/childhood_ava_hannah.mp4",
+  startframe: "00:07.177",
   title: "Hannah remembers Ava's messy childhood hair.",
   transcript: "Hannah : You really /hate messy hair/, don't you? Ava : I like my hair /clean and neat/. Hannah : You've /changed/ a lot since you were seven.",
   answerOptions: [
@@ -4654,6 +4720,7 @@ evidenceEnd: "0:08.329",
   rating: 8,
   timeline: "past",
   videoSrc: "assets/video/childhood_mia_zoe2.mp4",
+  startframe: "00:07.651",
   title: "Young Mia questions Zoe's endless patience for shooting stars.",
   transcript: "Mia : Zoe, /why/ are we sitting here in the /dark/? Zoe : I'm waiting for a shooting star. Mia : What if we don't see one? Zoe : Then we can /try again/ tomorrow.",
   answerOptions: [
@@ -12012,7 +12079,7 @@ evidenceEnd: "0:04.079",
   {
     id: "5_life_in_the_world_ava_amina",
     correctOptionQuestions: [{"sentence":"Ava : Can I ___ one of those?","target":"try","choices":["try","dry","taste","buy"],"bonus":{"target":"denemek","choices":["denemek","kuru","tatmak","satın almak"]}}],
-    status: "published",
+    status: "",
     rating: 6,
     videoSrc: "assets/video/5_life_in_the_world_ava_amina.mp4",
     title: "Ava asks a vendor to try a fruit sample.",
@@ -22968,6 +23035,157 @@ evidenceEnd: "0:04.736",
   
 },
   {
+  id: "stranger_things_mia_zoe",
+  correctOptionQuestions: [{"sentence":"Mia : My horoscope says I'll have a surprise ___ today.\nZoe : Do you really believe in horoscopes?","target":"visitor","choices":["visitor","rabbit","visible","victor"],"bonus":{"target":"burç","choices":["burç","yıldız falı","kahve falı","gazete makalesi"],"word":"horoscope"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/stranger_things_mia_zoe.mp4",
+  title: "The Surprise Visitor",
+  transcript: "Mia : My horoscope says I'll have a /surprise visitor/ today. Zoe : Do you really believe in horoscopes? Mia : Well, sometimes they're right. Zoe : It seems Coco /didn't like your visitor/.",
+  answerOptions: [
+    { id: "a", text: "Mia : Burç yorumum bugün sürpriz bir /ziyaretçim olacağını/ söylüyor. Zoe : Burç yorumlarına gerçekten inanıyor musun? Mia : Şey, bazen doğru çıkıyorlar. Zoe : Görünüşe göre Coco /ziyaretçini sevmedi/." },
+    { id: "b", text: "Mia : Burç yorumum bugün ilginç bir olay yaşayacağımı söylüyor. Zoe : Burç yorumlarına gerçekten inanıyor musun? Mia : Şey, bazen doğru çıkıyorlar. Zoe : Görünüşe göre Coco pek inanmıyor." }
+  ],
+  easyDistractor: "Mia : Gazetede hayvanlarla ilgili ilginç bir haber var. Zoe : Ne hakkında? Mia : Tavşanların en sevdiği yiyecekler hakkında. Zoe : Sanırım Coco en çok havuç seviyor.",
+  correctOptionId: "a",
+  characterIds: ["mia", "zoe", "coco"],
+  grades: [6,7,8],
+  functions: ["simple_future_will_prediction", "asking_about_opinions", "givinginformation", "frequency_adverbs", "expressing_likes_and_dislikes", "simple_past_tense", "possessive_adjective", "use_of_simple_present_tense", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.401",
+  evidenceEnd: "0:12.901",
+
+  evidenceSentence: "Mia : My horoscope says I'll have a /surprise visitor/ today. Zoe : Do you really believe in horoscopes? Mia : Well, sometimes they're right. Zoe : It seems Coco /didn't like your visitor/.",
+  truefalsequestion: "Mia's surprise visitor is a bird.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "childhood_mia_zoe3",
+  correctOptionQuestions: [{"sentence":"Zoe : Mia, a shooting star, quick, make a ___ !","target":"wish","choices":["wish","fish","dish","telescope"],"bonus":{"target":"kayan yıldız","choices":["kayan yıldız","parlak yıldız","meteor yağmuru","uydu"],"word":"shooting star"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/childhood_mia_zoe3.mp4",
+  startframe: "00:00.651",
+  title: "One Wish at a Time",
+  transcript: "Zoe : Mia, a shooting star, quick, /make a wish/! Mia : Can I make two wishes? Zoe : You only get one wish for each shooting star. Mia : Oh, then I'll wait for another one.",
+  answerOptions: [
+    { id: "b", text: "Zoe : Mia, kayan bir yıldız, çabuk, /bir dilek tut/! Mia : İki dilek tutabilir miyim? Zoe : Her kayan yıldız için sadece bir dilek tutabilirsin. Mia : O zaman bir tane daha bekleyeceğim." },
+    { id: "a", text: "Zoe : Mia, kayan bir yıldız, çabuk, teleskopu getir. Mia : Dilek tutabilir miyim? Zoe : Evet dilek tatmalıyız. Mia : O zaman iki dilek tutalım." }
+  ],
+  easyDistractor: "Zoe : Mia, gökyüzüne bak, ay ne kadar büyük! Mia : Ayın fotoğrafını çekebilir miyim? Zoe : Tabii, telefonumu kullanabilirsin. Mia : Tamam, teşekkür ederim.",
+  correctOptionId: "b",
+  characterIds: ["mia", "zoe"],
+  grades: [5, 6, 7, 8],
+  functions: ["expressingsurprise", "imperatives", "giving_commands", "asking_permission", "use_of_modal_can_for_permission", "givinginformation", "expressing_obligations_or_rules", "numbers", "use_of_simple_present_tense", "future_response_ill", "responding_appropriately", "target_social_language"],
+  theme: "childhood",
+  unit: "",
+
+  evidenceStart: "0:01.651",
+  evidenceEnd: "0:05.150",
+
+  evidenceSentence: "Zoe : Mia, a shooting star, quick, /make a wish/! Mia : Can I make two wishes? Zoe : You only get one wish for each shooting star. Mia : Oh, then I'll wait for another one.",
+  truefalsequestion: "Mia and Zoe are watching the stars.",
+  truefalseanswer: true,
+
+  
+    timeline: "past",
+  },
+  {
+  id: "stranger_things_emma_hannah3",
+  correctOptionQuestions: [{"sentence":"Hannah : Storm, can you ___ me your shoe?\nEmma : Why do you want that ?","target":"lend","choices":["lend","land","send","bend"],"bonus":{"target":"at nalı","choices":["at nalı","at eyeri","at yelesi","at kuyruğu"],"word":"horseshoe"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/stranger_things_emma_hannah3.mp4",
+  startframe: "00:08.401",
+  title: "The Lucky Horseshoe",
+  transcript: "Hannah : Storm, can you lend me your /shoe/? Emma : Why do you want that? Hannah : I read a /horseshoe/ brings good luck. Emma : Perhaps you should give him an /apple/.",
+  answerOptions: [
+    { id: "a", text: "Hannah : Storm, bana /nalını/ ödünç verebilir misin? Emma : Onu neden istiyorsun? Hannah : /At nalının/ şans getirdiğini okudum. Emma : Belki ona bir /elma/ vermelisin." },
+    { id: "b", text: "Hannah : Storm, bana eyerini ödünç verebilir misin? Emma : Onu neden istiyorsun? Hannah : At eyerinin şans getirdiğini okudum. Emma : Belki de ona bir havuç vermelisin." }
+  ],
+  easyDistractor: "Hannah : Storm, bugün dışarı çıkmak ister misin? Emma : Onu nereye götüreceksin? Hannah : Bahçede biraz yürümek istiyorum. Emma : Ben de sizinle gelebilirim.",
+  correctOptionId: "a",
+  characterIds: ["emma", "hannah", "storm"],
+  grades: [5, 6, 7, 8],
+  functions: ["makingrequests", "askingforreason", "use_of_wh_questions_why_when", "simple_past_tense", "givinginformation", "makingasuggestion", "suggesting", "possessive_adjective", "use_of_object_pronouns", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:02.401",
+
+  evidenceSentence: "Hannah : Storm, can you lend me your /shoe/? Emma : Why do you want that? Hannah : I read a /horseshoe/ brings good luck. Emma : Perhaps you should give him an /apple/.",
+  truefalsequestion: "Hannah believes a horseshoe brings bad luck.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_daniel_lucas2",
+  correctOptionQuestions: [{"sentence":"ucas : They're my lucky socks, I never ___ when I wear them.","target":"lose","choices":["lose","win","choose","news"],"bonus":{"target":"çorap","choices":["çorap","forma","şort","tişort"],"word":"socks"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/stranger_things_daniel_lucas2.mp4",
+  startframe: "00:00.900",
+  
+  title: "The Lucky Socks",
+  transcript: "Daniel : What is this smell, are you wearing the same socks again? Lucas : They're my /lucky/ socks, I never /lose/ when I wear them. Daniel : When did you last wash them?",
+  answerOptions: [
+    { id: "a", text: "Daniel : Bu koku da ne, yine aynı çorapları mı giyiyorsun? Lucas : Bunlar benim /uğurlu/ çoraplarım, onları giydiğimde asla /kaybetmem/. Daniel : Onları en son ne zaman yıkadın?" },
+    { id: "b", text: "Daniel : Bu koku da ne, yine aynı çorapları mı giyiyorsun? Lucas : Bunlar benim sadık çoraplarım, onları giydiğimde asla düşmem. Daniel : Onları en son ne zaman yıkadın?" }
+  ],
+  easyDistractor: "Daniel : Bugünkü maç için hazır mısın? Lucas : Evet, yeni futbol formamı giyiyorum. Daniel : Formanı nereden aldın?",
+  correctOptionId: "a",
+  characterIds: ["daniel", "lucas"],
+  grades: [5, 6, 7, 8],
+  functions: ["asking_about", "expressingsurprise", "present_progressive", "describing_a_regular_habit", "frequency_adverbs", "conjunctions_when_while", "use_of_simple_present_tense_for_habbits", "simple_past_tense", "use_of_wh_questions_why_when", "use_of_wh_questions_who_what", "possessive_adjective", "use_of_object_pronouns", "givinginformation", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:05.601",
+  evidenceEnd: "0:08.601",
+
+  evidenceSentence: "Daniel : What is this smell, are you wearing the same socks again? Lucas : They're my /lucky/ socks, I never /lose/ when I wear them. Daniel : When did you last wash them?",
+  truefalsequestion: "Lucas thinks his socks are unlucky.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_daniel_lucas3",
+  correctOptionQuestions: [{"sentence":"Lucas : We haven't ___ a single match this season.\nDaniel : Knock on wood!","target":"lost","choices":["lost","last","cost","most"],"bonus":{"target":"tahtaya vurmak","choices":["tahtaya vurmak","tahtaya kalkmak","odun kesmek","odunla dövmek"],"word":"knock on wood"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/stranger_things_daniel_lucas3.mp4",
+  startframe: "00:08.150",
+  title: "Knock on Wood",
+  transcript: "Lucas : We haven't /lost/ a single match this season. Daniel : Knock on wood! Lucas : But there's no wood around here!",
+  answerOptions: [
+    { id: "a", text: "Lucas : Bu sezon tek bir maç bile /kaybetmedik/. Daniel : Tahtaya vur! Lucas : Ama buralarda hiç tahta yok!" },
+    { id: "b", text: "Lucas : Bu sezon tek bir maç bile kazanmadık. Daniel : Tahyata vur! Lucas : Ama buralarda hiç tahta yok!" }
+  ],
+  easyDistractor: "Lucas : Bugünkü maçı kazanacağımızı düşünüyorum. Daniel : Biraz daha antrenman yapalım! Lucas : Ama çok yorgunum!",
+  correctOptionId: "a",
+  characterIds: ["daniel", "lucas"],
+  grades: [6,7,8],
+  functions: ["present_perfect", "givinginformation", "imperatives", "giving_commands", "use_of_there_is_there_are", "countable_uncountable", "givinglocationinformation", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.402",
+  evidenceEnd: "0:02.901",
+
+  evidenceSentence: "Lucas : We haven't /lost/ a single match this season. Daniel : Knock on wood! Lucas : But there's no wood around here!",
+  truefalsequestion: "They lost every match they played.",
+  truefalseanswer: false,
+
+  
+},
+  {
   id: "6_personal_life_daniel_lucas",
   correctOptionQuestions: [{"sentence":"Daniel : You're ___ than me.","target":"braver","choices":["braver","bravery","bravest","scared"],"bonus":{"target":"daha cesur","choices":["daha cesur","cesaret","en cesur","korkmuş"]}}],
   status: "published",
@@ -26612,6 +26830,510 @@ evidenceEnd: "0:04.736",
   
 },
   {
+  id: "stranger_things_ava_chloe",
+  correctOptionQuestions: [{"sentence":"Chloe : Oh no, the mirror is broken, it means seven ___ of bad luck !","target":"years","choices":["years","ears","tears","months"],"bonus":{"target":"ayna","choices":["ayna","fırça","makas","dolap"],"word":"mirror"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_ava_chloe.mp4",
+  title: "Seven Years of Bad Luck",
+  transcript: "Chloe : Oh no, the mirror is broken, it means seven /years/ of bad luck! Ava : Chloe, that is /ridiculous/, you don't really believe in that, do you? Chloe : Well, what if it's true? Ava : Oh come on!",
+  answerOptions: [
+    { id: "a", text: "Chloe : Olamaz, ayna kırıldı, bu yedi /yıl/ boyunca kötü şans demek! Ava : Chloe, bu çok /saçma/, buna gerçekten inanmıyorsun, değil mi? Chloe : Peki, ya doğruysa? Ava : Hadi ama!" },
+    { id: "b", text: "Chloe : Olamaz, ayna kırıldı, bu yedi ay boyunca kötü şans demek! Ava : Chloe, bu çok komik buna gerçekten inanmıyorsun, değil mi? Chloe : Peki, ya doğruysa? Ava : Hadi ama!" }
+  ],
+  easyDistractor: "Chloe : Dışarı çıkmaya hazır mısın? Ava : Evet, ama şemsiyemi bulamıyorum. Chloe : Masanın üzerinde olabilir. Ava : Hadi gidelim!",
+  correctOptionId: "a",
+  characterIds: ["ava", "chloe"],
+  grades: [6,7,8],
+  functions: ["expressingsurprise", "expressing_feelings", "givinginformation", "agree_disagree", "asking_about_opinions", "confirming_information", "tag_questions", "numbers", "use_of_simple_present_tense", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.901",
+  evidenceEnd: "0:08.900",
+
+  evidenceSentence: "Chloe : Oh no, the mirror is broken, it means seven /years/ of bad luck! Ava : Chloe, that is /ridiculous/, you don't really believe in that, do you? Chloe : Well, what if it's true? Ava : Oh come on!",
+  truefalsequestion: "Chloe believes breaking a mirror brings good luck.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_daniel_david",
+  correctOptionQuestions: [{"sentence":"Fortune teller : I can see a ___ and beautiful stranger in your future. \nDaniel : Really, where will I meet her?","target":"tall","choices":["tall","fall","toll","mall"],"bonus":{"target":"yabancı","choices":["yabancı","daha güçlü","tehlike","korucu"],"word":"stranger"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_daniel_david.mp4",
+  title: "The Beautiful Stranger",
+  transcript: "Fortune teller : I can see a /tall/ and /beautiful/ stranger in your future. Daniel : Really, /where/ will I meet her? David : And /when/? David : It seems your beautiful stranger is an Alpaca!",
+  answerOptions: [
+    { id: "b", text: "Falcı : Geleceğinde /uzun boylu/ ve /güzel/ bir yabancı görüyorum. Daniel : Gerçekten mi, onunla /nerede/ tanışacağım? David : Ve /ne zaman/? David : Görünüşe göre senin güzel yabancın bir alpaka!" },
+    { id: "a", text: "Falcı : Geleceğinde zayıf ve çekici bir yabancı görüyorum. Daniel : Gerçekten mi, onunla ne zaman tanışacağım? David : Ve nerede? David : Görünüşe göre senin çekici yabancın bir alpaka!" }
+  ],
+  easyDistractor: "Falcı : Geleceğinde büyük bir ev görüyorum. Daniel : Evin bahçesi var mı? David : Peki kaç odası var? David : Umarım benim için de bir oda vardır!",
+  correctOptionId: "b",
+  characterIds: ["daniel", "david"],
+  grades: [5, 6, 7, 8],
+  functions: ["simple_future_will_prediction", "use_of_modal_can_for_capability_and_ability", "describing_physical_appearance", "givinginformation", "expressingsurprise", "askingaboutlocation", "askinginformationabouttime", "use_of_wh_questions_why_when", "use_of_wh_questions_who_when_what_where", "possessive_adjective", "use_of_object_pronouns", "use_of_simple_present_tense", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:06.402",
+
+  evidenceSentence: "Fortune teller : I can see a /tall/ and /beautiful/ stranger in your future. Daniel : Really, /where/ will I meet her? David : And /when/? David : It seems your beautiful stranger is an Alpaca!",
+  truefalsequestion: "Daniel asks details about the stranger.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "stranger_things_emma_hannah2",
+  correctOptionQuestions: [{"sentence":"Hannah : Oh no, a ___ cat just passed us.\nEmma : So what, do you believe it brings bad luck?","target":"black","choices":["black","brown","white","dark"],"bonus":{"target":"inanmak","choices":["inanmak","ayrılmak","teslim almak","rahatlatmak"]}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_emma_hannah2.mp4",
+  title: "The Lucky Black Cat",
+  transcript: "Hannah : Oh no, a black cat just passed us. Emma : So what, do you believe /it brings bad luck/? Hannah : /Well/, /I hope not/! Emma : It seems it brought us /good luck/!",
+  answerOptions: [
+    { id: "a", text: "Hannah : Olamaz, az önce yanımızdan kara bir kedi geçti. Emma : Ne olmuş yani, onun /uğursuzluk getirdiğine mi inanıyorsun/? Hannah : /Umarım getirmez/! Emma : Görünüşe göre bize /şans getirdi/!" },
+    { id: "b", text: "Hannah : Olamaz, az önce yanımızdan kara bir kedi geçti. Emma : Ne olmuş yani, kedileri sevmez misin? Hannah : Pek sevmem! Emma : Görünüşe göre bize para getirdi!" }
+  ],
+  easyDistractor: "Hannah : Bak, ne güzel bir kedi. Emma : Onu daha önce burada gördün mü? Hannah : Hayır, ilk defa görüyorum. Emma : Belki de burada yaşıyordur.",
+  correctOptionId: "a",
+  characterIds: ["emma", "hannah"],
+  grades: [6,7,8],
+  functions: ["simple_past_tense", "expressingsurprise", "expressing_feelings", "asking_about_opinions", "expressing_hopes", "givinginformation", "use_of_object_pronouns", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:02.651",
+  evidenceEnd: "0:06.901",
+
+  evidenceSentence: "Hannah : Oh no, a black cat just passed us. Emma : So what, do you believe /it brings bad luck/? Hannah : /Well/, /I hope not/! Emma : It seems it brought us /good luck/!",
+  truefalsequestion: "Hannah believes a black cat brings good luck.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_olivia_fiona",
+  correctOptionQuestions: [{"sentence":"Fiona : Look, this shape means I'm going to be ___.","target":"rich","choices":["rich","reach","ridge","witch"],"bonus":{"target":"zengin","choices":["zengin","ulaşmak","sırt","cadı"]}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_olivia_fiona.mp4",
+  title: "The Coffee Fortune",
+  transcript: "Fiona : Look, this shape means I'm going to be /rich/. Olivia : When? Fiona : Very soon, /I hope/. Olivia : Great, can I have a /new camera/? Fiona : Very funny.",
+  answerOptions: [
+    { id: "a", text: "Fiona : Bak, bu şekil /zengin olacağım/ anlamına geliyor. Olivia : Ne zaman? Fiona : /Umarım/ çok yakında. Olivia : Harika, yeni bir /fotoğraf makinesi/ alabilir miyim? Fiona : Çok komik." },
+    { id: "b", text: "Fiona : Bak, bu şekil sayısal lotoyu kazanacağım anlamına geliyor. Olivia : Ne zaman? Fiona : Kesinlikle çok yakında. Olivia : Harika, yeni bir bilgisayar alabilir miyim? Fiona : Çok komik." }
+  ],
+  easyDistractor: "Fiona : Kahvemi çok beğendim. Olivia : Bir fincan daha ister misin? Fiona : Hayır, teşekkür ederim. Olivia : Ben bir dilim kek istiyorum. Fiona : Tabii ki.",
+  correctOptionId: "a",
+  characterIds: ["olivia", "fiona"],
+  grades: [5, 6, 7, 8],
+  functions: ["askinginformationabouttime", "use_of_wh_questions_why_when", "expressing_hopes", "expressingsurprise", "makingrequests", "asking_permission", "use_of_modal_can_for_permission", "givinginformation", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.401",
+  evidenceEnd: "0:09.151",
+
+  evidenceSentence: "Fiona : Look, this shape means I'm going to be /rich/. Olivia : When? Fiona : Very soon, /I hope/. Olivia : Great, can I have a /new camera/? Fiona : Very funny.",
+  truefalsequestion: "Olivia wants a new computer if they get rich.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_daniel_elena",
+  correctOptionQuestions: [{"sentence":"Daniel : What does that mean? \nElena : It means I'm going to receive some ___ .","target":"good news","choices":["good news","bad news","watch news","goodness"],"bonus":{"target":"almak","choices":["almak","inanmak","rahatlatmak","geri getirmek"],"word":"receive"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_daniel_elena.mp4",
+  title: "The Good News",
+  transcript: "Elena : Look, I can see a /bird/ in my coffee cup. Daniel : What does that mean? Elena : It means I'm going to receive some /good/ news. Elena : It's from your teacher, you got zero on your math exam!",
+  answerOptions: [
+    { id: "a", text: "Elena : Bak, kahvemin üstünde bir kuş deseni oluşmuş. Daniel : Bu ne anlama geliyor? Elena : Güzel bir haber alacağım anlamına geliyor. Elena : Öğretmeninden gelmiş, matematik sınavından sıfır almışsın!" },
+    { id: "b", text: "Elena : Bak, kahvemin üstünde bir kedi deseni oluşmuş. Daniel : Bu ne anlama geliyor? Elena : Kötü bir haber alacağım anlamına geliyor. Elena : Öğretmeninden gelmiş, İngilizce sınavından sıfır almışsın!" }
+  ],
+  easyDistractor: "Elena : Kahve fincanımı mutfağa götürebilir misin? Daniel : Tabii, başka bir şey ister misin? Elena : Evet, bir bardak su istiyorum. Elena : Teşekkür ederim, çok yardımseversin.",
+  correctOptionId: "a",
+  characterIds: ["daniel", "elena"],
+  grades: [6,7,8],
+  functions: ["use_of_modal_can_for_capability_and_ability", "asking_about", "givinginformation", "simple_past_tense", "numbers", "possessive_adjective", "use_of_simple_present_tense", "use_of_to_be_present", "use_of_wh_questions_who_what", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:07.150",
+
+  evidenceSentence: "Elena : Look, I can see a /bird/ in my coffee cup. Daniel : What does that mean? Elena : It means I'm going to receive some /good/ news. Elena : It's from your teacher, you got zero on your math exam!",
+  truefalsequestion: "Daniel got a good grade from Maths exam.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_chloe_camille",
+  correctOptionQuestions: [{"sentence":"Camille : I can see a long road, it means I'm going to ___ soon.","target":"travel","choices":["travel","trouble","triple","tremble"],"bonus":{"target":"uzun yol","choices":["uzun yol","uzun burun","uzun boy","uzun hikaye"],"word":"long road"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_chloe_camille.mp4",
+  startframe: "00:00.900",
+  title: "The Long Road",
+  transcript: "Camille : I can see a long road, it means /I'm going to travel soon/. Chloe : Where are you going? Camille : I don't know. Chloe : Maybe to the supermarket, to buy a chocolate for me!",
+  answerOptions: [
+    { id: "b", text: "Camille : Uzun bir yol görebiliyorum, bu /yakında seyahat edeceğim/ anlamına geliyor. Chloe : Nereye gidiyorsun? Camille : Bilmiyorum. Chloe : Belki süpermarkete, bana çikolata almak için!" },
+    { id: "a", text: "Camille : Uzun bir yol görebiliyorum, bu yakında biri bizi ziyaret edecek anlamına geliyor. Chloe : Ne zaman gelecek? Camille : Bilmiyorum. Chloe : Belki bana çikolata getirir!" }
+  ],
+  easyDistractor: "Camille : Dışarıda kar yağıyor. Chloe : Bahçeye çıkabilir miyim? Camille : Evet, ama montunu giymelisin. Chloe : Tamam, bir kardan adam yapacağım!",
+  correctOptionId: "b",
+  characterIds: ["chloe", "camille"],
+  grades: [6,7,8],
+  functions: ["use_of_modal_can_for_capability_and_ability", "givinginformation", "askingaboutlocation", "present_progressive_for_planned_future", "makingasuggestion", "gerunds_and_infinitives", "use_of_object_pronouns", "use_of_simple_present_tense", "use_of_wh_questions_who_when_what_where", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:03.901",
+
+  evidenceSentence: "Camille : I can see a long road, it means /I'm going to travel soon/. Chloe : Where are you going? Camille : I don't know. Chloe : Maybe to the supermarket, to buy a chocolate for me!",
+  truefalsequestion: "Chloe's mom can see a short road in the coffee cup.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_daniel_lucas",
+  correctOptionQuestions: [{"sentence":"Daniel : Yes, I'm going to live for a hundred years! \nLucas : Not if you keep doing ___ things!","target":"dangerous","choices":["dangerous","generous","numerous","glamorous"],"bonus":{"target":"tehlikeli","choices":["tehlikeli","cömert","çok sayıda","göz alıcı"]}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_daniel_lucas.mp4",
+  title: "The Long Life Line",
+  transcript: "Fortune teller : You have a very long life line. Daniel : Yes, I'm going to live for a /hundred/ years! Lucas : Not if you keep doing /dangerous/ things!",
+  answerOptions: [
+    { id: "a", text: "Falcı : Çok uzun bir yaşam çizgin var. Daniel : Evet, /yüz/ yıl yaşayacağım! Lucas : /Tehlikeli/ şeyler yapmaya devam edersen yaşayamazsın!" },
+    { id: "b", text: "Falcı : Çok uzun bir yaşam çizgin var. Daniel : Evet, elli yıl yaşayacağım! Lucas : Saçma sapan şeyler yapmaya devam edersen yaşayamazsın!" }
+  ],
+  easyDistractor: "Falcı : Çok şanslı birisin. Daniel : Yarın güzel bir hediye alacak mıyım? Lucas : Yarın senin doğum günün değil ki!",
+  correctOptionId: "a",
+  characterIds: ["daniel", "lucas"],
+  grades: [5, 6, 7, 8],
+  functions: ["givinginformation", "expressing_feelings", "expressingsurprise", "giving_a_warning", "numbers", "gerunds_and_infinitives", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:04.401",
+  evidenceEnd: "0:09.901",
+
+  evidenceSentence: "Fortune teller : You have a very long life line. Daniel : Yes, I'm going to live for a /hundred/ years! Lucas : Not if you keep doing /dangerous/ things!",
+  truefalsequestion: "Daniel thinks he will live a thousand years.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_benjamin_jack",
+  correctOptionQuestions: [{"sentence":"Jack : Can you really see my ___ in my hand?","target":"future","choices":["future","feature","furniture","picture"],"bonus":{"target":"sınav","choices":["sınav","gelecek","geçmiş","falcı"],"word":"exam"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_benjamin_jack.mp4",
+  title: "Tomorrow's Exam Questions",
+  transcript: "Jack : Can you really see my /future/ in my hand? Fortune teller : Yes, your /future/ is written in these lines. Benjamin : Can you see /tomorrow's/ exam questions?",
+  answerOptions: [
+    { id: "b", text: "Jack : Gerçekten elimde /geleceğimi/ görebiliyor musunuz? Falcı : Evet, /geleceğin/ bu çizgilerde yazılı. Benjamin : Yarınki sınavın /sorularını/ görebiliyor musunuz?" },
+    { id: "a", text: "Jack : Gerçekten elimde geçmişimi görebiliyor musunuz? Falcı : Evet, geçmişin bu çizgilerde yazılı. Benjamin : Geçen haftaki sınavın sonuçlarını görebiliyor musunuz?" }
+  ],
+  easyDistractor: "Jack : Elimdeki bu çizgiler ne anlama geliyor? Falcı : Çok uzun bir hayatın olacak. Benjamin : Benim elime de bakabilir misiniz?",
+  correctOptionId: "b",
+  characterIds: ["benjamin", "jack"],
+  grades: [5, 6, 7, 8],
+  functions: ["use_of_modal_can_for_capability_and_ability", "asking_about", "confirming_information", "givinginformation", "possessive_adjective", "prepositions_of_place", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:08.901",
+
+  evidenceSentence: "Jack : Can you really see my /future/ in my hand? Fortune teller : Yes, your /future/ is written in these lines. Benjamin : Can you see /tomorrow's/ exam questions?",
+  truefalsequestion: "The fortune teller can see Jack's past in his hand.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_ella_olivia",
+  correctOptionQuestions: [{"sentence":"Olivia : Really, ___ person in the world?\nElla : The line is not that long.","target":"Richest","choices":["Richest","Reached","Reddest","Rarest"],"bonus":{"target":"en zengin","choices":["en zengin","ulaşmış","en kırmızı","en nadir"]}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_ella_olivia.mp4",
+  title: "The Longer Life Line",
+  transcript: "Ella : This line says you're going to be very /rich/. Olivia : Really, /richest/ person in the world? Ella : The line is not that long. Ella : What are you doing? Olivia : I'm making the line longer.",
+  answerOptions: [
+    { id: "b", text: "Ella : Bu çizgi çok /zengin/ olacağını söylüyor. Olivia : Gerçekten mi, dünyanın en /zengin/ insanı mı? Ella : Çizgi o kadar uzun değil. Ella : Ne yapıyorsun? Olivia : Çizgiyi uzatıyorum." },
+    { id: "a", text: "Ella : Bu çizgi çok ünlü olacağını söylüyor. Olivia : Gerçekten mi, dünyanın en ünlü insanı mı? Ella : Çizgi o kadar uzun değil. Ella : Ne yapıyorsun? Olivia : Çizgiyi uzatıyorum." }
+  ],
+  easyDistractor: "Ella : Bu kalem senin mi? Olivia : Evet, dün aldım. Ella : Çok güzel bir kalem. Ella : Ne çiziyorsun? Olivia : Bir çiçek çiziyorum.",
+  correctOptionId: "b",
+  characterIds: ["ella", "olivia"],
+  grades: [6,7,8],
+  functions: ["givinginformation", "expressingsurprise", "confirming_information", "superlative_adjectives", "comparatives_of_adjectives", "present_progressive", "use_of_wh_questions_who_what", "use_of_simple_present_tense", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:05.901",
+
+  evidenceSentence: "Ella : This line says you're going to be very /rich/. Olivia : Really, /richest/ person in the world? Ella : The line is not that long. Ella : What are you doing? Olivia : I'm making the line longer.",
+  truefalsequestion: "Ella says Olivia will be the reachest person in the world.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "dreams_emma_hannah",
+  correctOptionQuestions: [{"sentence":"Emma : Did you study? \nHannah : No, but I believe in my ___ .","target":"dreams","choices":["dreams","drums","streams","self"],"bonus":{"target":"sınav","choices":["sınav","ders","tenefüs","yarışma"],"word":"exam"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/dreams_emma_hannah.mp4",
+  startframe: "00:11.151",
+  title: "Believe in Your Dreams",
+  transcript: "Hannah : I got a /hundred/ on my maths exam in my dream. Emma : Did you study? Hannah : No, but I believe in my dreams.",
+  answerOptions: [
+    { id: "b", text: "Hannah : Rüyamda matematik sınavımdan /yüz/ aldım. Emma : Ders çalıştın mı? Hannah : Hayır, ama rüyalarıma inanıyorum." },
+    { id: "a", text: "Hannah : Rüyamda matematik sınavımdan sıfır aldım. Emma : Üzüldün mü? Hannah : Evet, bu yüzden çok çalışacağım." }
+  ],
+  easyDistractor: "Hannah : Matematik ödevimi evde unuttum. Emma : Öğretmenine söyledin mi? Hannah : Hayır, henüz söylemedim.",
+  correctOptionId: "b",
+  characterIds: ["emma", "hannah"],
+  grades: [7,8],
+  functions: ["simple_past_tense", "givinginformation", "asking_about", "asking_about_opinions", "numbers", "possessive_adjective", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "dreams",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:03.650",
+
+  evidenceSentence: "Hannah : I got a /hundred/ on my maths exam in my dream. Emma : Did you study? Hannah : No, but I believe in my dreams.",
+  truefalsequestion: "Hannah got a good grade from Maths exam in her dreams.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "dreams_ava_chloe",
+  correctOptionQuestions: [{"sentence":"Chloe : Ava, in my ___ you gave me a gift.","target":"dream","choices":["dream","drum","stream","birthday"],"bonus":{"target":"hediye","choices":["hediye","çikolata","ödül","umut"],"word":"gift"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/dreams_ava_chloe.mp4",
+  startframe: "00:10.401",
+  title: "Dreams Come True",
+  transcript: "Chloe : Ava, in my dream, /you gave me a gift/. Ava : Not all dreams come true, Chloe. Chloe : Well, you can make this one come true.",
+  answerOptions: [
+    { id: "a", text: "Chloe : Ava, rüyamda /bana bir hediye verdin/. Ava : Her rüya gerçekleşmez, Chloe. Chloe : Ama bu rüyayı sen gerçekleştirebilirsin." },
+    { id: "b", text: "Chloe : Ava, rüyamda sana bir hediye verdim. Ava : Her rüya gerçekleşmez, Chloe. Chloe : Ama bu rüyayı sen gerçekleştirebilirsin." }
+  ],
+  easyDistractor: "Chloe : Ava, bugün benim doğum günüm. Ava : Doğum günün kutlu olsun, Chloe. Chloe : Teşekkür ederim, seni partime bekliyorum.",
+  correctOptionId: "a",
+  characterIds: ["ava", "chloe"],
+  grades: [6,7,8],
+  functions: ["simple_past_tense", "givinginformation", "use_of_simple_present_tense", "use_of_modal_can_for_capability_and_ability", "makingrequests", "possessive_adjective", "use_of_object_pronouns", "responding_appropriately", "target_social_language"],
+  theme: "dreams",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:02.901",
+
+  evidenceSentence: "Chloe : Ava, in my dream, /you gave me a gift/. Ava : Not all dreams come true, Chloe. Chloe : Well, you can make this one come true.",
+  truefalsequestion: "Chloe gave Ava a gift in her dream.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_hannah_zoe",
+  correctOptionQuestions: [{"sentence":"Zoe : Why did you hang a blue bead on your new bike?\nHannah : My mum thinks it protects me from ___ people.","target":"jealous","choices":["jealous","zealous","joyous","generous"],"bonus":{"target":"nazar boncuğu","choices":["nazar boncuğu","bisiklet","kolye","bileklik"],"word":"evil eye bead"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_hannah_zoe.mp4",
+  startframe: "00:08.401",
+  title: "The Evil Eye Bead",
+  transcript: "Zoe : Why did you hang a blue bead on your new bike? Hannah : My mum thinks it protects me from /jealous/ people. Zoe : Well, /I'm a little jealous/! Hannah : Go away, jealous people!",
+  answerOptions: [
+    { id: "a", text: "Zoe : Yeni bisikletine neden mavi bir boncuk astın? Hannah : Annem onun beni /kıskanç/ insanlardan koruduğunu düşünüyor. Zoe : Şey, ben /biraz kıskanıyorum/! Hannah : Defol git kıskanç insan! " },
+    { id: "b", text: "Zoe : Yeni bisikletine neden mavi bir boncuk astın? Hannah : Annem onun beni kötü insanlardan koruduğunu düşünüyor. Zoe : Şey, ben biraz korkuyorum! Hannah : Defol git korkak  insan! " }
+  ],
+  easyDistractor: "Zoe : Yeni bisikletini nereden aldın? Hannah : Annem doğum günümde hediye etti. Zoe : Çok güzel bir bisiklet!",
+  correctOptionId: "a",
+  characterIds: ["hannah", "zoe"],
+  grades: [6,7,8],
+  functions: ["askingforreason", "use_of_wh_questions_why_when", "simple_past_tense", "givinginformation", "expressing_feelings", "describing_personality", "possessive_adjective", "use_of_object_pronouns", "use_of_simple_present_tense", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:05.150",
+
+  evidenceSentence: "Zoe : Why did you hang a blue bead on your new bike? Hannah : My mum thinks it protects me from /jealous/ people. Zoe : Well, /I'm a little jealous/! Hannah : Go away, jealous people!",
+  truefalsequestion: "Hannah mum thinks the evil eye bead protects her from injury.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_ella_olivia3",
+  correctOptionQuestions: [{"sentence":"Ella : Not really, I'm wearing my lucky bracelet.\nOlivia : Can I ___ it for my English exam tomorrow?","target":"borrow","choices":["borrow","burrow","bother","follow"],"bonus":{"target":"bileklik","choices":["bileklik","kolye","küpe","yüzük"],"word":"bracelet"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_ella_olivia3.mp4",
+  startframe: "00:00.150",
+  title: "The Lucky Bracelet",
+  transcript: "Olivia : Are you nervous about the competition? Ella : Not really, I'm wearing my lucky /bracelet/. Olivia : Can I borrow it for my /English/ exam tomorrow? Ella : No way.",
+  answerOptions: [
+    { id: "a", text: "Olivia : Yarışma için heyecanlı mısın? Ella : Pek sayılmaz, uğurlu /bilekliğimi/ takıyorum. Olivia : Yarınki /İngilizce/ sınavım için onu ödünç alabilir miyim? Ella : Asla." },
+    { id: "b", text: "Olivia : Yarışma için heyecanlı mısın? Ella : Pek sayılmaz, uğurlu kolyemi takıyorum. Olivia : Yarınki matematik sınavım için onu ödünç alabilir miyim? Ella : Asla." }
+  ],
+  easyDistractor: "Olivia : Yarışmaya hazır mısın? Ella : Evet, bütün hafta şarkı söyledim. Olivia : Seni sahnede izleyebilir miyim? Ella : Tabii ki.",
+  correctOptionId: "a",
+  characterIds: ["ella", "olivia"],
+  grades: [6,7,8],
+  functions: ["asking_about_condition", "expressing_feelings", "present_progressive", "asking_permission", "use_of_modal_can_for_permission", "makingrequests", "refusing", "possessive_adjective", "use_of_object_pronouns", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:03.900",
+  evidenceEnd: "0:09.400",
+
+  evidenceSentence: "Olivia : Are you nervous about the competition? Ella : Not really, I'm wearing my lucky /bracelet/. Olivia : Can I borrow it for my /English/ exam tomorrow? Ella : No way.",
+  truefalsequestion: "Ella thinks her bracelet will bring her good luck.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "stranger_things_ella_olivia4",
+  correctOptionQuestions: [{"sentence":"Olivia : Don't open that umbrella inside, it brings ___ luck.","target":"bad","choices":["bad","good","great","rain"],"bonus":{"target":"şemsiye","choices":["şemsiye","vanilya","goril","Külkedisi"],"word":"umbrella"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_ella_olivia4.mp4",
+  startframe: "00:05.151",
+  title: "The Unlucky Umbrella",
+  transcript: "Olivia : /Don't open that umbrella inside/, it brings bad luck. Ella : It's just an umbrella. Olivia : Then why is it raining on me? Ella : Sorry!",
+  answerOptions: [
+    { id: "b", text: "Olivia : O şemsiyeyi /içeride açma/, uğursuzluk getirir. Ella : O sadece bir şemsiye. Olivia : O zaman neden üzerime yağmur yağıyor?" },
+    { id: "a", text: "Olivia : O şemsiye bozuk gibi görünüyor. Ella : Deneyelim. Olivia : Çok iyi çalışıyormuş." }
+  ],
+  easyDistractor: "Olivia : Dışarı çıkarken şemsiyeni almayı unutma, yağmur yağıyor. Ella : Şemsiyem nerede? Olivia : Kapının yanında. Ella : Teşekkür ederim!",
+  correctOptionId: "b",
+  characterIds: ["ella", "olivia"],
+  grades: [5, 6, 7, 8],
+  functions: ["giving_a_warning", "imperatives", "expressing_prohibition", "givinginformation", "agree_disagree", "askingforreason", "use_of_wh_questions_why_when", "present_progressive", "use_of_simple_present_tense", "use_of_to_be_present", "use_of_object_pronouns", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:01.901",
+
+  evidenceSentence: "Olivia : /Don't open that umbrella inside/, it brings bad luck. Ella : It's just an umbrella. Olivia : Then why is it raining on me? Ella : Sorry!",
+  truefalsequestion: "Olivia believes opening umbrella indoors brings bad luck.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "stranger_things_hannah_olivia",
+  correctOptionQuestions: [{"sentence":"Olivia : Then horses must be the ___ animals in the world!","target":"luckiest","choices":["luckiest","loveliest","loudest","laziest"],"bonus":{"target":"at nalı","choices":["at nalı","at eyeri","at kuyruğu","ata binmek"],"word":"horseshoe"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_hannah_olivia.mp4",
+  startframe: "00:00.900",
+  title: "The Luckiest Animals",
+  transcript: "Olivia : Why is there a horseshoe above your door? Hannah : My /mom/ believes it brings /good luck/. Olivia : Then horses must be the /luckiest/ animals in the world!",
+  answerOptions: [
+    { id: "b", text: "Olivia : Kapının üzerinde neden bir at nalı var? Hannah : /Annem/ onun /şans/ getirdiğine inanıyor. Olivia : O zaman atlar dünyanın en /şanslı/ hayvanları olmalı!" },
+    { id: "a", text: "Olivia : Kapının üzerinde neden bir at nalı var? Hannah : Babam onun zenginlik getirdiğine inanıyor. Olivia : O zaman atlar dünyanın en zengin hayvanları olmalı!" }
+  ],
+  easyDistractor: "Olivia : Bahçenizde neden bu kadar çok kar var? Hannah : Dün bütün gün kar yağdı. Olivia : O zaman birlikte bir kardan adam yapalım!",
+  correctOptionId: "b",
+  characterIds: ["hannah", "olivia"],
+  grades: [6,7,8],
+  functions: ["askingforreason", "use_of_wh_questions_why_when", "use_of_there_is_there_are", "prepositions_of_place", "givinginformation", "superlative_adjectives", "possessive_adjective", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.651",
+  evidenceEnd: "0:05.650",
+
+  evidenceSentence: "Olivia : Why is there a horseshoe above your door? Hannah : My /mom/ believes it brings /good luck/. Olivia : Then horses must be the /luckiest/ animals in the world!",
+  truefalsequestion: "Hannah's mom thinks horseshoes bring bad luck.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_emma_hannah4",
+  correctOptionQuestions: [{"sentence":"Hannah : No need for that, I'm perfectly ___ .","target":"healthy","choices":["healthy","wealthy","healthier","hearty"],"bonus":{"target":"hasta","choices":["hasta","sağlıklı","aşı olmak","burnu akmak"],"word":"ill"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_emma_hannah4.mp4",
+  startframe: "00:07.150",
+  
+  
+  title: "Perfectly Healthy",
+  transcript: "Hannah : I haven't been ill this /year/. Emma : Quick, knock on wood! Hannah : No need for that, I'm /perfectly healthy/. Emma : Just knock on wood.",
+  answerOptions: [
+    { id: "b", text: "Hannah : Bu /yıl/ hiç hastalanmadım. Emma : Çabuk, tahtaya vur! Hannah : Buna gerek yok, /tamamen sağlıklıyım/. Emma : Sadece tahtaya vur." },
+    { id: "a", text: "Hannah : Bu ay hiç hastalanmadım. Emma : Çabuk, tahtaya vur! Hannah : Buna gerek yok, aşı oldum. Emma : Sadece tahtaya vur." }
+  ],
+  easyDistractor: "Hannah : Bugün kendimi çok yorgun hissediyorum. Emma : Biraz dinlenmelisin! Hannah : Haklısın, eve gitmek istiyorum. Emma : Hadi gidelim.",
+  correctOptionId: "b",
+  characterIds: ["emma", "hannah"],
+  grades: [6,7,8],
+  functions: ["present_perfect", "givinginformation", "giving_a_warning", "imperatives", "giving_commands", "refusing", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:03.650",
+  evidenceEnd: "0:06.151",
+
+  evidenceSentence: "Hannah : I haven't been ill this /year/. Emma : Quick, knock on wood! Hannah : No need for that, I'm /perfectly healthy/. Emma : Just knock on wood.",
+  truefalsequestion: "Hannah hasn't become ill this year.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "stranger_things_ava_zoe",
+  correctOptionQuestions: [{"sentence":"Zoe : Let's throw a coin into the fountain and ___ .","target":"make a wish","choices":["make a wish","make a dish","bake a cookie","make a cake"],"bonus":{"target":"madeni para","choices":["madeni para","kağıt para","cüzdan","çeşme"],"word":"coin"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_ava_zoe.mp4",
+  startframe: "00:11.151",
+  title: "The Wishing Fountain",
+  transcript: "Zoe : Let's throw a coin into the fountain and make a wish. Ava : What are you going to wish for? Zoe : /A lot of money/. Ava : So you can throw more money into fountains?",
+  answerOptions: [
+    { id: "b", text: "Zoe : Çeşmeye bir bozuk para atıp dilek tutalım. Ava : Ne dileyeceksin? Zoe : /Çok para/. Ava : Çeşmelere daha fazla para atabilmek için mi?" },
+    { id: "a", text: "Zoe : Çeşmeye bir bozuk para atıp dilek tutalım. Ava : Ne dileyeceksin? Zoe : Zengin olmayı. Ava : Çeşmeye para atıp durma o zaman zengin olursun." }
+  ],
+  easyDistractor: "Zoe : Hadi parkta biraz yürüyelim. Ava : Nereye gitmek istiyorsun? Zoe : Dondurmacıya. Ava : Bana da bir dondurma alabilir misin?",
+  correctOptionId: "b",
+  characterIds: ["ava", "zoe"],
+  grades: [6,7,8],
+  functions: ["makingasuggestion", "suggesting", "be_going_to_future_tense_for_plans", "use_of_wh_questions_who_what", "expressing_hopes", "countable_uncountable", "use_of_modal_can_for_capability_and_ability", "prepositions_of_place", "asking_about", "confirming_information", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:04.651",
+  evidenceEnd: "0:06.650",
+
+  evidenceSentence: "Zoe : Let's throw a coin into the fountain and make a wish. Ava : What are you going to wish for? Zoe : /A lot of money/. Ava : So you can throw more money into fountains?",
+  truefalsequestion: "Zoe believes throwing money into fountain will make her rich.",
+  truefalseanswer: true,
+
+  
+},
+  {
     id: "5_possesions_noah_part1",
     correctOptionQuestions: [{"sentence":"Noah : I have got a ___ set.","target":"chess","choices":["chess","chest","checkers","cards"],"bonus":{"target":"satranç","choices":["satranç","göğüs","dama","kartlar"]}}],
     status: "",
@@ -27978,6 +28700,160 @@ evidenceEnd: "0:03.739",
   evidenceSentence: "Mia : Do you want to /swap/ books? Zoe : Yes, I've /finished/ this one. Mia : Great, now we both have something new. Zoe : Wait, that photo is /mine/!",
   truefalsequestion: "Zoe wants to borrow Mia's book.",
   truefalseanswer: false,
+
+  
+},
+  
+  {
+  id: "stranger_things_ella_olivia2",
+  correctOptionQuestions: [{"sentence":"Ella : My horoscope says I'll make a new ___ today. \nOlivia : You are not happy with your old friends?","target":"friend","choices":["friend","front","trend","end"],"bonus":{"target":"burç yorumu","choices":["burç yorumu","sosyal medya","şiir kitabı","rehberlik servisi"],"word":"horoscope"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/stranger_things_ella_olivia2.mp4",
+  startframe: "00:03.401",
+  title: "A New Friend",
+  transcript: "Ella : My horoscope says I'll /make a new friend/ today. Olivia : You are not happy with your old friends? Ella : I didn't mean that! Olivia : Ok, give me a /chocolate/ and I'll forgive you.",
+  answerOptions: [
+    { id: "b", text: "Ella : Burç yorumum bugün /yeni bir arkadaş edineceğimi/ söylüyor. Olivia : Eski arkadaşlarından memnun değil misin? Ella : Öyle demek istemedim! Olivia : Tamam, bana bir /çikolata/ ver, seni affedeceğim." },
+    { id: "a", text: "Ella : Burç yorumum yakında okul değiştireceğimi söylüyor. Olivia : Eski okulundan memnun değil misin? Ella : Öyle demek istemedim! Olivia : Tamam, bana bir kurabiye ver, seni affedeceğim." }
+  ],
+  easyDistractor: "Ella : Bugün yeni bir film izlemek istiyorum. Olivia : Birlikte sinemaya gidelim mi? Ella : Harika bir fikir! Olivia : Tamam, biletleri ben alırım.",
+  correctOptionId: "b",
+  characterIds: ["ella", "olivia"],
+  grades: [7,8],
+  functions: ["simple_future_will_prediction", "givinginformation", "asking_about_condition", "expressing_feelings", "simple_past_tense", "makingrequests", "imperatives", "future_response_ill", "possessive_adjective", "use_of_object_pronouns", "use_of_simple_present_tense", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.901",
+  evidenceEnd: "0:06.400",
+
+  evidenceSentence: "Ella : My horoscope says I'll /make a new friend/ today. Olivia : You are not happy with your old friends? Ella : I didn't mean that! Olivia : Ok, give me a /chocolate/ and I'll forgive you.",
+  truefalsequestion: "Ella's horoscope says she will go to another school.",
+  truefalseanswer: false,
+
+  
+},
+  
+  {
+  id: "stranger_things_david_ethan",
+  correctOptionQuestions: [{"sentence":"David : My fortune cookie says a good friend will make me ___ today.","target":"happy","choices":["happy","heavy","happen","hobby"],"bonus":{"target":"fal kurabiyesi","choices":["fal kurabiyesi","falcı","tuzlu kurabiye","kahve falı"],"word":"fortune cookie"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/stranger_things_david_ethan.mp4",
+  startframe: "00:04.401",
+  title: "The Fortune Cookie",
+  transcript: "David : My fortune cookie says a good friend will make me /happy/ today. Ethan : Well, I'm your best friend. David : So, are you paying for lunch?",
+  answerOptions: [
+    { id: "a", text: "David : Fal kurabiyem bugün iyi bir arkadaşımın beni /mutlu/ edeceğini söylüyor. Ethan : Ben senin en iyi arkadaşınım. David : O zaman öğle yemeğinin parasını sen mi ödüyorsun?" },
+    { id: "b", text: "David : Fal kurabiyem bugün iyi bir arkadaşımın beni üzeceğini söylüyor. Ethan : Ben senin en iyi arkadaşınım. David : O zaman beni üzme ve yemeği sen ısmarla." }
+  ],
+  easyDistractor: "David : Çin yemeklerini çok seviyorum. Ethan : Benim en sevdiğim yemek pilav. David : Biraz daha pilav ister misin?",
+  correctOptionId: "a",
+  characterIds: ["david", "ethan"],
+  grades: [7,8],
+  functions: ["simple_future_will_prediction", "givinginformation", "superlative_adjectives", "present_progressive_for_planned_future", "asking_about", "possessive_adjective", "use_of_object_pronouns", "use_of_simple_present_tense", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:03.401",
+  evidenceEnd: "0:07.400",
+
+  evidenceSentence: "David : My fortune cookie says a good friend will make me /happy/ today. Ethan : Well, I'm your best friend. David : So, are you paying for lunch?",
+  truefalsequestion: "David's fortune cookie gives good news.",
+  truefalseanswer: true,
+
+  
+},
+  
+  {
+  id: "stranger_things_ava_chloe2",
+  correctOptionQuestions: [{"sentence":"hloe : I'm looking for a four leaf clover.\nAva : Why? Chloe : Because it brings good ___ .","target":"luck","choices":["luck","lock","look","lack"],"bonus":{"target":"yonca","choices":["yonca","gül","çiçek","böğürtlen"],"word":"clover"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/stranger_things_ava_chloe2.mp4",
+  startframe: "00:00.901",
+  title: "The Four-Leaf Clover",
+  transcript: "Ava : Chloe, you have a /Math/ exam tomorrow, what are you doing here? Chloe : I'm looking for a /four-leaf/ clover. Ava : Why? Chloe : Because it brings good luck. Ava : I think you should just go home and study.",
+  answerOptions: [
+    { id: "a", text: "Ava : Chloe, yarın /matematik/ sınavın var, burada ne yapıyorsun? Chloe : /Dört/ yapraklı bir yonca arıyorum. Ava : Neden? Chloe : Çünkü şans getiriyor. Ava : Bence eve gidip ders çalışmalısın." },
+    { id: "b", text: "Ava : Chloe, yarın Fen sınavın var, burada ne yapıyorsun? Chloe : Üç yapraklı bir yonca arıyorum. Ava : Neden? Chloe : Çünkü şans getiriyor. Ava : Bence eve gidip ders çalışmalısın." }
+  ],
+  easyDistractor: "Ava : Chloe, yarın doğum günün, burada ne yapıyorsun? Chloe : Annem için çiçek topluyorum. Ava : Neden? Chloe : Çünkü annem çiçekleri çok seviyor. Ava : Bence ona bir buket almalısın.",
+  correctOptionId: "a",
+  characterIds: ["ava", "chloe"],
+  grades: [7,8],
+  functions: ["asking_about", "present_progressive", "askingforreason", "use_of_wh_questions_why_when", "use_of_wh_questions_who_what", "givinginformation", "makingasuggestion", "suggesting", "use_of_simple_present_tense", "simple_present_for_future", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:06.651",
+
+  evidenceSentence: "Ava : Chloe, you have a /Math/ exam tomorrow, what are you doing here? Chloe : I'm looking for a /four-leaf/ clover. Ava : Why? Chloe : Because it brings good luck. Ava : I think you should just go home and study.",
+  truefalsequestion: "Chloe is planting a tree.",
+  truefalseanswer: false,
+
+  
+},
+  
+  {
+  id: "stranger_things_mia_zoe2",
+  correctOptionQuestions: [{"sentence":"Zoe : It's an evil eye bead, it ___ you from bad luck.","target":"protects","choices":["protects","projects","predicts","produces"],"bonus":{"target":"nazar boncuğu","choices":["nazar boncuğu","misket","şans boncuğu","kem göz"],"word":"evil eye bead"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/stranger_things_mia_zoe2.mp4",
+  startframe: "00:01.901",
+  
+  title: "The Expensive Evil Eye Bead",
+  transcript: "Mia : Why do you /want to buy/ that? Zoe : It's an evil eye bead, it protects you from /bad luck/. Mia : How much is it? Vendor : /Twenty/ euros. Zoe : What?",
+  answerOptions: [
+    { id: "a", text: "Mia : Onu /neden satın almak istiyorsun/? Zoe : Bu bir nazar boncuğu, seni /uğursuzluktan korur/. Mia : Fiyatı ne kadar? Satıcı : /Yirmi/ avro. Zoe : Ne?" },
+    { id: "b", text: "Mia : Onu ne işe yarıyor? Zoe : Bu bir nazar boncuğu, seni yalancılardan korur. Mia : Fiyatı ne kadar? Satıcı : Otuz avro. Zoe : Ne?" }
+  ],
+  easyDistractor: "Mia : Bu kolyeyi beğendin mi? Zoe : Evet, en sevdiğim renk mavi. Mia : Fiyatı ne kadar? Satıcı : Beş avro. Zoe : Tamam, alıyorum.",
+  correctOptionId: "a",
+  characterIds: ["mia", "zoe"],
+  grades: [6,7,8],
+  functions: ["askingforreason", "use_of_wh_questions_why_when", "asking_for_price", "givinginformation", "numbers", "expressingsurprise", "gerunds_and_infinitives", "use_of_object_pronouns", "use_of_simple_present_tense", "use_of_to_be_present", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.651",
+  evidenceEnd: "0:05.901",
+
+  evidenceSentence: "Mia : Why do you /want to buy/ that? Zoe : It's an evil eye bead, it protects you from /bad luck/. Mia : How much is it? Vendor : /Twenty/ euros. Zoe : What?",
+
+  
+},
+  
+  {
+  id: "stranger_things_david_lucas",
+  correctOptionQuestions: [{"sentence":"David : Why do you wear the same jersey for every match?\nLucas : My team always ___ when I wear it.","target":"wins","choices":["wins","winds","wings","loses"],"bonus":{"target":"forma","choices":["forma","yolculuk","kiraz","erkek ismi"],"word":"jersey"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/stranger_things_david_lucas.mp4",
+  startframe: "00:04.400",
+  title: "The Lucky Jersey",
+  transcript: "David : Why do you wear the same jersey for every match? Lucas : /My team always wins/ when I wear it. David : But they're losing /three-nil/! Lucas : The match is not finished yet.",
+  answerOptions: [
+    { id: "a", text: "David : Neden her maçta aynı formayı giyiyorsun? Lucas : Onu giydiğimde /takımım her zaman kazanır/. David : Ama /üç sıfır/ yeniliyorlar! Lucas : Maç henüz bitmedi." },
+    { id: "b", text: "David : Neden her maçta aynı formayı giyiyorsun? Lucas : Onu giymediğimde takımım hep kaybediyor. David : Ama şimdi de iki sıfır kaybediyorlar. Lucas : Maç henüz bitmedi." }
+  ],
+  easyDistractor: "David : En sevdiğin futbol takımı hangisi? Lucas : Mavi formalı takım. David : En sevdiğin oyuncu bugün oynamıyor! Lucas : Biliyorum, sakatlandı.",
+  correctOptionId: "a",
+  characterIds: ["david", "lucas"],
+  grades: [7,8],
+  functions: ["askingforreason", "use_of_wh_questions_why_when", "describing_a_regular_habit", "frequency_adverbs", "conjunctions_when_while", "use_of_simple_present_tense_for_habbits", "present_progressive", "present_progressive_vs_present_simple", "numbers", "possessive_adjective", "use_of_object_pronouns", "givinginformation", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:04.650",
+  evidenceEnd: "0:09.400",
+
+  evidenceSentence: "David : Why do you wear the same jersey for every match? Lucas : /My team always wins/ when I wear it. David : But they're losing /three-nil/! Lucas : The match is not finished yet.",
+  truefalsequestion: "Lucas thinks his jersey is lucky.",
+  truefalseanswer: true,
 
   
 },

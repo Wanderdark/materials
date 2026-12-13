@@ -53,6 +53,20 @@
     let timers = new Set(), animations = new Set(), cleanups = [], timeoutAction = null, sessionId = 0;
     const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
     const lite = () => document.body.classList.contains("lite-mode");
+    function fitCard() {
+      const card = root.querySelector(".cm-card");
+      const update = () => {
+        card.style.removeProperty("height");
+        const hole = arena.querySelector(".wm-hole");
+        if (hole) arena.style.setProperty("--wm-scale", String(Math.max(.2, Math.min(1, hole.clientWidth / 150, (hole.clientHeight - 18) / 150))));
+        card.style.height = card.getBoundingClientRect().height + "px";
+        card.scrollTop = 0;
+      };
+      update();
+      const observer = new ResizeObserver(update);
+      observer.observe(arena);
+      cleanups.push(() => observer.disconnect());
+    }
     function later(action, delay) {
       const timer = setTimeout(() => { timers.delete(timer); if (active) action(); }, delay);
       timers.add(timer);
@@ -117,7 +131,9 @@
     }
     function resolve(id) {
       const direct = available.find(type => type.id === id && !played?.has(type.id));
-      return { type: direct || available[Math.floor(Math.random() * available.length)], random: !direct };
+      const unplayed = window.__oliviasMovieMemoriesFriendMode ? available.filter(type => !played?.has(type.id)) : available;
+      const choices = unplayed.length ? unplayed : available;
+      return { type: direct || choices[Math.floor(Math.random() * choices.length)], random: !direct };
     }
     function settle() {
       if (!active || !started || settling) return false;
@@ -180,7 +196,7 @@
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     });
-    return { root, arena, status, startButton, show, cancel, start, settle, finish, resolve, label, symbol, animate, later, reduced, lite, speed, randomType,
+    return { root, arena, status, startButton, show, cancel, start, settle, finish, resolve, label, symbol, animate, later, reduced, lite, speed, randomType, fitCard,
       get slots() { return slots; }, get stage() { return stage; }, get active() { return active; }, get started() { return started; }, get settling() { return settling; },
       cleanup(action) { cleanups.push(action); }
     };

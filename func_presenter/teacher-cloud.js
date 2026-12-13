@@ -177,6 +177,24 @@
     };
   }
 
+  function rosterDeletionKey() {
+    const userId = (session || read(SESSION_KEY))?.user?.id;
+    return userId ? `fpTeacherSupabaseRosterDeletionsV1:${userId}` : "";
+  }
+
+  function recordRosterRemovals(classroomId, previousRoster, nextRoster) {
+    const key = rosterDeletionKey();
+    if (!key || !classroomId) return;
+    const remaining = new Set(nextRoster.map(student => student.id));
+    const removed = previousRoster.filter(student => student.id && !remaining.has(student.id));
+    if (!removed.length) return;
+    const pending = read(key) || {};
+    const students = pending[classroomId] ||= {};
+    removed.forEach(student => { students[student.id] = crypto.randomUUID(); });
+    write(key, pending);
+    markPointsDirty();
+  }
+
   async function readCloudClassrooms() {
     const userId = session?.user?.id;
     const rooms = await rest(`classrooms?select=id,name&owner_id=eq.${encodeURIComponent(userId)}&order=name.asc`);
@@ -205,7 +223,7 @@
     const localState = hooks?.getState?.() || {};
     // Point updates are stored locally immediately. Flush them before reading the
     // cloud snapshot so a closed tab cannot lose an unsent score update.
-    if (read(POINTS_DIRTY_KEY)) await pushState(localState);
+    if (read(POINTS_DIRTY_KEY) || Object.keys(read(rosterDeletionKey()) || {}).length) await pushState(localState);
     let classrooms = await readCloudClassrooms();
     if (version !== sessionVersion) return;
     const localRooms = localClassrooms(localState);
@@ -238,6 +256,8 @@
     syncing = true;
     const dirtyMarker = localStorage.getItem(POINTS_DIRTY_KEY);
     const explicitMarker = localStorage.getItem(EXPLICIT_CHANGE_KEY);
+    const deletionKey = rosterDeletionKey();
+    const deletions = read(deletionKey) || {};
     const markersChanged = () => localStorage.getItem(POINTS_DIRTY_KEY) !== dirtyMarker ||
       localStorage.getItem(EXPLICIT_CHANGE_KEY) !== explicitMarker;
     try {
@@ -247,12 +267,20 @@
       const classrooms = allClassrooms.filter((classroom) => classroom.id === activeClassroomId);
       if (!classrooms.length) return false;
       const activeClassroom = classrooms[0];
+      for (const [roomId, students] of Object.entries(deletions)) {
+        for (const studentId of Object.keys(students)) {
+          const filter = `classroom_id=eq.${encodeURIComponent(roomId)}&id=eq.${encodeURIComponent(studentId)}`;
+          await rest(`classroom_students?${filter}`, { method: "DELETE" });
+          const remaining = await rest(`classroom_students?select=id&${filter}`);
+          if (remaining.length) throw new Error("Student removal was not accepted by the cloud. Please check database delete permissions.");
+        }
+      }
       const cloudStudents = await rest(`classroom_students?select=id,name,points,stars,avatar_id,gender,sort_order&classroom_id=eq.${encodeURIComponent(activeClassroom.id)}&order=sort_order.asc`);
       if (markersChanged()) { syncQueued = true; return false; }
       const localTotal = (activeClassroom.roster || []).reduce((sum, student) => sum + (Number(student.points) || 0), 0);
       const cloudTotal = (Array.isArray(cloudStudents) ? cloudStudents : []).reduce((sum, student) => sum + (Number(student.points) || 0), 0);
       const explicitChange = read(EXPLICIT_CHANGE_KEY);
-      if (cloudStudents.length && cloudTotal > localTotal && !explicitChange) {
+      if (cloudStudents.length && cloudTotal > localTotal && !explicitChange && !deletions[activeClassroom.id]) {
         const cloudClassroom = {
           ...activeClassroom,
           roster: cloudStudents.map(localStudent)
@@ -271,7 +299,7 @@
         body: JSON.stringify(classroomRows)
       });
 
-      const studentRows = classrooms.flatMap((classroom) => (classroom.roster || []).map((student, index) => cloudStudent(student, index, classroom.id)));
+      const studentRows = classrooms.flatMap((classroom) => (classroom.roster || []).filter(student => !deletions[classroom.id]?.[student.id]).map((student, index) => cloudStudent(student, index, classroom.id)));
       if (studentRows.length) {
         await rest("classroom_students?on_conflict=id", {
           method: "POST",
@@ -280,6 +308,17 @@
         });
       }
 
+      const pending = read(deletionKey) || {};
+      for (const [roomId, students] of Object.entries(deletions)) {
+        for (const [studentId, marker] of Object.entries(students)) {
+          if (pending[roomId]?.[studentId] === marker) delete pending[roomId][studentId];
+        }
+        if (pending[roomId] && !Object.keys(pending[roomId]).length) delete pending[roomId];
+      }
+      if (deletionKey) {
+        if (Object.keys(pending).length) write(deletionKey, pending);
+        else clear(deletionKey);
+      }
       knownStudentIds = new Set([...knownStudentIds, ...studentRows.map((student) => student.id)]);
       knownClassroomIds.add(classrooms[0].id);
       localStorage.setItem(CLASSROOM_KEY, classrooms[0].id);
@@ -476,6 +515,7 @@
     updatePassword,
     signOut,
     scheduleSync,
+    recordRosterRemovals,
     schedulePointSync,
     syncPointsNow,
     syncNow: () => syncState(hooks?.getState?.()),

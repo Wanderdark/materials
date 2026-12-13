@@ -1,0 +1,16 @@
+#setup-screen .setup-grid>.setup-card{position:relative}
+#setup-screen .setup-grid>.setup-card::after{content:"";position:absolute;top:-1px;left:24px;right:24px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent 35%,#fff4be 45%,#fff 50%,#fff4be 55%,transparent 65%);background-size:250% 100%;background-repeat:no-repeat;opacity:0;pointer-events:none}
+#setup-screen .setup-grid>.setup-card.is-border-shining::after{animation:setupBorderShine 2400ms ease-in-out both}
+@keyframes setupBorderShine{0%{background-position:200% 0;opacity:0}20%,80%{opacity:.95}100%{background-position:-200% 0;opacity:0}}
+body.lite-mode #setup-screen .setup-card::after{display:none}
+@media(prefers-reduced-motion:reduce){#setup-screen .setup-card::after{display:none}}
+#game-screen .game-layout>.player-panel,#game-screen .game-layout>.challenge-stage{position:relative}
+.game-border-spark{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);z-index:2;overflow:visible;pointer-events:none;animation:gameBorderSparkFade 1850ms linear both}
+.game-border-spark path{fill:none;stroke:#fff4be;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:35 1080;animation:gameBorderSparkTravel 1500ms linear both}
+.game-border-spark path.game-border-glow{stroke:#ffdd85;stroke-width:4;opacity:.25}
+.game-border-spark path.game-border-trail{stroke-width:2;stroke-dasharray:160 1080;animation:gameBorderTrailTravel 1680ms linear both}
+@keyframes gameBorderTrailTravel{from{stroke-dashoffset:160}to{stroke-dashoffset:-1000}}
+@keyframes gameBorderSparkTravel{from{stroke-dashoffset:35}to{stroke-dashoffset:-1000}}
+@keyframes gameBorderSparkFade{0%,100%{opacity:0}10%,85%{opacity:.9}}
+body.lite-mode .game-border-spark{display:none}
+@media(prefers-reduced-motion:reduce){.game-border-spark{display:none}}

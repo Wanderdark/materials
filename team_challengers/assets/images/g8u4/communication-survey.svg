@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1000" viewBox="0 0 900 1000" role="img" aria-label="How students keep in touch. Text messages 48%, voice calls 28%, social networks 18%, e-mails 6%.">
+<rect width="900" height="1000" rx="28" fill="#f8fafc"/>
+<g font-family="Arial,sans-serif">
+<text x="450" y="66" text-anchor="middle" font-size="35" font-weight="700" fill="#17253d">HOW STUDENTS KEEP IN TOUCH</text>
+<circle cx="450" cy="330" r="220" fill="none" stroke="#38bdf8" stroke-width="96" stroke-dasharray="663.504368 718.796399" stroke-dashoffset="0.000000" transform="rotate(-90 450 330)"/>
+<circle cx="450" cy="330" r="220" fill="none" stroke="#fb923c" stroke-width="96" stroke-dasharray="387.044215 995.256553" stroke-dashoffset="-663.504368" transform="rotate(-90 450 330)"/>
+<circle cx="450" cy="330" r="220" fill="none" stroke="#a78bfa" stroke-width="96" stroke-dasharray="248.814138 1133.486629" stroke-dashoffset="-1050.548583" transform="rotate(-90 450 330)"/>
+<circle cx="450" cy="330" r="220" fill="none" stroke="#4ade80" stroke-width="96" stroke-dasharray="82.938046 1299.362722" stroke-dashoffset="-1299.362722" transform="rotate(-90 450 330)"/>
+<text x="450" y="322" text-anchor="middle" font-size="64" font-weight="700" fill="#17253d">100</text>
+<text x="450" y="362" text-anchor="middle" font-size="25" font-weight="700" letter-spacing="3" fill="#52627b">STUDENTS</text>
+<rect x="100" y="650" width="28" height="28" rx="6" fill="#38bdf8"/><text x="150" y="674" font-size="33" fill="#24324b">Text messages</text><text x="800" y="674" text-anchor="end" font-size="38" font-weight="700" fill="#17253d">48%</text>
+<rect x="100" y="722" width="28" height="28" rx="6" fill="#fb923c"/><text x="150" y="746" font-size="33" fill="#24324b">Voice calls</text><text x="800" y="746" text-anchor="end" font-size="38" font-weight="700" fill="#17253d">28%</text>
+<rect x="100" y="794" width="28" height="28" rx="6" fill="#a78bfa"/><text x="150" y="818" font-size="33" fill="#24324b">Social networks</text><text x="800" y="818" text-anchor="end" font-size="38" font-weight="700" fill="#17253d">18%</text>
+<rect x="100" y="866" width="28" height="28" rx="6" fill="#4ade80"/><text x="150" y="890" font-size="33" fill="#24324b">E-mails</text><text x="800" y="890" text-anchor="end" font-size="38" font-weight="700" fill="#17253d">6%</text>
+</g>
+</svg>

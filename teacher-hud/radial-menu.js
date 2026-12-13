@@ -236,6 +236,7 @@
     <a data-games href="../word_rivals/index.html" target="_top"><img src="../images/thumbnails/w_rivals_thmb.webp" alt="">Word Rivals</a>
     <a data-games href="../word_tug_of_war/index.html?mode=teacher" target="_top"><img src="../images/thumbnails/tug_of_w_thmb.webp" alt="">Tug of Words</a>
     <a data-games href="../word_master/index.html" target="_top"><img src="../images/thumbnails/w_master_thmb.webp" alt="">Word Master</a>
+    <a data-games href="../team_challengers/index.html" target="_top"><span class="book-icon" aria-hidden="true">⚡</span>Team Challengers</a>
     <a data-games href="../word_crush/gemoria_class.html" target="_top"><img src="../images/thumbnails/w_gemoria_thmb.webp" alt="">Word Gemoria</a>
     <a data-games href="../word_reveal/index.html" target="_top"><img src="../images/thumbnails/w_reveal_thmb.webp" alt="">Word Reveal</a>
     <a data-games href="../song_presenter/index.html" target="_top"><img src="../images/thumbnails/song_presenter.webp" alt="">Song Presenter</a>
@@ -247,7 +248,6 @@
   let launcherOrigin;
   let showingGames = false;
   const arrivals = new Map();
-  let hold = null;
   let outsidePress = false;
   let audio;
   let launching = false;
@@ -350,11 +350,6 @@
       button.setAttribute("aria-label", label);
       button.setAttribute("aria-pressed", String(locked));
     });
-  }
-
-  function cancelHold() {
-    if (hold) clearTimeout(hold.timer);
-    hold = null;
   }
 
   function isBlankArea(target) {
@@ -559,29 +554,44 @@
     });
 
     const roster = document.getElementById("tc-standalone-roster");
-    const delay = roster ? 480 : 700;
+    const triggerKey = "fpTeacherRadialTriggerV1";
+    const readTrigger = () => {
+      try { return localStorage.getItem(triggerKey) === "hold-left" ? "hold-left" : "right-click"; }
+      catch { return "right-click"; }
+    };
+    let triggerMode = readTrigger(), hold = null;
+    const cancelHold = () => { if (hold) clearTimeout(hold.timer); hold = null; };
+    const changeTrigger = value => { triggerMode = value === "hold-left" ? "hold-left" : "right-click"; cancelHold(); };
+    window.addEventListener("teacher-radial-trigger-change", event => changeTrigger(event.detail));
+    window.addEventListener("storage", event => { if (event.key === triggerKey || event.key === null) changeTrigger(readTrigger()); });
+    const canOpenAt = (target, pointerId) => {
+      if (locked || launcher?.open || isGamePlaying()) return false;
+      if (!isBlankArea(target) || target.hasPointerCapture?.(pointerId)) return false;
+      return !roster || target === roster || target === document.body || target === document.documentElement ||
+        (target.parentElement === roster && target.matches(".tc-student-grid, .tc-actions"));
+    };
     document.addEventListener("selectstart", event => {
       if (hold || launcher?.open) event.preventDefault();
     }, true);
+    const handlesContextMenu = event => triggerMode === "right-click" && !event.defaultPrevented && event.button === 2 && canOpenAt(event.target, event.pointerId);
+    window.ClassroomRadial = { ...window.ClassroomRadial, handlesContextMenu };
+    document.addEventListener("contextmenu", event => {
+      if (!handlesContextMenu(event)) return;
+      event.preventDefault();
+      prepareAudio();
+      openLauncher(event.clientX, event.clientY);
+    });
     document.addEventListener("pointerdown", event => {
-      if (locked || hold || launcher?.open || event.defaultPrevented ||
-        event.isPrimary === false || event.pointerType !== "mouse" || event.button !== 0) return;
-      const target = event.target;
-      if (!isBlankArea(target) || target.hasPointerCapture?.(event.pointerId)) return;
-      if (isGamePlaying()) return;
-      if (roster && target !== roster && target !== document.body && target !== document.documentElement &&
-        !(target.parentElement === roster && target.matches(".tc-student-grid, .tc-actions"))) return;
+      if (triggerMode !== "hold-left" || hold || event.defaultPrevented || event.isPrimary === false || event.pointerType !== "mouse" || event.button !== 0 || !canOpenAt(event.target, event.pointerId)) return;
       prepareAudio();
       const { clientX: x, clientY: y, pointerId } = event;
       hold = { x, y, pointerId, timer: setTimeout(() => {
         cancelHold();
-        const currentTarget = document.elementFromPoint(x, y);
-        if (!locked && isBlankArea(currentTarget) && !isGamePlaying() && !target.hasPointerCapture?.(pointerId)) openLauncher(x, y);
-      }, delay) };
+        if (triggerMode === "hold-left" && canOpenAt(document.elementFromPoint(x, y), pointerId)) openLauncher(x, y);
+      }, roster ? 480 : 700) };
     });
     document.addEventListener("pointermove", event => {
-      if (hold?.pointerId === event.pointerId &&
-        (!(event.buttons & 1) || Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 10)) cancelHold();
+      if (hold?.pointerId === event.pointerId && (!(event.buttons & 1) || Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 10)) cancelHold();
     });
     window.addEventListener("pointerup", cancelHold, true);
     window.addEventListener("pointercancel", cancelHold, true);

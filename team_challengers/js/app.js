@@ -16,33 +16,71 @@
   let pendingQuestion = null;
   const lgsQuestions = (window.TEAM_CHALLENGERS_QUESTIONS || []).filter((question) => Number(question.unit) === 1);
   const quizQuestions = window.TEAM_CHALLENGERS_QUIZ_QUESTIONS || [];
-  let questionMode = "lgs";
+  let questionMode = "quiz";
   let allQuestions = lgsQuestions;
   let questionCatalog = TC.buildQuestionCatalog(allQuestions);
-  let curriculumSelection = { grade: null, unit: null };
+  let curriculumSelection = { grade: null, units: [] };
   let pickQuestion = TC.createQuestionPicker([]);
   const wheel = new TC.PointsWheel($("#points-wheel"), $("#spin-wheel-button"), TC.CONFIG.wheelSegments);
   const liteModeStorageKey = "teamChallengersLiteModeV1";
-  const textScaleStorageKey = "teamChallengersQuestionTextScaleV1";
   const wheelEnabledStorageKey = "teamChallengersWheelEnabledV1";
+  const quizWheelEnabledStorageKey = "teamChallengersQuizWheelEnabledV1";
   const curriculumStorageKey = `${TC.friendMode ? "studentFriend:" : ""}teamChallengersCurriculumV1`;
   let wheelEnabled = true;
+  let alternativePointsEnabled = false;
 
   function setWheelEnabled(enabled) {
     wheelEnabled = TC.friendMode || enabled;
     const button = $("#wheel-enabled-switch");
     button.dataset.enabled = String(wheelEnabled); button.setAttribute("aria-checked", String(wheelEnabled));
-    if (!TC.friendMode) { try { localStorage.setItem(wheelEnabledStorageKey, enabled ? "1" : "0"); } catch {} }
+    if (!TC.friendMode) { try { localStorage.setItem(questionMode === "quiz" ? quizWheelEnabledStorageKey : wheelEnabledStorageKey, enabled ? "1" : "0"); } catch {} }
   }
 
   function storedWheelEnabled() {
-    try { return localStorage.getItem(wheelEnabledStorageKey) !== "0"; } catch { return true; }
+    try { return localStorage.getItem(questionMode === "quiz" ? quizWheelEnabledStorageKey : wheelEnabledStorageKey) !== "0"; } catch { return true; }
+  }
+
+  function setAlternateWheel(enabled) {
+    if (!wheel.setAlternate(enabled)) return;
+    const button = $("#alternate-wheel-switch");
+    button.dataset.enabled = String(enabled); button.setAttribute("aria-checked", String(enabled));
+    try { localStorage.setItem("teamChallengersAlternateWheelV1", enabled ? "1" : "0"); } catch {}
+  }
+
+  function storedAlternateWheel() {
+    try { return localStorage.getItem("teamChallengersAlternateWheelV1") !== "0"; } catch { return true; }
+  }
+
+  function setAlternateMusic(enabled) {
+    const button = $("#alternate-music-switch");
+    button.dataset.enabled = String(enabled); button.setAttribute("aria-checked", String(enabled));
+    TC.setAlternateMusic(enabled);
+    try { localStorage.setItem("teamChallengersAlternateMusicV1", enabled ? "1" : "0"); } catch {}
+  }
+
+  function storedAlternateMusic() {
+    try { return localStorage.getItem("teamChallengersAlternateMusicV1") !== "0"; } catch { return true; }
+  }
+
+  function setAlternativePointsWheel(enabled) {
+    if (!wheel.setPointDistribution(enabled)) return;
+    alternativePointsEnabled = Boolean(enabled);
+    const button = $("#alternative-points-wheel-switch");
+    button.dataset.enabled = String(alternativePointsEnabled); button.setAttribute("aria-checked", String(alternativePointsEnabled));
+    try { localStorage.setItem("teamChallengersAlternativePointsWheelV1", enabled ? "1" : "0"); } catch {}
+  }
+
+  function storedAlternativePointsWheel() {
+    try { return localStorage.getItem("teamChallengersAlternativePointsWheelV1") === "1"; } catch { return false; }
   }
 
   function currentQuestionPool() { return questionMode === "quiz" && !questionCatalog.length ? allQuestions : TC.filterQuestions(allQuestions, curriculumSelection); }
 
   function setQuestionMode(mode) {
     questionMode = mode === "quiz" ? "quiz" : "lgs";
+    document.body.dataset.questionMode = questionMode;
+    $("#wheel-enabled-switch").closest(".wheel-setting").hidden = TC.friendMode;
+    setWheelEnabled(storedWheelEnabled());
     allQuestions = questionMode === "quiz" ? quizQuestions : lgsQuestions;
     questionCatalog = TC.buildQuestionCatalog(allQuestions);
     const button = $("#question-mode-switch");
@@ -67,18 +105,17 @@
   }
 
   function setQuestionTextScale(scale) {
-    const safeScale = [100, 150, 200].includes(scale) ? scale : 100;
+    const safeScale = scale === 150 || scale === 200 ? 150 : 100;
     const button = $("#text-scale-button");
-    TC.els.questionZone.dataset.textScale = String(safeScale);
+    TC.els.questionZone.dataset.textScale = "100";
+    document.documentElement.style.zoom = String(safeScale / 100);
+    document.documentElement.style.setProperty("--ui-scale", String(safeScale / 100));
     button.dataset.textScale = String(safeScale);
     button.textContent = `A+ ${safeScale}%`;
-    button.title = `Question text size: ${safeScale}%`;
+    button.title = `Interface size: ${safeScale}%`;
+    button.setAttribute("aria-label", `Change interface size, current ${safeScale}%`);
     button.setAttribute("aria-pressed", String(safeScale !== 100));
-    try { localStorage.setItem(textScaleStorageKey, String(safeScale)); } catch {}
-  }
-
-  function storedQuestionTextScale() {
-    try { return Number(localStorage.getItem(textScaleStorageKey)) || 100; } catch { return 100; }
+    window.dispatchEvent(new Event("resize"));
   }
 
   function stopAnswerTimer() {
@@ -92,9 +129,11 @@
   function startAnswerTimer() {
     if (!state || state.phase !== "answer" || state.answered) return;
     if (answerTimerId) { timerSoundMuted = true; TC.stopTimerSound(); return; }
-    timerSoundMuted = false; answerSecondsLeft = TC.CONFIG.answerTimerSeconds; TC.stopBackgroundMusic(); TC.playTimerSound(); TC.startAnswerTimerView(); TC.updateAnswerTimerView(answerSecondsLeft);
+    timerSoundMuted = false; answerSecondsLeft = state.questionMode === "quiz" ? 20 : TC.CONFIG.answerTimerSeconds;
+    if (state.questionMode !== "quiz") { TC.stopBackgroundMusic(); TC.playTimerSound(); }
+    TC.startAnswerTimerView(); TC.updateAnswerTimerView(answerSecondsLeft);
     answerTimerId = setInterval(() => {
-      answerSecondsLeft -= 1; TC.updateAnswerTimerView(answerSecondsLeft); if (timerSoundMuted && answerSecondsLeft > 0 && answerSecondsLeft <= 5) TC.playTimerCountdownAlert(answerSecondsLeft);
+      answerSecondsLeft -= 1; TC.updateAnswerTimerView(answerSecondsLeft); if ((state.questionMode === "quiz" || timerSoundMuted) && answerSecondsLeft > 0 && answerSecondsLeft <= 5) TC.playTimerCountdownAlert(answerSecondsLeft);
       if (answerSecondsLeft > 0) return;
       stopAnswerTimer(); answerQuestion(-1, true);
     }, 1000);
@@ -135,21 +174,30 @@
   }
 
   function refreshQuestionPool() {
-    if (questionCatalog.length) curriculumSelection = { grade: Number(TC.els.gradeSelect.value), unit: Number(TC.els.unitSelect.value) };
+    if (questionCatalog.length) curriculumSelection = { grade: Number(TC.els.gradeSelect.value), units: [...TC.els.unitSelect.querySelectorAll("input:checked")].map((input) => Number(input.value)) };
     const count = currentQuestionPool().length;
-    TC.els.poolStatus.textContent = questionMode === "quiz" ? (count ? `${count} questions ready in Quiz Mode.` : "No Quiz Mode questions have been added yet.") : count ? `${count} questions ready in this unit.` : "No questions match this selection.";
+    TC.els.poolStatus.textContent = !count && questionCatalog.length && !curriculumSelection.units.length ? "Select at least one unit." : questionMode === "quiz" ? (count ? `${count} questions ready in Quiz Mode.` : "No Quiz Mode questions have been added yet.") : count ? `${count} questions ready in the selected units.` : "No questions match this selection.";
     $("#quiz-pool-status").textContent = TC.els.poolStatus.textContent;
     TC.els.start.disabled = !count;
-    if (count && questionCatalog.length) { try { localStorage.setItem(questionMode === "quiz" ? curriculumStorageKey + ":quiz" : curriculumStorageKey, JSON.stringify(curriculumSelection)); } catch {} }
+    if (questionCatalog.length) { try { localStorage.setItem(questionMode === "quiz" ? curriculumStorageKey + ":quiz" : curriculumStorageKey, JSON.stringify(curriculumSelection)); } catch {} }
   }
 
-  function refreshUnits(preferredUnit) {
+  function refreshUnits(preferredUnits) {
     const grade = questionCatalog.find((item) => item.grade === Number(TC.els.gradeSelect.value));
-    fillSelect(TC.els.unitSelect, grade?.units || [], (item) => item.unit, (item) => {
+    const selected = new Set(Array.isArray(preferredUnits) ? preferredUnits.map(Number) : grade?.units.slice(0, 1).map((item) => item.unit));
+    TC.els.unitSelect.replaceChildren();
+    (grade?.units || []).forEach((item) => {
       const name = item.title || (grade?.grade === 8 ? ({ 1: "FRIENDSHIP", 2: "TEEN LIFE" })[item.unit] : "");
-      return `UNIT ${item.unit}${name ? " - " + name : ""}`;
+      const row = document.createElement("label"); row.className = "unit-option";
+      const label = document.createElement("span"); label.textContent = `UNIT ${item.unit}${name ? " - " + name : ""}`;
+      const input = document.createElement("input"); input.type = "checkbox"; input.value = String(item.unit); input.checked = selected.has(item.unit);
+      row.append(label, input); TC.els.unitSelect.appendChild(row);
     });
-    if (grade?.units.some((item) => item.unit === preferredUnit)) TC.els.unitSelect.value = String(preferredUnit);
+    refreshQuestionPool();
+  }
+
+  function setAllUnits(checked) {
+    TC.els.unitSelect.querySelectorAll("input").forEach((input) => { input.checked = checked; });
     refreshQuestionPool();
   }
 
@@ -160,7 +208,7 @@
     fillSelect(TC.els.gradeSelect, questionCatalog, (item) => item.grade, (item) => `GRADE ${item.grade}`);
     const savedGrade = questionCatalog.find((item) => item.grade === Number(saved?.grade));
     if (savedGrade) TC.els.gradeSelect.value = String(savedGrade.grade);
-    refreshUnits(savedGrade ? Number(saved.unit) : undefined);
+    refreshUnits(savedGrade ? (Array.isArray(saved.units) ? saved.units : [Number(saved.unit)]) : undefined);
   }
 
   function addManualStudent() {
@@ -191,7 +239,9 @@
     const questionPool = currentQuestionPool();
     if (!questionPool.length) { TC.showToast(questionMode === "quiz" ? "No Quiz Mode questions have been added yet." : "Choose a grade and unit with available questions."); return; }
     pickQuestion = TC.createQuestionPicker(questionPool, questionMode === "quiz" ? { ...curriculumSelection, mode: "quiz" } : curriculumSelection);
-    state = TC.createGameState(activeGroups, groupNames.slice(0, groupCount), questionMode === "quiz" ? "classic" : $("#game-mode-select").value, questionMode); finalTransferred = false; finalAwards = []; TC.showScreen("game"); armAutoFullscreen(TC.els.game); prepareTurn();
+    state = TC.createGameState(activeGroups, groupNames.slice(0, groupCount), questionMode === "quiz" ? "classic" : $("#game-mode-select").value, questionMode); finalTransferred = false; finalAwards = [];
+    resetEndConfirmation(); if (questionMode === "quiz") TC.startQuizMusic(); else TC.stopQuizMusic();
+    TC.showScreen("game"); armAutoFullscreen(TC.els.game); prepareTurn();
   }
 
   function proceedToCurriculum() {
@@ -223,18 +273,27 @@
       const review = pickQuestion.peekReview();
       if (review) pendingQuestion = pickQuestion(review.difficulty);
     }
+    if (!wheelEnabled) { openQuestionForWheelValue(state.questionMode === "quiz" ? 100 : 50); return; }
     if (pendingQuestion?.reviewFirst === true) { openQuestionForWheelValue(50); return; }
-    if (!wheelEnabled) { openQuestionForWheelValue(50); return; }
     TC.renderGame(state); TC.showWheel(); wheel.reset();
   }
 
-  async function spinWheel(power) {
+  async function spinWheel(power, jokerRespin = false) {
     if (!state || state.phase !== "spin" || wheel.spinning) return;
+    const spinningState = state;
+    if (state.questionMode === "quiz") TC.duckQuizMusic();
     TC.startWheelTicks(TC.CONFIG.wheelSpinMs);
     const value = await wheel.spin(power);
     TC.stopWheelTicks();
-    if (!value || state.phase !== "spin") return;
-    if (value === 100) { TC.playFeedbackSound("cheer"); TC.launchJackpotConfetti(); }
+    if (!value || state !== spinningState || state.phase !== "spin") return;
+    if (wheelEnabled && value === 100) { TC.playFeedbackSound("cheer"); TC.launchJackpotConfetti(); }
+    if (jokerRespin) {
+      pendingWheelValue = value;
+      TC.els.spinResultValue.textContent = `${value} POINTS`;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      if (state !== spinningState || state.phase !== "spin") return;
+      pendingWheelValue = null;
+    }
     if (!TC.canUseJoker(state, "spinAgain")) { openQuestionForWheelValue(value); return; }
     pendingWheelValue = value; TC.renderGame(state); TC.showSpinResult(value);
   }
@@ -248,6 +307,7 @@
     if (!TC.setWheelValue(state, value, question)) return;
     pendingQuestion = null; pendingWheelValue = null; $("#difficulty-zone").hidden = true;
     TC.renderGame(state); TC.showQuestion(question, TC.questionPoints(state), answerQuestion, state.gameMode, state.questionMode);
+    if (state.questionMode === "quiz") { TC.setQuizMusicQuestion(true); TC.duckQuizMusic(); startAnswerTimer(); }
     if (!pickQuestion.recordShown(question)) TC.showToast("Question history could not be saved. Check browser storage settings.");
   }
 
@@ -272,7 +332,7 @@
 
   function useSpinAgain() {
     if (!state || !pendingWheelValue || !TC.useJoker(state, "spinAgain")) return;
-    pendingWheelValue = null; TC.renderGame(state); TC.showWheel(); wheel.reset(); spinWheel();
+    pendingWheelValue = null; TC.renderGame(state); TC.showWheel(); wheel.reset(); spinWheel(undefined, true);
   }
 
   function closeJokerOverlay() {
@@ -311,7 +371,8 @@
       return;
     }
     stopAnswerTimer();
-    TC.playFeedbackSound(result.correct && state.wheelValue === 100 ? "cheer2" : result.correct ? "correct" : "wrong");
+    TC.playFeedbackSound(wheelEnabled && result.correct && state.wheelValue === 100 && !(state.questionMode === "quiz" && state.secondChance) ? "cheer2" : result.correct ? "correct" : "wrong");
+    if (state.questionMode === "quiz") { TC.setQuizMusicQuestion(false); TC.restoreQuizMusic(); }
     TC.renderGame(state); TC.showFeedback(result, index, state.question.answer, timedOut);
     if (result.correct) TC.celebrateActivePortrait();
     requestAnimationFrame(() => TC.animateScoreFlight(result.points, index, groupId));
@@ -346,8 +407,29 @@
     if (TC.friendMode && state.round > 1 && (state.round - 1) % 5 === 0) TC.showToast("Jokers renewed! Each player has 1 joker for the next five rounds.");
   }
 
+  let endConfirmTimer = null;
+  let endConfirmState = "";
+  function resetEndConfirmation() {
+    clearTimeout(endConfirmTimer); endConfirmTimer = null; endConfirmState = "";
+    const button = $("#finish-game-button"); button.textContent = "END"; button.disabled = false;
+    button.setAttribute("aria-label", "Finish game");
+  }
+  function requestEndGame() {
+    if (!state) return;
+    if (endConfirmState === "ready") { resetEndConfirmation(); finishGame(); return; }
+    if (endConfirmState) return;
+    endConfirmState = "cooldown";
+    const button = $("#finish-game-button"); button.textContent = "WAIT…"; button.disabled = true;
+    endConfirmTimer = setTimeout(() => {
+      endConfirmState = "ready"; button.textContent = "SURE?"; button.disabled = false;
+      button.setAttribute("aria-label", "Confirm finish game");
+      endConfirmTimer = setTimeout(resetEndConfirmation, 2000);
+    }, 2000);
+  }
+
   async function finishGame() {
     if (!state) return;
+    resetEndConfirmation(); state.phase = "finished"; TC.stopQuizMusic();
     $("#questions-exhausted-overlay").hidden = true; TC.els.game.inert = false;
     if (exhaustedAtRoundEnd) state.phase = "roundComplete";
     exhaustedAtRoundEnd = false;
@@ -413,7 +495,9 @@
   }
 
   document.querySelectorAll("[data-group-count]").forEach((button) => button.addEventListener("click", () => { groupCount = Number(button.dataset.groupCount); document.querySelectorAll("[data-group-count]").forEach((item) => item.classList.toggle("is-selected", item === button)); syncSetup(); }));
-  TC.els.gradeSelect.addEventListener("change", refreshUnits); TC.els.unitSelect.addEventListener("change", refreshQuestionPool);
+  TC.els.gradeSelect.addEventListener("change", () => refreshUnits()); TC.els.unitSelect.addEventListener("change", refreshQuestionPool);
+  $("#select-all-units").addEventListener("click", () => setAllUnits(true));
+  $("#clear-units").addEventListener("click", () => setAllUnits(false));
   TC.els.groupNames.addEventListener("input", (event) => {
     const index = Number(event.target.dataset.groupName); if (!Number.isInteger(index)) return;
     groupNames[index] = event.target.value || TC.CONFIG.groupDefaults[index];
@@ -424,7 +508,8 @@
   $("#add-student-button").addEventListener("click", addManualStudent); TC.els.manualName.addEventListener("keydown", (event) => { if (event.key === "Enter") addManualStudent(); });
   $("#open-roster-button").addEventListener("click", openRosterPicker); document.querySelectorAll("[data-close-roster]").forEach((button) => button.addEventListener("click", () => { TC.els.rosterDialog.hidden = true; })); document.querySelectorAll("[data-close-award-breakdown]").forEach((button) => button.addEventListener("click", closeAwardBreakdown));
 TC.els.proceed.addEventListener("click", proceedToCurriculum); TC.els.start.addEventListener("click", startGame); $("#back-to-teams-button").addEventListener("click", () => TC.friendMode ? location.assign("../student-zone/index.html") : TC.showScreen("setup")); $("#keep-spin-button").addEventListener("click", keepSpinResult); $("#spin-again-button").addEventListener("click", useSpinAgain); $("#use-joker-button").addEventListener("click", openJokerOverlay); $("#tc-joker-fifty-button").addEventListener("click", useFiftyFifty); $("#tc-joker-double-button").addEventListener("click", useDoublePoints); $("#tc-joker-cancel-button").addEventListener("click", closeJokerOverlay); $("#tc-joker-overlay").addEventListener("click", (event) => { if (event.target.id === "tc-joker-overlay") closeJokerOverlay(); }); $("#next-turn-button").addEventListener("click", handleNextTurn); $("#continue-round-button").addEventListener("click", continueRound); $("#end-round-button").addEventListener("click", finishGame);
-  $("#finish-game-button").addEventListener("click", finishGame);
+  $("#finish-game-button").addEventListener("click", requestEndGame);
+  document.addEventListener("click", (event) => { if (!$("#finish-game-button").contains(event.target)) resetEndConfirmation(); }, true);
   $("#reset-questions-button").addEventListener("click", () => {
     if (!state || $("#questions-exhausted-overlay").hidden) return;
     if (!pickQuestion.resetHistory()) { TC.showToast("Question history could not be reset. Check browser storage settings."); return; }
@@ -463,7 +548,7 @@ TC.els.proceed.addEventListener("click", proceedToCurriculum); TC.els.start.addE
     openQuestionForWheelValue(pendingWheelValue, Number(button.dataset.difficulty));
   }));
   $("#lite-mode-button").addEventListener("click", () => setLiteMode(!document.body.classList.contains("lite-mode")));
-  $("#text-scale-button").addEventListener("click", () => { const current = Number(TC.els.questionZone.dataset.textScale) || 100; setQuestionTextScale(current === 100 ? 150 : current === 150 ? 200 : 100); });
+  $("#text-scale-button").addEventListener("click", () => { const current = Number($("#text-scale-button").dataset.textScale) || 100; setQuestionTextScale(current === 100 ? 150 : 100); });
   $("#fullscreen-button").addEventListener("click", toggleFullscreen);
   $("#setup-fullscreen-button").addEventListener("click", toggleFullscreen);
   $("#selection-fullscreen-button").addEventListener("click", toggleFullscreen);
@@ -471,11 +556,20 @@ TC.els.proceed.addEventListener("click", proceedToCurriculum); TC.els.start.addE
   const templateErrors = TC.validateQuestionTemplates([...lgsQuestions, ...quizQuestions]); if (templateErrors.length) console.error("Question template errors:", templateErrors);
   armAutoFullscreen(TC.els.setup);
   setLiteMode(storedLiteMode());
+  $("#alternate-wheel-switch").addEventListener("click", () => setAlternateWheel(!wheel.alternate));
+  setAlternateWheel(storedAlternateWheel());
+  $("#alternative-points-wheel-switch").addEventListener("click", () => {
+    setAlternativePointsWheel(!alternativePointsEnabled);
+    if (alternativePointsEnabled) setWheelEnabled(true);
+  });
+  setAlternativePointsWheel(storedAlternativePointsWheel());
+  $("#alternate-music-switch").addEventListener("click", () => setAlternateMusic($("#alternate-music-switch").dataset.enabled !== "true"));
+  setAlternateMusic(storedAlternateMusic());
   $("#wheel-enabled-switch").addEventListener("click", () => setWheelEnabled(!wheelEnabled));
   setWheelEnabled(storedWheelEnabled());
-  setQuestionTextScale(storedQuestionTextScale());
+  setQuestionTextScale(100);
   syncSetup();
   $("#question-mode-switch").addEventListener("click", () => setQuestionMode(questionMode === "lgs" ? "quiz" : "lgs"));
-  setQuestionMode("lgs");
+  setQuestionMode("quiz");
   if (TC.friendMode) initializeFriendGame();
 })();

@@ -175,8 +175,7 @@
           s.later(finishRound, 10000);
         };
         s.cleanup(() => { hitSound.pause(); hitSound.currentTime = 0; visible.clear(); });
-        const card = s.root.querySelector(".cm-card");
-        card.style.height = "auto"; card.style.height = card.getBoundingClientRect().height + "px";
+        s.fitCard();
       }
     };
   };

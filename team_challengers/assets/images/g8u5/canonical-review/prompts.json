@@ -1,0 +1,178 @@
+{
+  "status": "awaiting-user-approval",
+  "generator": "built-in imagegen",
+  "referenceAge": 14,
+  "scope": "Grade 8 Unit 5 Quiz Mode",
+  "selectionOrder": [
+    "presentation",
+    "F:/imagelibrary",
+    "canonical generation when needed"
+  ],
+  "images": [
+    {
+      "file": "01-noah-project-files.png",
+      "questionIds": [
+        "g8u5-q-22"
+      ],
+      "characters": [
+        "noah"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/noah/clothing/14/14_long_sleeved_1.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is noah, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, glasses when present, age and exact top/clothing print. Match the reference's polished animated character rendering. Scene: Noah is at a school computer desk, holding a USB flash drive near the laptop USB port to copy and carry his project files. His face, his hand, the USB drive and the computer are clearly visible. A project folder with small document thumbnails is on the laptop screen. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background, believable screen perspective. Show faces in three-quarter view, not hidden behind devices. No quiz text, no answer labels, no speech bubbles, no borders, no game UI. Only the named canonical characters are physically present; no identity mixing."
+    },
+    {
+      "file": "02-mia-victoria-devices.png",
+      "questionIds": [
+        "g8u5-q-28",
+        "g8u5-q-37"
+      ],
+      "characters": [
+        "mia",
+        "victoria"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/mia/clothing/14/hair_styles/14_t_shirt_high_ponytail.png",
+        "F:/images/canonical_characters/portraits/victoria/clothing/14/14_hoodie_1.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is mia, age 14. Reference 2 is victoria, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, glasses when present, age and exact top/clothing print. Match the reference's polished animated character rendering. Scene: Mia and Victoria are having a friendly conversation at a home study desk. Victoria is seated using her open laptop, showing Mia her three Internet devices: exactly one laptop, one tablet and one smartphone on the desk. Mia stands beside the desk looking and listening. Make Victoria's laptop use and all three distinct devices immediately clear. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background, believable screen perspective. Show faces in three-quarter view, not hidden behind devices. No quiz text, no answer labels, no speech bubbles, no borders, no game UI. Only the named canonical characters are physically present; no identity mixing."
+    },
+    {
+      "file": "03-ella-zoe-room.png",
+      "questionIds": [
+        "g8u5-q-29",
+        "g8u5-q-33",
+        "g8u5-q-36"
+      ],
+      "characters": [
+        "ella",
+        "zoe"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/ella/clothing/14/14_sweat_shirt_1.png",
+        "F:/images/canonical_characters/portraits/zoe/clothing/14/14_long_sleeved_1.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is ella, age 14. Reference 2 is zoe, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, glasses when present, age and exact top/clothing print. Match the reference's polished animated character rendering. Scene: Ella visits Zoe in Zoe's cozy bedroom and talks with her about Internet habits and devices. Zoe sits at her desk, using her laptop. A tablet and smartphone lie clearly visible beside the laptop. Ella stands nearby chatting with her. The setting is recognizably a teenager's room with a bed and a bookshelf in the background. Calm casual conversation; no implication of excessive internet use. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background, believable screen perspective. Show faces in three-quarter view, not hidden behind devices. No quiz text, no answer labels, no speech bubbles, no borders, no game UI. Only the named canonical characters are physically present; no identity mixing."
+    },
+    {
+      "file": "04-david-ella-chat.png",
+      "questionIds": [
+        "g8u5-q-30"
+      ],
+      "characters": [
+        "david",
+        "ella"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/david/clothing/14/14_long_sleeved_1.png",
+        "F:/images/canonical_characters/portraits/ella/clothing/14/14_sweat_shirt_1.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is david, age 14. Reference 2 is ella, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, glasses when present, age and exact top/clothing print. Match the reference's polished animated character rendering. Scene: David and Ella are in a comfortable home study area. Ella is seated at an open laptop, keeping in touch with friends through a live video chat visible on the screen as small generic peer face thumbnails. David is beside her, asking about what she does online, and Ella turns slightly toward him while pointing naturally to the screen. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background, believable screen perspective. Show faces in three-quarter view, not hidden behind devices. No quiz text, no answer labels, no speech bubbles, no borders, no game UI. Only the named canonical characters are physically present; no identity mixing."
+    },
+    {
+      "file": "05-ava-emma-concern.png",
+      "questionIds": [
+        "g8u5-q-31"
+      ],
+      "characters": [
+        "ava",
+        "emma"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/ava/clothing/14/14_cardigan_1.png",
+        "F:/images/canonical_characters/portraits/emma/clothing/14/hair_styles/14_t_shirt_1_one_low_ponytail.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is ava, age 14. Reference 2 is emma, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, glasses when present, age and exact top/clothing print. Match the reference's polished animated character rendering. Scene: Ava and Emma are having a thoughtful, mildly concerned conversation at a school table about another student's excessive Internet use. A closed school notebook and an open laptop showing neutral game thumbnails sit on the table. Emma explains her concern with a small open-hand gesture; Ava listens attentively. Focus on the two canonical girls' discussion, not portraying either girl as addicted. No extra person. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background, believable screen perspective. Show faces in three-quarter view. No quiz text, no answer labels, no speech bubbles, no borders, no game UI. Only the named canonical characters physically present; no identity mixing."
+    },
+    {
+      "file": "06-victoria-coding.png",
+      "questionIds": [
+        "g8u5-q-32"
+      ],
+      "characters": [
+        "victoria"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/victoria/clothing/14/14_hoodie_1.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is victoria, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, glasses when present, age and exact top/clothing print. Match the reference's polished animated character rendering. Scene: Victoria is happily working on a coding project at a school computer club desk. Her laptop screen is visible at a realistic angle, displaying a code editor with colorful short code lines and a small app preview. Her fingers are typing; her face is clearly visible in three-quarter view. Coding, not a generic web search, is immediately apparent. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background, believable screen perspective. Show faces in three-quarter view. No quiz text, no answer labels, no speech bubbles, no borders, no game UI. Only the named canonical characters physically present; no identity mixing."
+    },
+    {
+      "file": "07-ava-noah-screen-time.png",
+      "questionIds": [
+        "g8u5-q-34"
+      ],
+      "characters": [
+        "ava",
+        "noah"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/ava/clothing/14/14_cardigan_1.png",
+        "F:/images/canonical_characters/portraits/noah/clothing/14/14_long_sleeved_1.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is ava, age 14. Reference 2 is noah, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, glasses when present, age and exact top/clothing print. Match the reference's polished animated character rendering. Scene: Ava asks Noah about his daily Internet use in a bright school study area. Noah is seated beside his laptop and shows Ava the screen-time dashboard on his smartphone. The dashboard clearly displays 2 h in large type with a simple bar graph. Ava listens and looks at Noah. Both faces visible, relaxed natural gestures. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background, believable screen perspective. Show faces in three-quarter view. No quiz text, no answer labels, no speech bubbles, no borders, no game UI. Only the named canonical characters physically present; no identity mixing."
+    },
+    {
+      "file": "08-mia-hannah-homework.png",
+      "questionIds": [
+        "g8u5-q-35"
+      ],
+      "characters": [
+        "mia",
+        "hannah"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/mia/clothing/14/hair_styles/14_t_shirt_high_ponytail.png",
+        "F:/images/canonical_characters/portraits/hannah/clothing/14/hair_styles/14_t_shirt_1_two_pigtails.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is mia, age 14. Reference 2 is hannah, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, glasses when present, age and exact top/clothing print. Match the reference's polished animated character rendering. Scene: Mia and Hannah are at a home study desk. Hannah has just completed her homework: a neatly filled workbook and pen are on the desk, and she is now opening her laptop to go online. Mia sits beside her, asking about her routine. Show the completed homework and laptop together, with Hannah's friendly face and Mia listening. No clocks or captions needed. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background, believable screen perspective. Show faces in three-quarter view. No quiz text, no answer labels, no speech bubbles, no borders, no game UI. Only the named canonical characters physically present; no identity mixing."
+    },
+    {
+      "file": "09-ava-hannah-outdoors.png",
+      "questionIds": [
+        "g8u5-q-38"
+      ],
+      "characters": [
+        "ava",
+        "hannah"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/ava/clothing/14/14_cardigan_1.png",
+        "F:/images/canonical_characters/portraits/hannah/clothing/14/hair_styles/14_t_shirt_1_two_pigtails.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is ava, age 14. Reference 2 is hannah, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, age, and exact clothing top and print. Match the references' polished animated character rendering. Scene: Ava and Hannah are walking together on a pleasant park trail, chatting about free-time activities. Hannah gestures happily toward the outdoor trail and trees rather than playing online games. Both girls are recognizable and visibly enjoying being outdoors. A bench and leafy path establish the setting. No screens or game imagery. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background and believable devices. Both faces clearly visible. No quiz text, answer labels, speech bubbles, border or game UI. Only the named characters; preserve their distinct identities."
+    },
+    {
+      "file": "10-mia-zoe-permission.png",
+      "questionIds": [
+        "g8u5-q-39",
+        "g8u5-q-41"
+      ],
+      "characters": [
+        "mia",
+        "zoe"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/mia/clothing/14/hair_styles/14_t_shirt_high_ponytail.png",
+        "F:/images/canonical_characters/portraits/zoe/clothing/14/14_long_sleeved_1.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is mia, age 14. Reference 2 is zoe, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, age, and exact clothing top and print. Match the references' polished animated character rendering. Scene: Mia asks Zoe for permission to use a device at Zoe's home study desk. Zoe is actively working at her desktop computer and needs it herself. A separate unused tablet lies on the desk. Mia gestures politely toward the devices, while Zoe looks toward her with a friendly expression. Make the occupied computer and available tablet visually distinct. Natural conversation, no speech bubbles. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background and believable devices. Both faces clearly visible. No quiz text, answer labels, speech bubbles, border or game UI. Only the named characters; preserve their distinct identities."
+    },
+    {
+      "file": "11-emma-hannah-laptop.png",
+      "questionIds": [
+        "g8u5-q-40"
+      ],
+      "characters": [
+        "emma",
+        "hannah"
+      ],
+      "references": [
+        "F:/images/canonical_characters/portraits/emma/clothing/14/hair_styles/14_t_shirt_1_one_low_ponytail.png",
+        "F:/images/canonical_characters/portraits/hannah/clothing/14/hair_styles/14_t_shirt_1_two_pigtails.png"
+      ],
+      "prompt": "Create one standalone portrait 4:5 classroom quiz illustration. The supplied images are strict character identity and clothing references, not scene targets. Reference 1 is emma, age 14. Reference 2 is hannah, age 14. Preserve each reference's recognizable face, eye color, skin tone, hairstyle, age, and exact clothing top and print. Match the references' polished animated character rendering. Scene: Emma politely asks Hannah to borrow her laptop at a school study table. Hannah is actively using the laptop to work and indicates with a gentle apologetic open-hand gesture that she needs it now. Emma listens understandingly. Both faces are clearly visible. The laptop stays in front of Hannah, no handing it over. Compose with large readable forms, natural anatomy, soft daylight, uncluttered relevant background and believable devices. Both faces clearly visible. No quiz text, answer labels, speech bubbles, border or game UI. Only the named characters; preserve their distinct identities."
+    }
+  ]
+}
