@@ -1821,6 +1821,7 @@ evidenceEnd: "0:10.389",
 
 {
   id: "origins_hannah_storm_lars",
+  canonical: true,
     correctOptionQuestions: [{"sentence":"Hannah : No way, you really bought me a ___?","target":"horse","choices":["horse","house","bike","camel"],"bonus":{"target":"at","choices":["at","ev","bisiklet","deve"]}}],
   status: "published",
   rating: 9,
@@ -4453,6 +4454,7 @@ evidenceEnd: "0:09.022",
 
 {
   id: "origins_ella_charlotte_sunny",
+  canonical: true,
     correctOptionQuestions: [{"sentence":"Ella : Sunny has been part of our ___ for such a long time.","target":"family","choices":["family","famously","friends","parents"],"bonus":{"target":"heyecanlı","choices":["heyecanlı","sinirli","gergin","sevinmiş"],"word":"excited"}}],
   status: "published",
   rating: 8,
@@ -16186,7 +16188,7 @@ evidenceEnd: "0:09.079",
   id: "5_personal_life_mia_zoe",
   correctOptionQuestions: [{"sentence":"Mia : I ___ watch it, I usually read.","target":"seldom","choices":["seldom","sudden","silent","sometimes"],"bonus":{"target":"nadiren","choices":["nadiren","aniden","sessiz","bazen"]}}],
   status: "published",
-  rating: 8,
+  rating: 7,
   videoSrc: "assets/video/5_personal_life_mia_zoe.mp4",
   title: "Just One More Book",
   transcript: "Zoe : /Do you ever/ watch television? Mia : I /seldom/ watch it, I /usually/ read.",
@@ -16461,29 +16463,7 @@ evidenceEnd: "0:09.079",
     truefalseanswer: true,
   },
 
-  {
-    id: "5_family_life_benjamin_oliver_emily",
-    correctOptionQuestions: [{"sentence":"Benjamin : You always plan ___ for other people, Mum.","target":"holidays","choices":["holidays","holy days","weekends","weekdays"],"bonus":{"target":"tatiller","choices":["tatiller","hafta sonları","hafta içleri","sabahlar"]}}],
-    status: "published",
-    rating: 7,
-    videoSrc: "assets/video/5_family_life_benjamin_oliver_emily.mp4",
-    title: "Benjamin learns that Emily is planning their family holiday.",
-    transcript: "Benjamin : You /always/ plan holidays for other people, Mum. Emily : Yes, but I/'m/ plann/ing/ for us today. Benjamin : This one looks so cool!",
-    answerOptions: [
-      { id: "a", text: "Benjamin : Anne, /hep/ başka insanlar için tatil planlarsın. Emily : Evet, ama bugün bizim için planlı/yor/um. Benjamin : Bu çok harika görünüyor!" },
-      { id: "b", text: "Benjamin : Anne, genellikle başkaları için tatil planlarsın. Emily : Evet, ama bugün bizim için çalışıyorum. Benjamin : Bu çok harika görünüyor!" }
-    ],
-    easyDistractor: "Benjamin : Anne, her zaman başka insanlar için tatil planlarsın. Emily : Hayır, bugün tatil planlamıyorum. Benjamin : Bu çok harika görünüyor!",
-    correctOptionId: "a",
-    characterIds: ["benjamin","emily","oliver"],
-    grades: [5,6],
-    functions: ["present_progressive_vs_present_simple"],
-    theme: "family_life",
-    unit: "family_life",
-    evidenceStart: "0:00.000",
-    evidenceEnd: "0:05.661",
-    evidenceSentence: "Benjamin : Anne, /hep/ başka insanlar için tatil planlarsın. Emily : Evet, ama bugün bizim için planlı/yor/um.",
-  },
+  
 
   {
   id: "5_life_in_the_city_mia_zoe",
@@ -22919,6 +22899,7 @@ evidenceEnd: "0:04.736",
 },
   {
   id: "origins_mia_zoe",
+  canonical: true,
   correctOptionQuestions: [{"sentence":"Zoe : We can ___, I'm Zoe.","target":"share","choices":["share","shave","shape","shake"],"bonus":{"target":"paylaşmak","choices":["paylaşmak","tıraş olmak","şekillendirmek","sallamak"]}}],
   status: "published",
   rating: 9,
@@ -23182,6 +23163,218 @@ evidenceEnd: "0:04.736",
   evidenceSentence: "Lucas : We haven't /lost/ a single match this season. Daniel : Knock on wood! Lucas : But there's no wood around here!",
   truefalsequestion: "They lost every match they played.",
   truefalseanswer: false,
+
+  
+},
+  {
+  id: "life_in_the_past_victoria_arthur",
+  correctOptionQuestions: [{"sentence":"Arthur : In the past, we used floppy disks to ___ our files.","target":"carry","choices":["carry","care","curry","cry"],"bonus":{"target":"dosya","choices":["dosya","resim","klasör","disket"],"word":"file"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/life_in_the_past_victoria_arthur.mp4",
+  startframe: "00:09.901",
+  title: "The Floppy Disk",
+  transcript: "Arthur : In the past, we used floppy disks to /carry our files/. Victoria : What is a floppy disk? Young Arthur : I bought a new game today! Young Victor : Let's play it.",
+  answerOptions: [
+    { id: "a", text: "Arthur : Eskiden /dosyalarımızı taşımak için/ disketler kullanırdık. Victoria : Disket nedir? Young Arthur : Bugün yeni bir oyun aldım! Young Victor : Hadi oynayalım." },
+    { id: "b", text: "Arthur : Eskiden oyunlarımızı disketlerden yüklerdik. Victoria : Disket nedir? Young Arthur : Dün yeni bir oyun aldım! Young Victor : Hadi oynayalım." }
+  ],
+  easyDistractor: "Arthur : Yeni bilgisayarını beğendin mi? Victoria : Evet, çok hızlı çalışıyor. Young Arthur : Bilgisayarımı açıyorum! Young Victor : Hadi bir film izleyelim.",
+  correctOptionId: "a",
+  characterIds: ["victoria", "arthur", "victor"],
+  grades: [7,8],
+  functions: ["simple_past_tense", "givinginformation", "asking_about", "use_of_wh_questions_who_what", "use_of_to_be_present", "expressingtime", "makingasuggestion", "possessive_adjective", "use_of_object_pronouns", "gerunds_and_infinitives", "target_social_language"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:03.151",
+
+  evidenceSentence: "Arthur : In the past, we used floppy disks to /carry our files/. Victoria : What is a floppy disk? Young Arthur : I bought a new game today! Young Victor : Let's play it.",
+  truefalsequestion: "In the past, floppy disks are used to carry files.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "life_in_the_past_chloe_julien",
+  correctOptionQuestions: [{"sentence":"Chloe : Dad, you are really too old. Chloe : Can I take it to my ___ class ?","target":"history","choices":["history","mystery","industry","museum"],"bonus":{"target":"disket","choices":["disket","plak","mp3 çalar","video oynatıcısı"],"word":"floppy disk"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/life_in_the_past_chloe_julien.mp4",
+  startframe: "00:04.902",
+  
+  title: "The History Lesson",
+  transcript: "Chloe : Dad, what's this strange thing? Julien : It's a floppy disk, it was the past version of USB drives. Chloe : Dad, you are really /too old/. Chloe : Can I take it to my /history class/?",
+  answerOptions: [
+    { id: "b", text: "Chloe : Baba, bu garip şey nedir? Julien : Bu bir disket, USB belleklerin eski versiyonuydu. Chloe : Baba, gerçekten /çok yaşlısın/. Chloe : Onu /tarih dersime/ götürebilir miyim?" },
+    { id: "a", text: "Chloe : Baba, bu garip şey nedir? Julien : Bu bir disket, USB belleklerin eski versiyonuydu. Chloe : Baba, gerçekten çok komiksin. Chloe : Onu müzeye götürebilir miyim?" }
+  ],
+  easyDistractor: "Chloe : Baba, bu kutunun içinde ne var? Julien : Eski aile fotoğraflarımız var. Chloe : Fotoğraflara bakmayı çok seviyorum. Chloe : Onları arkadaşlarıma gösterebilir miyim?",
+  correctOptionId: "b",
+  characterIds: ["chloe", "julien"],
+  grades: [5, 6, 7, 8],
+  functions: ["asking_about", "use_of_wh_questions_who_what", "givinginformation", "simple_past_tense_was_were", "use_of_to_be_present", "asking_permission", "use_of_modal_can_for_permission", "possessive_adjective", "use_of_object_pronouns", "target_social_language"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:04.401",
+  evidenceEnd: "0:11.651",
+
+  evidenceSentence: "Chloe : Dad, what's this strange thing? Julien : It's a floppy disk, it was the past version of USB drives. Chloe : Dad, you are really /too old/. Chloe : Can I take it to my /history class/?",
+  truefalsequestion: "Floppy disks are future versions of USB.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "daily_life_benjamin_oliver",
+  correctOptionQuestions: [{"sentence":"Oliver : Amazing, that's definitely the next level in ___.","target":"laziness","choices":["laziness","craziness","business","dizziness"],"bonus":{"target":"bir bardak su","choices":["bir bardak su","sürahi","bir sürahi su","boş bardak"],"word":"glass of water"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/daily_life_benjamin_oliver.mp4",
+  startframe: "00:04.900",
+  title: "The Next Level in Laziness",
+  transcript: "Oliver : Benjamin, can you get me a glass of water please? Benjamin : Sure, Dad. Oliver : Amazing, that's definitely the next level in /laziness/.",
+  answerOptions: [
+    { id: "b", text: "Oliver : Benjamin, bana bir bardak su getirebilir misin lütfen? Benjamin : Tabii, baba. Oliver : İnanılmaz, bu kesinlikle /tembellikte/ bir üst seviye." },
+    { id: "a", text: "Oliver : Benjamin, bana bir bardak su getirebilir misin lütfen? Benjamin : Tabii, baba. Oliver : İnanılmaz, bu kesinlikle yaratıcılıkta bir üst seviye." }
+  ],
+  easyDistractor: "Oliver : Benjamin, radyoyu tamir etmeme yardım edebilir misin? Benjamin : Tabii, baba. Oliver : Harika, artık birlikte müzik dinleyebiliriz.",
+  correctOptionId: "b",
+  characterIds: ["benjamin", "oliver"],
+  grades: [5, 6, 7, 8],
+  functions: ["makingrequests", "askingforhelp", "accepting", "responding_appropriately", "expressingsurprise", "countable_uncountable", "use_of_object_pronouns", "use_of_to_be_present", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:09.401",
+  evidenceEnd: "0:12.753",
+
+  evidenceSentence: "Oliver : Benjamin, can you get me a glass of water please? Benjamin : Sure, Dad. Oliver : Amazing, that's definitely the next level in /laziness/.",
+  truefalsequestion: "Benjamin's dad wants a glass of orange juice from Benjamin.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_olivia_fiona2",
+  correctOptionQuestions: [{"sentence":"Fiona : You shouldn't ___ your nails at night, Olivia.\nOlivia : Why not?","target":"cut","choices":["cut","cat","paint","cup"],"bonus":{"target":"tırnak","choices":["tırnak","makas","tırnak makası","resim"],"word":"nails"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/stranger_things_olivia_fiona2.mp4",
+  startframe: "00:06.151",
+  title: "Now I Believe You",
+  transcript: "Fiona : You /shouldn't/ cut your nails at night, Olivia. Olivia : Why not? Fiona : Because it brings bad luck. Olivia : Ok, now I believe you.",
+  answerOptions: [
+    { id: "b", text: "Fiona : Geceleri tırnaklarını /kesmemelisin/, Olivia. Olivia : Neden? Fiona : Çünkü uğursuzluk getirir. Olivia : Tamam, şimdi sana inanıyorum." },
+    { id: "a", text: "Fiona :  Tırnaklarını gündüz kesmelisin, Olivia. Olivia : Neden? Fiona : Çünkü şans getirir. Olivia : Tamam, sabah keserim." }
+  ],
+  easyDistractor: "Fiona : Yemekten önce ellerini yıkamalısın, Olivia. Olivia : Neden? Fiona : Çünkü ellerin kirli. Olivia : Tamam, hemen yıkayacağım.",
+  correctOptionId: "b",
+  characterIds: ["olivia", "fiona"],
+  grades: [5, 6, 7, 8],
+  functions: ["giving_a_warning", "suggesting", "askingforreason", "use_of_wh_questions_why_when", "givinginformation", "expressingtime", "use_of_simple_present_tense", "agree_disagree", "accepting", "possessive_adjective", "use_of_object_pronouns", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: null,
+  evidenceEnd: null,
+
+  evidenceSentence: "Fiona : You /shouldn't/ cut your nails at night, Olivia. Olivia : Why not? Fiona : Because it brings bad luck. Olivia : Ok, now I believe you.",
+  truefalsequestion: "Fiona thinks her daughter should not cut her nails at night.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "life_in_the_past_victoria_arthur2",
+  correctOptionQuestions: [{"sentence":"Victoria : Dad, what's on this cassette?\nArthur : A computer game, it took thirty minutes to ___ .","target":"load","choices":["load","road","play","loud"],"bonus":{"target":"bilgisayar oyunu","choices":["bilgisayar oyunu","video oyunu","playstation oyunu","sokak oyunu"],"word":"computer game"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/life_in_the_past_victoria_arthur2.mp4",
+  startframe: "00:01.401",
+  title: "Another Thirty Minutes",
+  transcript: "Victoria : Dad, what's on this cassette? Arthur : /A computer game/, it took thirty minutes to load. Victoria : What if the game crashed? Arthur : Another thirty minutes.",
+  answerOptions: [
+    { id: "a", text: "Victoria : Baba, bu kasette ne var? Arthur : /Bir bilgisayar oyunu/, yüklenmesi otuz dakika sürerdi. Victoria : Peki ya oyun çökerse? Arthur : Otuz dakika daha." },
+    { id: "b", text: "Victoria : Baba, bu kasette ne var? Arthur : Eski bir şarkı, bir şarkı otuz dakika sürerdi. Victoria : Peki ya şarkıyı sevmezsen? Arthur : Otuz dakika beklerdin." }
+  ],
+  easyDistractor: "Victoria : Baba, bu kutuda ne var? Arthur : Eski bir fotoğraf makinesi, çocukken onu kullanırdım. Victoria : Hâlâ çalışıyor mu? Arthur : Hayır, artık çalışmıyor.",
+  correctOptionId: "a",
+  characterIds: ["victoria", "arthur"],
+  grades: [5, 6, 7, 8],
+  functions: ["asking_about", "use_of_wh_questions_who_what", "givinginformation", "simple_past_tense", "expressingtime", "numbers", "prepositions_of_place", "gerunds_and_infinitives", "use_of_to_be_present"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:03.651",
+  evidenceEnd: "0:06.651",
+
+  evidenceSentence: "Victoria : Dad, what's on this cassette? Arthur : /A computer game/, it took thirty minutes to load. Victoria : What if the game crashed? Arthur : Another thirty minutes.",
+  truefalsequestion: "In the past, a computer game takes 30 minutes to load.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "life_in_the_past_chloe_camille",
+  correctOptionQuestions: [{"sentence":"Chloe : Mum, what's this device? \nCamille : It's a videotape, we used it to ___ videos in the past.","target":"watch","choices":["watch","wash","what","witch"],"bonus":{"target":"cihaz","choices":["cihaz","tavsiye","bölmek","tasarım"],"word":"device"}}],
+  status: "published",
+  rating: 9,
+  videoSrc: "assets/video/life_in_the_past_chloe_camille.mp4",
+  startframe: "00:01.400",
+  title: "A Childhood Memory on Videotape",
+  transcript: "Chloe : Mum, what's this device? Camille : It's a videotape, we used it to watch videos in the past. Chloe : Can we watch it? Chloe : Wait, /is that you/?",
+  answerOptions: [
+    { id: "a", text: "Chloe : Anne, bu cihaz ne? Camille : Bu bir /video/ kaseti, eskiden video izlemek için kullanırdık. Chloe : Onu izleyebilir miyiz? Chloe : Bir dakika, /o sen misin/?" },
+    { id: "b", text: "Chloe : Anne, bu cihaz ne? Camille : Bu bir video kaseti, eskiden film izlemek için kullanırdık. Chloe : Onu izleyebilir miyiz? Chloe : Bir dakika, o ben miyim?" }
+  ],
+  easyDistractor: "Chloe : Anne, bu fotoğraf makinesi kimin? Camille : Benim, eskiden onunla fotoğraf çekerdim. Chloe : Bir fotoğraf çekebilir miyiz? Chloe : Bir dakika, hâlâ çalışıyor mu?",
+  correctOptionId: "a",
+  characterIds: ["chloe", "camille", "ingrid"],
+  grades: [6,7,8],
+  functions: ["asking_about", "use_of_wh_questions_who_what", "givinginformation", "simple_past_tense", "describing_a_regular_habit", "gerunds_and_infinitives", "asking_permission", "use_of_modal_can_for_permission", "expressingsurprise", "confirming_information", "use_of_to_be_present", "use_of_object_pronouns"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:08.368",
+  evidenceEnd: "0:11.618",
+
+  evidenceSentence: "Chloe : Mum, what's this device? Camille : It's a videotape, we used it to watch videos in the past. Chloe : Can we watch it? Chloe : Wait, /is that you/?",
+  truefalsequestion: "In the past, people watched videos with videotapes.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "childhood_ella_olivia4",
+  correctOptionQuestions: [{"sentence":"Ella : Yes, you gave it to me on my ___ birthday.","target":"seventh","choices":["seventh","second","seventeen","seventieth"],"bonus":{"target":"bilezik","choices":["bilezik","kolye","yüzük","küpe"],"word":"bracelet"}}],
+  status: "published",
+  rating: 9,
+  timeline: "past_10",
+  videoSrc: "assets/video/childhood_ella_olivia4.mp4",
+  startframe: "00:04.151",
+  title: "THE BIRTHDAY BRACELET",
+  transcript: "Ella : Do you remember this bracelet? Olivia : Of course, I made it for you when we were kids. Ella : Yes, you gave it to me on my /seventh/ birthday.",
+  answerOptions: [
+    { id: "a", text: "Ella : Bu bilekliği hatırlıyor musun? Olivia : Elbette, çocukken onu senin için yapmıştım. Ella : Evet, onu bana /yedinci/ doğum günümde vermiştin." },
+    { id: "b", text: "Ella : Bu bilekliği hatırlıyor musun? Olivia : Elbette, çocukken onu senin için yapmıştım. Ella : Evet, onu bana sekizinci doğum günümde vermiştin." }
+  ],
+  easyDistractor: "Ella : Bu kolyeyi beğendin mi? Olivia : Evet, çok güzel görünüyor. Ella : Teşekkür ederim, dün annemle birlikte aldık.",
+  correctOptionId: "a",
+  characterIds: ["ella", "olivia"],
+  grades: [6,7,8],
+  functions: ["asking_about", "confirming_information", "simple_past_tense", "simple_past_tense_was_were", "conjunctions_when_while", "givinginformation", "numbers", "expressingtime", "possessive_adjective", "use_of_object_pronouns", "use_of_simple_present_tense", "target_social_language"],
+  theme: "childhood",
+  unit: "",
+
+  evidenceStart: "0:06.552",
+  evidenceEnd: "0:10.051",
+
+  evidenceSentence: "Ella : Do you remember this bracelet? Olivia : Of course, I made it for you when we were kids. Ella : Yes, you gave it to me on my /seventh/ birthday.",
+  truefalsequestion: "Olivia gave the bracelet to Ella as a birthday gift.",
+  truefalseanswer: true,
 
   
 },
@@ -25088,6 +25281,7 @@ evidenceEnd: "0:04.736",
 },
   {
   id: "origins_daniel_lucas",
+  canonical: true,
   correctOptionQuestions: [{"sentence":"Daniel : Do you like my ___?","target":"crown","choices":["crown","clown","brown","grown"],"bonus":{"target":"taç","choices":["taç","palyaço","kahverengi","büyümüş"]}}],
   status: "published",
   rating: 8,
@@ -25145,6 +25339,7 @@ evidenceEnd: "0:04.736",
 },
   {
   id: "origins_ella_olivia",
+  canonical: true,
   correctOptionQuestions: [{"sentence":"Olivia : Oh no, I ___ more colours!","target":"need","choices":["need","feed","seed","read"],"bonus":{"target":"ihtiyaç duymak","choices":["ihtiyaç duymak","beslemek","tohum","okumak"]}}],
   status: "published",
   rating: 8,
@@ -25258,9 +25453,11 @@ evidenceEnd: "0:04.736",
 },
   {
   id: "origins_emma_hannah_sophie",
+  canonical: true,
   correctOptionQuestions: [{"sentence":"Emma : What if I don't make any ___ ?","target":"friends","choices":["friends","ends","trends","fends"],"bonus":{"target":"kendin ol","choices":["kendin ol","iyi davran","iyilik yap","kendine güven"],"word":"be yourself"}}],
   status: "published",
   rating: 8,
+  timeline: "past",
   videoSrc: "assets/video/origins_emma_hannah_sophie.mp4",
   title: "The First Day",
   transcript: "Emma : Mum, I don't want to go. Sophie : What's wrong, Emma? Emma : What if I /don't make any friends/? Sophie : /Just be yourself/, darling, you'll be fine.",
@@ -25373,9 +25570,11 @@ evidenceEnd: "0:04.736",
 },
   {
   id: "origins_noah_victoria",
+  canonical: true,
   correctOptionQuestions: [{"sentence":"Victoria : A little, my dad ___ me, I'm Victoria.","target":"taught","choices":["taught","teached","bought","caught"],"bonus":{"target":"öğretti","choices":["öğretti","düşündü","satın aldı","yakaladı"]}}],
   status: "published",
   rating: 8,
+  timeline: "past",
   videoSrc: "assets/video/origins_noah_victoria.mp4",
   title: "The First Move",
   transcript: "Victoria : Can I play with you? Noah : Sure, /do you know how to play/? Victoria : A little, my /dad/ taught me, I'm Victoria. Noah : I'm Noah.",
@@ -27334,6 +27533,577 @@ evidenceEnd: "0:04.736",
   
 },
   {
+  id: "stranger_things_ava_chloe3",
+  correctOptionQuestions: [{"sentence":"Chloe : Ava, get this bug off my hand! \nAva : Relax, it's a ladybug, it ___ good luck !","target":"brings","choices":["brings","brinks","rings","spring"],"bonus":{"target":"uğur böceği","choices":["uğur böceği","kelebek","çekirge","karınca"],"word":"ladybug"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_ava_chloe3.mp4",
+  startframe: "00:08.618",
+  
+  title: "Double the Luck",
+  transcript: "Chloe : Ava, get this bug off my hand! Ava : Relax, it's a ladybug, /it brings good luck/. Chloe : You can have my luck!",
+  answerOptions: [
+    { id: "a", text: "Chloe : Ava, bu böceği elimin üzerinden al! Ava : Sakin ol, o bir uğur böceği, /şans getirir/. Chloe : Şansım senin olsun!" },
+    { id: "b", text: "Chloe : Ava, bu böceği elimin üzerinden al! Ava : Sakin ol, o bir uğur böceği, zararsızdır. Chloe : Yine de al!" }
+  ],
+  easyDistractor: "Chloe : Ava, şu güzel kelebeğe bak! Ava : Bahçemizde onlardan çok var. Chloe : Bir fotoğrafını çekelim!",
+  correctOptionId: "a",
+  characterIds: ["ava", "chloe"],
+  grades: [5, 6, 7, 8],
+  functions: ["makingrequests", "askingforhelp", "imperatives", "giving_commands", "expressing_feelings", "givinginformation", "use_of_simple_present_tense", "use_of_to_be_present", "possessive_adjective", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:03.400",
+  evidenceEnd: "0:08.150",
+
+  evidenceSentence: "Chloe : Ava, get this bug off my hand! Ava : Relax, it's a ladybug, /it brings good luck/. Chloe : You can have my luck!",
+  truefalsequestion: "Chloe is afraid of the bugs.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "stranger_things_benjamin_jack2",
+  correctOptionQuestions: [{"sentence":"Jack : Why does this ___ happen to me?","target":"always","choices":["always","never","usually","all days"],"bonus":{"target":"şanslı","choices":["şanslı","şanssız","iyi şans","kötü şans"],"word":"lucky"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_benjamin_jack2.mp4",
+  startframe: "00:00.000",
+  title: "Do You Want Some of My Luck?",
+  transcript: "Jack : Why does this always happen to me? Benjamin : /You're lucky/, /people say it brings good luck/. Jack : Do you want some of my luck?",
+  answerOptions: [
+    { id: "a", text: "Jack : Neden bu hep benim başıma geliyor? Benjamin : /Şanslısın/, /insanlar bunun şans getirdiğini söylüyor/. Jack : Şansımdan biraz ister misin?" },
+    { id: "b", text: "Jack : Neden bu hep benim başıma geliyor? Benjamin : Şanssızsın, nedense bunlar hep seni buluyor. Jack : Şanssızlığımdan biraz ister misin?" }
+  ],
+  easyDistractor: "Jack : Neden hep bu parkta oturuyoruz? Benjamin : Çünkü burası çok güzel ve sessiz. Jack : Biraz yürümek ister misin?",
+  correctOptionId: "a",
+  characterIds: ["benjamin", "jack"],
+  grades: [5, 6, 7, 8],
+  functions: ["askingforreason", "use_of_wh_questions_why_when", "frequency_adverbs", "expressing_feelings", "givinginformation", "offeringhelp", "use_of_simple_present_tense", "use_of_to_be_present", "use_of_object_pronouns", "possessive_adjective", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:04.400",
+  evidenceEnd: "0:07.151",
+
+  evidenceSentence: "Jack : Why does this always happen to me? Benjamin : /You're lucky/, /people say it brings good luck/. Jack : Do you want some of my luck?",
+  truefalsequestion: "Benjamin thinks Jack is unlucky.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_noah_victoria",
+  correctOptionQuestions: [{"sentence":"Victoria : My palm is itching, I'm going to get some ___ soon.","target":"money","choices":["money","honey","many","funny"],"bonus":{"target":"kaşınıyor","choices":["kaşınıyor","acıyor","uyuşuyor","üşüyor"],"word":"itching"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_noah_victoria.mp4",
+  startframe: "00:07.401",
+  title: "The Itchy Palm",
+  transcript: "Victoria : My palm is itching, I'm going to get /some money soon/. Noah : Actually, you still owe me /five/ dollars. Victoria : Suddenly, it doesn't itch anymore.",
+  answerOptions: [
+    { id: "b", text: "Victoria : Avucum kaşınıyor, heralde /yakında elime para geçecek/. Noah : Bana hâlâ /beş/ dolar borcun var. Victoria : Birdenbire artık kaşınmamaya başladı." },
+    { id: "a", text: "Victoria : Avucum kaşınıyor, heralde yakında yolculuğa çıkacağım. Noah : Bana hâlâ on dolar borcun var. Victoria : Birdenbire artık kaşınmamaya başladı." }
+  ],
+  easyDistractor: "Victoria : Yeni bir kitap almak istiyorum. Noah : Okulun yakınında bir kitapçı var. Victoria : Oraya okuldan sonra gideceğim.",
+  correctOptionId: "b",
+  characterIds: ["noah", "victoria"],
+  grades: [6,7,8],
+  functions: ["present_progressive", "givinginformation", "expressing_feelings", "countable_uncountable", "numbers", "possessive_adjective", "use_of_object_pronouns", "use_of_simple_present_tense", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.901",
+  evidenceEnd: "0:06.650",
+
+  evidenceSentence: "Victoria : My palm is itching, I'm going to get /some money soon/. Noah : Actually, you still owe me /five/ dollars. Victoria : Suddenly, it doesn't itch anymore.",
+  truefalsequestion: "Victoria owes Noah five dollars.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "stranger_things_mia_zoe3",
+  correctOptionQuestions: [{"sentence":"Zoe : What did you wish for? \nMia : I wished for a world without ___ .","target":"homework","choices":["homework","housework","homeland","exams"],"bonus":{"target":"dilemek","choices":["dilemek","ummak","söz vermek","yemin etmek"],"word":"wish"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_mia_zoe3.mp4",
+  startframe: "00:09.352",
+  title: "A World Without Homework",
+  transcript: "Zoe : What did you wish for? Mia : I wished for a world without /homework/. Zoe : Wait, I'll make the same wish!",
+  answerOptions: [
+    { id: "b", text: "Zoe : Ne diledin? Mia : /Ödevlerin/ olmadığı bir dünya diledim. Zoe : Bekle, ben de aynı dileği tutacağım!" },
+    { id: "a", text: "Zoe : Ne diledin? Mia : Sınavların olmadığı bir dünya diledim. Zoe : Bekle, ben de aynı dileği tutacağım!" }
+  ],
+  easyDistractor: "Zoe : Doğum günün için ne istiyorsun? Mia : Yeni bir bisiklet istiyorum. Zoe : Benim de yeni bir bisiklete ihtiyacım var!",
+  correctOptionId: "b",
+  characterIds: ["mia", "zoe"],
+  grades: [5, 6, 7, 8],
+  functions: ["simple_past_tense", "use_of_wh_questions_who_what", "asking_about", "expressing_hopes", "future_response_ill", "agree_disagree", "imperatives", "countable_uncountable", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:02.901",
+  evidenceEnd: "0:05.901",
+
+  evidenceSentence: "Zoe : What did you wish for? Mia : I wished for a world without /homework/. Zoe : Wait, I'll make the same wish!",
+  truefalsequestion: "Mia wished for a world without exams.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_mia_giulia",
+  correctOptionQuestions: [{"sentence":"Giulia : Why, it's not a pet. \nMia : But it ___ me around the house!","target":"follows","choices":["follows","falls","flows","folds"],"bonus":{"target":"elektrikli süpürge","choices":["elektrikli süpürge","vileda","temizlikçi","çamaşır makinası"],"word":"vacuum"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_mia_giulia.mp4",
+  startframe: "00:07.118",
+  title: "Our New Pet",
+  transcript: "Mia : Mom, we should give our robot vacuum /a name/! Giulia : Why, it's not a pet. Mia : But it follows me around the house!",
+  answerOptions: [
+    { id: "b", text: "Mia : Anne, robot süpürgemize bir /isim vermeliyiz/! Giulia : Neden, o bir evcil hayvan değil. Mia : Ama evin içinde beni takip ediyor!" },
+    { id: "a", text: "Mia : Anne, robot süpürgemiz garip davranıyor! Giulia : Neden, bozuk değil ki. Mia : Ama evin içinde hep beni takip ediyor!" }
+  ],
+  easyDistractor: "Mia : Anne, yeni bir evcil hayvan alabilir miyiz? Giulia : Ne tür bir hayvan istiyorsun? Mia : Küçük beyaz bir köpek istiyorum!",
+  correctOptionId: "b",
+  characterIds: ["mia", "giulia"],
+  grades: [5, 6, 7, 8],
+  functions: ["makingasuggestion", "suggesting", "askingforreason", "givinginformation", "use_of_simple_present_tense", "use_of_to_be_present", "possessive_adjective", "use_of_object_pronouns", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:02.401",
+
+  evidenceSentence: "Mia : Mom, we should give our robot vacuum /a name/! Giulia : Why, it's not a pet. Mia : But it follows me around the house!",
+  truefalsequestion: "The robot vacuum goes after Mia around the house.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "daily_life_mia_giulia2",
+  correctOptionQuestions: [{"sentence":"Giulia : This robot vacuum makes our lives much ___ .\nMia : It can clean the whole house by itself, right?","target":"easier","choices":["easier","busier","eraser","lazier"],"bonus":{"target":"robot süpürge","choices":["robot süpürge","robot asistan","robot hizmetçi","robot asker"],"word":"robot vacuum"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/daily_life_mia_giulia2.mp4",
+  startframe: "00:09.651",
+  title: "The Unexpected Passenger",
+  transcript: "Giulia : This robot vacuum /makes our lives much easier/. Mia : It can clean the whole house by itself, right? Giulia : Yes, and apparently it can carry passengers too!",
+  answerOptions: [
+    { id: "a", text: "Giulia : Bu robot süpürge /hayatımızı çok daha kolay hale getiriyor/. Mia : Bütün evi kendi başına temizleyebiliyor, değil mi? Giulia : Evet, görünüşe göre yolcu da taşıyabiliyor!" },
+    { id: "b", text: "Giulia : Bu robot süpürge evi pek iyi temizlemiyor Mia : Ama en azından Coco'yu eğlendirebiliyor. Giulia : Evet, görünüşe göre öyle." }
+  ],
+  easyDistractor: "Giulia : Bugün evi temizlememiz gerekiyor. Mia : Sana yardım edebilir miyim? Giulia : Evet, önce odanı temizleyebilirsin!",
+  correctOptionId: "a",
+  characterIds: ["mia", "giulia", "coco"],
+  grades: [5, 6, 7, 8],
+  functions: ["comparatives_of_adjectives", "use_of_modal_can_for_capability_and_ability", "confirming_information", "givinginformation", "use_of_simple_present_tense", "possessive_adjective", "responding_appropriately", "target_social_language"],
+  theme: "daily_life",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:06.152",
+
+  evidenceSentence: "Giulia : This robot vacuum /makes our lives much easier/. Mia : It can clean the whole house by itself, right? Giulia : Yes, and apparently it can carry passengers too!",
+  truefalsequestion: "The robot vacuum can't clean the house by itself.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_david_ethan2",
+  correctOptionQuestions: [{"sentence":"David : Don't choose number thirteen, it brings bad luck. Ethan : I don't ___ in lucky numbers.","target":"believe","choices":["believe","leave","receive","relieve"],"bonus":{"target":"seçmek","choices":["seçmek","satın almak","satmak","çekmek"],"word":"choose"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_david_ethan2.mp4",
+  startframe: "00:05.402",
+  title: "The Unlucky Prize",
+  transcript: "Attendant : Choose a number. David : Don't choose number /thirteen/, it brings bad luck. Ethan : /I don't believe in lucky numbers/. Ethan : Can I change my number and try again?",
+  answerOptions: [
+    { id: "a", text: "Attendant : Bir sayı seç. David : /On üç/ sayısını seçme, uğursuzluk getirir. Ethan : /Şanslı sayılara inanmıyorum/. Ethan : Sayımı değiştirip tekrar deneyebilir miyim?" },
+    { id: "b", text: "Attendant : Bir sayı seç. David : Otuz sayısını seçme, uğursuzluk getirir. Ethan : Tamam onu seçmeyeceğim. Ethan : İyiki bunu seçmişim, oyuncak ayıyı istiyordum." }
+  ],
+  easyDistractor: "Attendant : Bir oyuncak seç. David : Bence mavi arabayı seçmelisin, çok güzel. Ethan : Oyuncak arabaları sevmiyorum. Ethan : Büyük oyuncak ayıyı alabilir miyim?",
+  correctOptionId: "a",
+  characterIds: ["david", "ethan"],
+  grades: [6,7,8],
+  functions: ["imperatives", "giving_commands", "giving_a_warning", "givinginformation", "numbers", "agree_disagree", "use_of_simple_present_tense", "asking_permission", "use_of_modal_can_for_permission", "makingrequests", "possessive_adjective", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.900",
+  evidenceEnd: "0:05.401",
+
+  evidenceSentence: "Attendant : Choose a number. David : Don't choose number /thirteen/, it brings bad luck. Ethan : /I don't believe in lucky numbers/. Ethan : Can I change my number and try again?",
+  truefalsequestion: "Ethan chooses number 13.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "life_in_the_past_noah_victor",
+  correctOptionQuestions: [{"sentence":"Noah : Dad, why do you have a ___ icon in your hand? Victor : That's a floppy disk, we used it to save our files.","target":"save","choices":["save","safe","shave","serve"],"bonus":{"target":"disket","choices":["disket","misket","usb","plak"],"word":"floppy disk"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_noah_victor.mp4",
+  startframe: "00:08.652",
+  title: "The Real Save Icon",
+  transcript: "Victor : Noah, look what I found. Noah : Dad, why do you have a save icon in your hand? Victor : That's a floppy disk, we used it to /save/ our files. Noah : Wait, the save icon was a real thing?",
+  answerOptions: [
+    { id: "a", text: "Victor : Noah, bak ne buldum. Noah : Baba, neden elinde bir kaydetme simgesi var? Victor : Bu bir disket, onu dosyalarımızı /kaydetmek/ için kullanırdık. Noah : Bir dakika, kaydetme simgesi gerçek bir nesne miydi?" },
+    { id: "b", text: "Victor : Noah, bak ne buldum. Noah : Baba, neden elinde bir kaydetme simgesi var? Victor : Bu bir disket, onu dosyalarımızı silmek için kullanırdık. Noah : Bir dakika, kaydetme simgesi öyle birşey miydi?" }
+  ],
+  easyDistractor: "Victor : Noah, bak ne aldım. Noah : Baba, bu yeni bir bilgisayar oyunu mu? Victor : Evet, birlikte oynayabiliriz. Noah : Hemen bilgisayarı açalım mı?",
+  correctOptionId: "a",
+  characterIds: ["noah", "victor"],
+  grades: [6,7,8],
+  functions: ["simple_past_tense", "simple_past_tense_was_were", "imperatives", "askingforreason", "use_of_wh_questions_why_when", "givinginformation", "expressingsurprise", "confirming_information", "use_of_to_be_present", "use_of_simple_present_tense", "possessive_adjective", "use_of_object_pronouns", "gerunds_and_infinitives", "prepositions_of_place"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:04.652",
+  evidenceEnd: "0:08.402",
+
+  evidenceSentence: "Victor : Noah, look what I found. Noah : Dad, why do you have a save icon in your hand? Victor : That's a floppy disk, we used it to /save/ our files. Noah : Wait, the save icon was a real thing?",
+  truefalsequestion: "In the past, people used floppy disks to save their files.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "stranger_things_emma_haruto",
+  correctOptionQuestions: [{"sentence":"Haruto : It's bad luck to open it before ___.","target":"midnight","choices":["midnight","moonlight","daylight","midday"],"bonus":{"target":"hediye","choices":["hediye","noel ağacı","şeker","şömine"],"word":"present"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_emma_haruto.mp4",
+  startframe: "00:08.401",
+  
+  
+  title: "It's Already Midnight in Japan!",
+  transcript: "Emma : Dad, why can't I open my present now? Haruto : It's /bad luck/ to open it before midnight. Emma : But it's already midnight in Japan!",
+  answerOptions: [
+    { id: "a", text: "Emma : Baba, neden hediyemi şimdi açamıyorum? Haruto : Onu gece yarısından önce açmak /uğursuzluk/ getirir. Emma : Ama Japonya'da zaten gece yarısı!" },
+    { id: "b", text: "Emma : Baba, neden hediyemi şimdi açamıyorum? Haruto : Onu gece yarısından sonra açmak görgüsüzlüktür. Emma : Ama Japonya'da zaten gece yarısı!" }
+  ],
+  easyDistractor: "Emma : Baba, neden Noel ağacını süslüyoruz? Haruto : Çünkü yarın yeni yılın ilk günü. Emma : Harika, arkadaşlarımı davet edelim!",
+  correctOptionId: "a",
+  characterIds: ["emma", "haruto", "sophie"],
+  grades: [5, 6, 7, 8],
+  functions: ["askingforreason", "use_of_wh_questions_why_when", "expressing_prohibition", "use_of_modals_mustnt_and_cant_prohibition", "giving_a_warning", "givinginformation", "expressingtime", "countries", "agree_disagree", "use_of_to_be_present", "use_of_to_be_for_time", "possessive_adjective", "use_of_object_pronouns", "gerunds_and_infinitives", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: null,
+  evidenceEnd: null,
+
+  evidenceSentence: "Emma : Dad, why can't I open my present now? Haruto : It's /bad luck/ to open it before midnight. Emma : But it's already midnight in Japan!",
+  truefalsequestion: "Emma wants to open her present after midnight.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "stranger_things_hannah_lars",
+  correctOptionQuestions: [{"sentence":"Lars : Don't open your present ___ midnight, it brings bad luck.","target":"before","choices":["before","below","behind","beside"],"bonus":{"target":"sabah","choices":["sabah","öğle","akşam","gece yarısı"],"word":"midnight"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/stranger_things_hannah_lars.mp4",
+  title: "The Christmas Lights Go Out",
+  transcript: "Lars : Don't open your present before /midnight/, it brings bad luck. Hannah : Come on, Dad, you really don't believe that, do you? Hannah : Ok, ok, I won't open it.",
+  answerOptions: [
+    { id: "b", text: "Lars : Hediyeni /gece yarısından/ önce açma, uğursuzluk getirir. Hannah : Hadi ama baba, buna gerçekten inanmıyorsun, değil mi? Hannah : Tamam, tamam, açmayacağım." },
+    { id: "a", text: "Lars : Hediyeni öğleden önce açma, uğursuzluk getirir. Hannah : Hadi ama baba, buna gerçekten inanmıyorsun, değil mi? Hannah : Tamam, tamam, öğleyi bekleyeceğim." }
+  ],
+  easyDistractor: "Lars : Hediyeni Noel ağacının altına koy, orada daha güzel görünür. Hannah : Baba, ağacın ışıklarını da yakabilir miyim? Hannah : Tamam, tamam, sana yardım edeceğim.",
+  correctOptionId: "b",
+  characterIds: ["hannah", "lars", "ingrid"],
+  grades: [5, 6, 7, 8],
+  functions: ["imperatives", "giving_a_warning", "expressing_prohibition", "expressingtime", "givinginformation", "use_of_simple_present_tense", "agree_disagree", "tag_questions", "accepting", "future_response_ill", "possessive_adjective", "use_of_object_pronouns", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:02.401",
+
+  evidenceSentence: "Lars : Don't open your present before /midnight/, it brings bad luck. Hannah : Come on, Dad, you really don't believe that, do you? Hannah : Ok, ok, I won't open it.",
+  truefalsequestion: "Lars thinks opening the gifts before midnight brings bad luck.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "life_in_the_past_ethan_james",
+  correctOptionQuestions: [{"sentence":"Ethan : ___ games were on one disk? James : All these disks were for one game.","target":"How many","choices":["How many","How much","How often","How long"],"bonus":{"target":"bilgisayar","choices":["bilgisayar","hesap makinesi","ekran","cep telefonu"],"word":"computer"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_ethan_james.mp4",
+  startframe: "00:09.150",
+  title: "All These Disks for One Game",
+  transcript: "Ethan : Did you play computer games when you were a child? James : Of course, we used floppy disks. Ethan : How many games were on one disk? James : /All these disks were for one game/.",
+  answerOptions: [
+    { id: "a", text: "Ethan : Çocukken bilgisayar oyunları oynar mıydın? James : Elbette, disket kullanırdık. Ethan : Bir diskette kaç oyun vardı? James : /Bütün bu disketler tek bir oyun içindi/." },
+    { id: "b", text: "Ethan : Çocukken bilgisayar oyunları oynar mıydın? James : Elbette, disket kullanırdık. Ethan : Bir diskette kaç oyun vardı? James : Bir diskte 10-15 oyun olurdu." }
+  ],
+  easyDistractor: "Ethan : Çocukken futbol oynar mıydın? James : Elbette, arkadaşlarımla oynardım. Ethan : Kaç arkadaşın vardı? James : Beş arkadaşım vardı.",
+  correctOptionId: "a",
+  characterIds: ["ethan", "james"],
+  grades: [6,7,8],
+  functions: ["asking_about", "simple_past_tense", "simple_past_tense_was_were", "conjunctions_when_while", "givinginformation", "countable_uncountable", "numbers", "talking_about_hobbies", "prepositions_of_place", "responding_appropriately"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:09.150",
+  evidenceEnd: "0:12.651",
+
+  evidenceSentence: "Ethan : Did you play computer games when you were a child? James : Of course, we used floppy disks. Ethan : How many games were on one disk? James : /All these disks were for one game/.",
+  truefalsequestion: "In the past, one disk contained many games.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "life_in_the_past_ella_liam",
+  correctOptionQuestions: [{"sentence":"Ella : Dad, what's this? \nLiam : It's a Walkman, we used it to ___ .","target":"listen to music","choices":["listen to music","music lesson","play game","listen songs"],"bonus":{"target":"şarkı","choices":["şarkı","müzik","oyun","film"],"word":"song"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_ella_liam.mp4",
+  startframe: "00:10.401",
+  title: "How Did You Skip a Song?",
+  transcript: "Ella : Dad, what's this? Liam : It's a Walkman, we used it to /listen to music/. Ella : Wait, you didn't have Spotify? Ella : So, how did you skip a song?",
+  answerOptions: [
+    { id: "b", text: "Ella : Baba, bu ne? Liam : Bu bir Walkman, onu /müzik dinlemek için/ kullanırdık. Ella : Bir dakika, Spotify'ınız yok muydu? Ella : Peki, bir şarkıyı nasıl atlardınız?" },
+    { id: "a", text: "Ella : Baba, bu ne? Liam : Bu bir Walkman, onu oyun oynamak için kullanırdık. Ella : Bir dakika, Playstation'unuz yok muydu? Ella : Peki, nasıl oyun yüklerdiniz?" }
+  ],
+  easyDistractor: "Ella : Baba, bu ne? Liam : Bu eski bir fotoğraf makinesi, onunla fotoğraf çekerdik. Ella : Bir dakika, cep telefonunuz yok muydu? Ella : Peki, fotoğraflarınızı nasıl paylaşırdınız?",
+  correctOptionId: "b",
+  characterIds: ["ella", "liam"],
+  grades: [6,7,8],
+  functions: ["asking_about", "use_of_wh_questions_who_what", "givinginformation", "simple_past_tense", "gerunds_and_infinitives", "expressingsurprise", "describing_a_regular_habit", "describing_a_process", "use_of_to_be_present", "use_of_object_pronouns"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:02.151",
+  evidenceEnd: "0:05.401",
+
+  evidenceSentence: "Ella : Dad, what's this? Liam : It's a Walkman, we used it to /listen to music/. Ella : Wait, you didn't have Spotify? Ella : So, how did you skip a song?",
+  truefalsequestion: "In the past, people listened to music with their Walkman.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "life_in_the_past_ella_charlotte",
+  correctOptionQuestions: [{"sentence":"Charlotte : That's a record, people played music on gramophones. \nElla : How do you ___ the volume?","target":"reduce","choices":["reduce","produce","reuse","refuse"],"bonus":{"target":"plak","choices":["plak","cd","dvd","kaset"],"word":"record"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_ella_charlotte.mp4",
+  startframe: "00:04.150",
+  title: "The Gramophone Volume Control",
+  transcript: "Ella : Mom, I've never seen such a /big/ CD! Charlotte : That's a record, people played music on gramophones. Ella : How do you /reduce/ the volume?",
+  answerOptions: [
+    { id: "a", text: "Ella : Anne, daha önce hiç bu kadar /büyük/ bir CD görmedim! Charlotte : O bir plak, insanlar gramofonlarda müzik çalardı. Ella : Sesi nasıl /kısıyorsun/?" },
+    { id: "b", text: "Ella : Anne, daha önce hiç bu kadar değişik bir CD görmedim! Charlotte : O bir plak, insanlar gramofonlarda müzik çalardı. Ella : Sesi nasıl yükseltiyorsun?" }
+  ],
+  easyDistractor: "Ella : Anne, daha önce hiç böyle bir müzik aleti görmedim! Charlotte : O bir keman, çocukken keman çalardım. Ella : Bana keman çalmayı öğretir misin?",
+  correctOptionId: "a",
+  characterIds: ["ella", "charlotte"],
+  grades: [6,7,8],
+  functions: ["present_perfect", "frequency_adverbs", "expressingsurprise", "givinginformation", "simple_past_tense", "describing_a_regular_habit", "asking_about", "describing_a_process", "use_of_simple_present_tense", "use_of_to_be_present"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:00.000",
+  evidenceEnd: "0:02.901",
+
+  evidenceSentence: "Ella : Mom, I've never seen such a /big/ CD! Charlotte : That's a record, people played music on gramophones. Ella : How do you /reduce/ the volume?",
+  truefalsequestion: "In the past, the music were stored in records.",
+  truefalseanswer: true,
+
+  
+},
+  {
+  id: "life_in_the_past_emma_hannah",
+  correctOptionQuestions: [{"sentence":"Hannah : This is my mom's old Walkman! \nEmma : So, what happened to your ___ ?","target":"phone","choices":["phone","foam","bone","tone"],"bonus":{"target":"taşınabilir kasetçalar","choices":["taşınabilir kasetçalar","telefon","dijital kamera","oyun konsolu"],"word":"walkman"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_emma_hannah.mp4",
+  startframe: "00:10.368",
+  title: "The Cool Old Walkman",
+  transcript: "Emma : Hannah, what's that thing you're listening to? Hannah : This is my /mom's/ old Walkman! Emma : So, what happened to your phone? Hannah : Listening to songs on this Walkman is /cooler/!",
+  answerOptions: [
+    { id: "b", text: "Emma : Hannah, müzik dinlediğin o şey ne? Hannah : Bu /annemin/ eski Walkman'i! Emma : Peki, telefonuna ne oldu? Hannah : Bu Walkman'de şarkı dinlemek daha /havalı/!" },
+    { id: "a", text: "Emma : Hannah, müzik dinlediğin o şey ne? Hannah : Bu babamın eski Walkman'i! Emma : Peki, telefonuna ne oldu? Hannah : Bu Walkman'de şarkı dinlemek daha eğlenceli!" }
+  ],
+  easyDistractor: "Emma : Hannah, ne yapıyorsun? Hannah : En sevdiğim kitabı okuyorum! Emma : Kitabın konusu ne? Hannah : İki arkadaşın maceraları!",
+  correctOptionId: "b",
+  characterIds: ["emma", "hannah"],
+  grades: [5, 6, 7, 8],
+  functions: ["asking_about", "use_of_wh_questions_who_what", "present_progressive", "givinginformation", "simple_past_tense", "comparatives_of_adjectives", "expressing_a_preference", "gerunds_and_infinitives", "possessive_adjective", "use_of_to_be_present"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:02.400",
+  evidenceEnd: "0:09.151",
+
+  evidenceSentence: "Emma : Hannah, what's that thing you're listening to? Hannah : This is my /mom's/ old Walkman! Emma : So, what happened to your phone? Hannah : Listening to songs on this Walkman is /cooler/!",
+  truefalsequestion: "Hannah is listening to music on Spotify.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "life_in_the_past_benjamin_oliver",
+  correctOptionQuestions: [{"sentence":"Benjamin : Dad, this camera doesn't have a screen! \nOliver : ___ didn't have screens when I was a child.","target":"cameras","choices":["cameras","campers","hammers","camels"],"bonus":{"target":"ekran","choices":["ekran","fotoğraf makinası","dijital kamera","flaş"],"word":"screen"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_benjamin_oliver.mp4",
+  
+  title: "Selfies in the Past",
+  transcript: "Benjamin : Dad, this camera /doesn't have/ a screen! Oliver : Cameras didn't have screens when I was a child. Benjamin : How did you take selfies? Oliver : /Someone else took selfies for us/.",
+  answerOptions: [
+    { id: "b", text: "Benjamin : Baba, bu fotoğraf makinesinin ekranı /yok/! Oliver : Ben çocukken fotoğraf makinelerinin ekranı yoktu. Benjamin : Nasıl selfie çekerdiniz? Oliver : /Bizim için başka biri selfie çekerdi/." },
+    { id: "a", text: "Benjamin : Baba, bu fotoğraf makinesinin ekranı nerde? Oliver : Ben çocukken fotoğraf makinelerinin ekranı yoktu. Benjamin : Nasıl selfie çekerdiniz? Oliver : Aynanın karşısında selfie çekerdik." }
+  ],
+  easyDistractor: "Benjamin : Baba, bu fotoğraf makinesi çalışmıyor! Oliver : Çünkü pilleri bitmiş. Benjamin : Yeni pil alabilir miyiz? Oliver : Tabii, yarın alabiliriz.",
+  correctOptionId: "b",
+  characterIds: ["benjamin", "oliver"],
+  grades: [6,7,8],
+  functions: ["expressingsurprise", "asking_about", "givinginformation", "simple_past_tense", "simple_past_tense_was_were", "conjunctions_when_while", "describing_a_regular_habit", "use_of_simple_present_tense", "use_of_object_pronouns"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:00.401",
+  evidenceEnd: "0:02.651",
+
+  evidenceSentence: "Benjamin : Dad, this camera /doesn't have/ a screen! Oliver : Cameras didn't have screens when I was a child. Benjamin : How did you take selfies? Oliver : /Someone else took selfies for us/.",
+  truefalsequestion: "The old camera has a screen.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "life_in_the_past_ava_david",
+  correctOptionQuestions: [{"sentence":"Ava : How long did you wait for a reply? \nDavid : Sometimes three ___ .","target":"weeks","choices":["weeks","days","months","years"],"bonus":{"target":"mektup","choices":["mektup","e-mail","günlük","şiir"],"word":"letter"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_ava_david.mp4",
+  startframe: "00:09.401",
+  title: "Letters from a Pen Pal",
+  transcript: "Ava : Dad, who sent you all these letters? David : My pen pal from Kenya, we wrote to each other every month. Ava : How long did you wait for a reply? David : Sometimes three /weeks/.",
+  answerOptions: [
+    { id: "b", text: "Ava : Baba, bütün bu mektupları sana kim gönderdi? David : Kenya'daki mektup arkadaşım, her ay birbirimize yazardık. Ava : Bir cevap için ne kadar beklerdin? David : Bazen üç /hafta/." },
+    { id: "a", text: "Ava : Baba, bütün bu mektupları sana kim gönderdi? David : Kenya'daki mektup arkadaşım, her ay birbirimize yazardık. Ava : Bir cevap için ne kadar beklerdin? David : Bazen üç gün." }
+  ],
+  easyDistractor: "Ava : Baba, bu eski fotoğrafları kim çekti? David : Okul arkadaşım, her yaz birlikte tatile giderdik. Ava : Tatiliniz ne kadar sürerdi? David : Genellikle iki hafta.",
+  correctOptionId: "b",
+  characterIds: ["ava", "david_ava", "buddy"],
+  grades: [6,7,8],
+  functions: ["asking_about", "askingaboutsomeone", "use_of_wh_questions_who_what", "givinginformation", "simple_past_tense", "describing_a_regular_habit", "countries", "askinginformationabouttime", "expressingtime", "frequency_adverbs", "possessive_adjective", "use_of_object_pronouns", "numbers"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:09.434",
+  evidenceEnd: "0:11.184",
+
+  evidenceSentence: "Ava : Dad, who sent you all these letters? David : My pen pal from Kenya, we wrote to each other every month. Ava : How long did you wait for a reply? David : Sometimes three /weeks/.",
+  truefalsequestion: "In the past, Ava's father wrote e-mails to his friend from Kenya.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "life_in_the_past_ethan_james2",
+  correctOptionQuestions: [{"sentence":"Ethan : There is no ___ , how does this work? \nJames : This gramophone doesn't need electricity.","target":"cable","choices":["cable","table","label","fable"],"bonus":{"target":"elektrik","choices":["elektrik","esneklik","büyük şehir","etkinlik"],"word":"electricity"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_ethan_james2.mp4",
+  title: "Music Without Electricity",
+  transcript: "Ethan : Dad, what's this strange machine? James : It's a gramophone, people used it to /play records/. Ethan : There is no cable, how does this work? James : This gramophone /doesn't need electricity/.",
+  answerOptions: [
+    { id: "a", text: "Ethan : Baba, bu garip makine ne? James : O bir gramofon, insanlar onu /plak çalmak için/ kullanırdı. Ethan : Kablosu yok, bu nasıl çalışıyor? James : Bu gramofonun /elektriğe ihtiyacı yok/." },
+    { id: "b", text: "Ethan : Baba, bu garip makine ne? James : O bir gramofon, insanlar onu enstrüman çalmak için kullanırdı. Ethan : Kablosu yok, bu nasıl çalışıyor? James : Bu gramofon pille çalışıyor." }
+  ],
+  easyDistractor: "Ethan : Baba, bu eski televizyon çalışıyor mu? James : Hayır, yıllar önce bozuldu. Ethan : Onu tamir edebilir misin? James : Yeni parçalara ihtiyacım var.",
+  correctOptionId: "a",
+  characterIds: ["ethan", "james"],
+  grades: [6,7,8],
+  functions: ["asking_about", "use_of_wh_questions_who_what", "givinginformation", "simple_past_tense", "describing_a_regular_habit", "use_of_there_is_there_are", "use_of_simple_present_tense", "use_of_to_be_present", "expressing_needs", "use_of_object_pronouns", "gerunds_and_infinitives"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:02.151",
+  evidenceEnd: "0:04.652",
+
+  evidenceSentence: "Ethan : Dad, what's this strange machine? James : It's a gramophone, people used it to /play records/. Ethan : There is no cable, how does this work? James : This gramophone /doesn't need electricity/.",
+  truefalsequestion: "People used gramophones to play CDs in the past.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "life_in_the_past_emma_haruto",
+  correctOptionQuestions: [{"sentence":"Haruto : Yes, I was a very good student. \nEmma : This is your old school report, you ___ maths!","target":"failed","choices":["failed","filled","felt","fell"],"bonus":{"target":"karne","choices":["karne","izin kağıdı","geç kağıdı","mektup"],"word":"school report"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_emma_haruto.mp4",
+  startframe: "00:06.150",
+  title: "Dad's Old School Report",
+  transcript: "Emma : Dad, were you a good student at school? Haruto : Yes, I was a very good student. Emma : This is your old school report, you failed /maths/! Emma : Your teacher wrote, '/You should study harder/, /Haruto/!'",
+  answerOptions: [
+    { id: "a", text: "Emma : Baba, okulda iyi bir öğrenci miydin? Haruto : Evet, çok iyi bir öğrenciydim. Emma : Bu senin eski karnen, /matematikten/ kalmışsın! Emma : Öğretmenin, '/Daha çok ders çalışmalısın/, /Haruto/' diye yazmış!" },
+    { id: "b", text: "Emma : Baba, okulda iyi bir öğrenci miydin? Haruto : Evet, çok iyi bir öğrenciydim. Emma : Bu senin eski karnen, İngilizceden kalmışsın! Emma : Öğretmenin, 'Okulu aksatmamalısın, Haruto' diye yazmış!" }
+  ],
+  easyDistractor: "Emma : Baba, okulda en sevdiğin ders neydi? Haruto : En sevdiğim ders fen bilimleriydi. Emma : Ben de fen bilimlerini çok seviyorum. Emma : Yarın okulda bir deney yapacağız.",
+  correctOptionId: "a",
+  characterIds: ["emma", "haruto"],
+  grades: [6,7,8],
+  functions: ["asking_about", "confirming_information", "givinginformation", "simple_past_tense_was_were", "simple_past_tense", "comparatives_of_adjectives", "suggesting", "possessive_adjective", "use_of_to_be_present"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:05.150",
+  evidenceEnd: "0:12.150",
+
+  evidenceSentence: "Emma : Dad, were you a good student at school? Haruto : Yes, I was a very good student. Emma : This is your old school report, you failed /maths/! Emma : Your teacher wrote, '/You should study harder/, /Haruto/!'",
+  truefalsequestion: "Emma's father was very good at Maths when he was a child.",
+  truefalseanswer: false,
+
+  
+},
+  {
+  id: "life_in_the_past_hannah_ingrid",
+  correctOptionQuestions: [{"sentence":"Hannah : Your only good ___ is Physical Education.","target":"lesson","choices":["lesson","listen","lessen","lemon"],"bonus":{"target":"karne","choices":["karne","günlük","defter","geç kağıdı"],"word":"school report"}}],
+  status: "published",
+  rating: 8,
+  videoSrc: "assets/video/life_in_the_past_hannah_ingrid.mp4",
+  startframe: "00:07.768",
+  title: "Mom's Old School Report",
+  transcript: "Ingrid : Hannah, what are you doing, /you should study your lessons/. Hannah : Mom, look, I found your old school report. Ingrid : /How about some ice cream/? Hannah : Your only good lesson is /Physical Education/.",
+  answerOptions: [
+    { id: "b", text: "Ingrid : Hannah, ne yapıyorsun, /derslerine çalışmalısın/. Hannah : Anne, bak, eski karneni buldum. Ingrid : /Biraz dondurmaya ne dersin/? Hannah : İyi olduğun tek ders /beden eğitimi/." },
+    { id: "a", text: "Ingrid : Hannah, ne yapıyorsun, yemek yiyoruz. Hannah : Anne, bak, eski karneni buldum. Ingrid : Aç değil misin sen? Hannah : İyi olduğun tek ders müzik." }
+  ],
+  easyDistractor: "Ingrid : Hannah, neden müzik dinliyorsun? Hannah : Anne, yeni bir şarkı buldum. Ingrid : Birlikte dinleyelim mi? Hannah : Tabii, bu şarkıyı çok seviyorum.",
+  correctOptionId: "b",
+  characterIds: ["hannah", "ingrid"],
+  grades: [6,7,8],
+  functions: ["asking_about", "use_of_wh_questions_who_what", "present_progressive", "correcting_behaviour", "suggesting", "simple_past_tense", "givinginformation", "makingasuggestion", "possessive_adjective", "use_of_to_be_present", "imperatives"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: "0:01.400",
+  evidenceEnd: "0:04.151",
+
+  evidenceSentence: "Ingrid : Hannah, what are you doing, /you should study your lessons/. Hannah : Mom, look, I found your old school report. Ingrid : /How about some ice cream/? Hannah : Your only good lesson is /Physical Education/.",
+  truefalsequestion: "Hannah's mother wasn't good at her lessons in the past.",
+  truefalseanswer: true,
+
+  
+},
+  {
     id: "5_possesions_noah_part1",
     correctOptionQuestions: [{"sentence":"Noah : I have got a ___ set.","target":"chess","choices":["chess","chest","checkers","cards"],"bonus":{"target":"satranç","choices":["satranç","göğüs","dama","kartlar"]}}],
     status: "",
@@ -28225,9 +28995,11 @@ evidenceEnd: "0:03.739",
   
   {
   id: "origins_benjamin_jack_callum",
+  canonical: true,
   correctOptionQuestions: [{"sentence":"Callum : I'm Callum, and this is my ___ Jack.","target":"son","choices":["son","sun","some","child"],"bonus":{"target":"oğul","choices":["oğul","güneş","biraz","yakında"]}}],
   status: "published",
   rating: 7,
+  timeline: "past",
   videoSrc: "assets/video/origins_benjamin_jack_callum.mp4",
   title: "The Kite Rescue",
   transcript: "Benjamin : Oh no, my /kite/! Jack : Wait, /we can help you/! Benjamin : Thanks, sir, I'm Benjamin. Callum : I'm Callum, and this is my son Jack.",
@@ -28854,6 +29626,192 @@ evidenceEnd: "0:03.739",
   evidenceSentence: "David : Why do you wear the same jersey for every match? Lucas : /My team always wins/ when I wear it. David : But they're losing /three-nil/! Lucas : The match is not finished yet.",
   truefalsequestion: "Lucas thinks his jersey is lucky.",
   truefalseanswer: true,
+
+  
+},
+  
+  {
+  id: "stranger_things_chloe_hannah",
+  correctOptionQuestions: [{"sentence":"Chloe : Why are you tying so many ribbons to the tree? Hannah : I've got a lot of ___ .","target":"wishes","choices":["wishes","fishes","dishes","ribbons"],"bonus":{"target":"kurdele","choices":["kurdele","ip","süs","çiçek"],"word":"ribbon"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/stranger_things_chloe_hannah.mp4",
+  startframe: "00:09.695",
+  title: "Too Many Wishes",
+  transcript: "Chloe : Why are you tying so many ribbons to the tree? Hannah : I've got a lot of /wishes/. Chloe : Leave some branches for other people!",
+  answerOptions: [
+    { id: "a", text: "Chloe : Neden ağaca bu kadar çok kurdele bağlıyorsun? Hannah : Çok fazla /dileğim/ var. Chloe : Diğer insanlar için de birkaç dal bırak!" },
+    { id: "b", text: "Chloe : Neden ağaca bu kadar çok kurdele bağlıyorsun? Hannah : Çok fazla kurdelem var. Chloe : Başka ağaçlar için de birkaç kurdele ayır." }
+  ],
+  easyDistractor: "Chloe : Neden festivale geldin? Hannah : Arkadaşlarımla buluşmak istiyorum. Chloe : Hadi birlikte oyun oynayalım!",
+  correctOptionId: "a",
+  characterIds: ["chloe", "hannah"],
+  grades: [6,7,8],
+  functions: ["askingforreason", "use_of_wh_questions_why_when", "present_progressive", "have_got_has_got", "countable_uncountable", "givinginformation", "imperatives", "makingrequests", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:04.401",
+  evidenceEnd: "0:06.651",
+
+  evidenceSentence: "Chloe : Why are you tying so many ribbons to the tree? Hannah : I've got a lot of /wishes/. Chloe : Leave some branches for other people!",
+  truefalsequestion: "Hannah is tying ribbons to make some wishes.",
+  truefalseanswer: true,
+
+  
+},
+  
+  {
+  id: "stranger_things_chloe_julien_camille",
+  correctOptionQuestions: [{"sentence":"Camille : You should be ___ and wait, Chloe.","target":"patient","choices":["patient","present","payment","ancient"],"bonus":{"target":"hediye","choices":["hediye","yılbaşı","noel ağacı","noel baba"],"word":"present"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/stranger_things_chloe_julien_camille.mp4",
+  startframe: "00:00.401",
+  title: "What's Inside?",
+  transcript: "Camille : You should be /patient/ and wait, Chloe. Julien : Yes, opening your present early brings /bad luck/. Chloe : Fine, /I won't open/ it. Julien : Good girl!",
+  answerOptions: [
+    { id: "b", text: "Camille : /Sabırlı/ olmalı ve beklemelisin, Chloe. Julien : Evet, hediyeni erken açmak /uğursuzluk getirir/. Chloe : Tamam, /açmayacağım/. Julien : Aferin kızıma!" },
+    { id: "a", text: "Camille : İyi bir kız olmalı ve beklemelisin, Chloe. Julien : Evet, hediyeni erken açmak görgüsüzlüktür. Chloe : Yine de açacağım. Julien : Sen bilirsin." }
+  ],
+  easyDistractor: "Camille : Chloe, Noel ağacını süslemelisin. Julien : Evet, ışıkları da takmayı unutma. Chloe : Tamam, hemen yapacağım. Julien : Aferin kızıma! Chloe : Bana yardım eder misin?",
+  correctOptionId: "b",
+  characterIds: ["chloe", "julien", "camille", "luna"],
+  grades: [6,7,8],
+  functions: ["suggesting", "giving_a_warning", "givinginformation", "gerunds_and_infinitives", "use_of_simple_present_tense", "future_response_ill", "expressingtime", "possessive_adjective", "use_of_object_pronouns", "use_of_wh_questions_who_what", "responding_appropriately", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:01.651",
+  evidenceEnd: "0:08.651",
+
+  evidenceSentence: "Camille : You should be /patient/ and wait, Chloe. Julien : Yes, opening your present early brings /bad luck/. Chloe : Fine, /I won't open/ it. Julien : Good girl!",
+  truefalsequestion: "Chloe stops opening the present.",
+  truefalseanswer: true,
+
+  
+},
+  
+  {
+  id: "stranger_things_benjamin_jack3",
+  correctOptionQuestions: [{"sentence":"Benjamin : Why are you buying seven tickets?\nJack : Seven is my ___ number.","target":"lucky","choices":["lucky","unlucky","good luck","bad luck"],"bonus":{"target":"bilet","choices":["bilet","jeton","şans","para"],"word":"ticket"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/stranger_things_benjamin_jack3.mp4",
+  startframe: "00:02.400",
+  title: "The Lucky Ticket Seller",
+  transcript: "Benjamin : Why are you buying seven tickets? Jack : /Seven is my lucky number/. Benjamin : Well, it's certainly lucky for the ticket seller!",
+  answerOptions: [
+    { id: "b", text: "Benjamin : Neden yedi bilet alıyorsun? Jack : /Yedi benim uğurlu sayım/. Benjamin : Peki, bilet satıcısı için kesinlikle uğurlu bir sayı!" },
+    { id: "a", text: "Benjamin : Neden yedi bilet alıyorsun? Jack : Fazla alınca çıkma şansı artıyor. Benjamin : Peki, bilet satıcısı bundan gayet memnundur heralde!" }
+  ],
+  easyDistractor: "Benjamin : Neden bu kadar çok bilet alıyorsun? Jack : Arkadaşlarımla oyun oynamak istiyorum. Benjamin : Harika, ben de sizinle oynayabilirim!",
+  correctOptionId: "b",
+  characterIds: ["benjamin", "jack"],
+  grades: [5, 6, 7, 8],
+  functions: ["askingforreason", "use_of_wh_questions_why_when", "present_progressive", "numbers", "givinginformation", "use_of_to_be_present", "possessive_adjective", "target_social_language"],
+  theme: "stranger_things",
+  unit: "",
+
+  evidenceStart: "0:02.400",
+  evidenceEnd: "0:04.900",
+
+  evidenceSentence: "Benjamin : Why are you buying seven tickets? Jack : /Seven is my lucky number/. Benjamin : Well, it's certainly lucky for the ticket seller!",
+  truefalsequestion: "Jack's lucky number is eleven.",
+  truefalseanswer: false,
+
+  
+},
+  
+  {
+  id: "life_in_the_past_mia_giulia",
+  correctOptionQuestions: [{"sentence":"Mia : Mom, what's this ___ book, can I read it?","target":"enormous","choices":["enormous","numerous","envious","anonymous"],"bonus":{"target":"telefon rehberi","choices":["telefon rehberi","şarz cihazı","telefonla konuşmak","ev telefonu"],"word":"phone book"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/life_in_the_past_mia_giulia.mp4",
+  startframe: "00:01.150",
+  title: "The Old Phone Book",
+  transcript: "Mia : Mom, what's this enormous book, can I /read/ it? Giulia : It's just an old /phone book/. Mia : What's a phone book? Giulia : In the past, they kept thousands of phone numbers in it. Mia : I'll look for another book then.",
+  answerOptions: [
+    { id: "a", text: "Mia : Anne, bu devasa kitap ne, /okuyabilir miyim/? Giulia : O sadece eski bir /telefon rehberi/. Mia : Telefon rehberi nedir? Giulia : Eskiden içinde binlerce telefon numarası saklarlardı. Mia : O zaman başka bir kitap arayacağım." },
+    { id: "b", text: "Mia : Anne, bu devasa kitap ne, bakabilir miyim? Giulia : O sadece eski bir ansiklopedi. Mia : Ansiklopedi nedir? Giulia : Eskiden bilgileri ondan okurduk. Mia : O zaman bu kitabı okuyacağım." }
+  ],
+  easyDistractor: "Mia : Anne, bu küçük kutunun içinde ne var, açabilir miyim? Giulia : O eski bir mücevher kutusu. Mia : İçinde ne var? Giulia : Çocukken taktığım bileklikler var. Mia : Onları görmek istiyorum.",
+  correctOptionId: "a",
+  characterIds: ["mia", "giulia"],
+  grades: [6,7,8],
+  functions: ["asking_about", "use_of_wh_questions_who_what", "asking_permission", "use_of_modal_can_for_permission", "givinginformation", "simple_past_tense", "describing_a_regular_habit", "numbers", "expressingtime", "prepositions_of_place", "use_of_to_be_present", "use_of_object_pronouns", "future_response_ill"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: null,
+  evidenceEnd: null,
+
+  evidenceSentence: "Mia : Mom, what's this enormous book, can I /read/ it? Giulia : It's just an old /phone book/. Mia : What's a phone book? Giulia : In the past, they kept thousands of phone numbers in it. Mia : I'll look for another book then.",
+  truefalsequestion: "A phone book contains thousands of phone numbers in it.",
+  truefalseanswer: true,
+
+  
+    questiontype: ["truefalse","correctorder","missingword"],
+  },
+  
+  {
+  id: "life_in_the_past_olivia_fiona",
+  correctOptionQuestions: [{"sentence":"Olivia : How did you see your photos? \nFiona : We had to ___ for days.","target":"wait","choices":["wait","read","white","wake"],"bonus":{"target":"ekran","choices":["ekran","çığlık","akarsu","krema"],"word":"screen"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/life_in_the_past_olivia_fiona.mp4",
+  title: "Waiting Days to See a Photo",
+  transcript: "Olivia : Mum, where's the screen? Fiona : There isn't one, we used film cameras back then. Olivia : How did you see your photos? Fiona : We had to wait /for days/.",
+  answerOptions: [
+    { id: "b", text: "Olivia : Anne, ekran nerede? Fiona : Ekranı yok, o zamanlar filmli fotoğraf makineleri kullanırdık. Olivia : Fotoğraflarınızı nasıl görürdünüz? Fiona : /Günlerce/ beklemek zorundaydık." },
+    { id: "a", text: "Olivia : Anne, ekran nerede? Fiona : Ekranı yok, o zamanlar filmli fotoğraf makineleri kullanırdık. Olivia : Fotoğraflarınızı nasıl görürdünüz? Fiona : Birkaç ay beklemek zorundaydık." }
+  ],
+  easyDistractor: "Olivia : Anne, telefonum nerede? Fiona : Masanın üzerinde, biraz önce oraya bıraktın. Olivia : Onunla fotoğraf çekebilir miyim? Fiona : Tabii, ama önce şarj etmelisin.",
+  correctOptionId: "b",
+  characterIds: ["olivia", "fiona"],
+  grades: [6,7,8],
+  functions: ["asking_about", "askingaboutlocation", "givinginformation", "use_of_there_is_there_are", "simple_past_tense", "describing_a_regular_habit", "use_of_must_and_have_to_for_obligation", "expressingtime", "possessive_adjective", "use_of_to_be_present"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: null,
+  evidenceEnd: null,
+
+  evidenceSentence: "Olivia : Mum, where's the screen? Fiona : There isn't one, we used film cameras back then. Olivia : How did you see your photos? Fiona : We had to wait /for days/.",
+  truefalsequestion: "The old cameras had screens.",
+  truefalseanswer: false,
+
+  
+},
+  
+  {
+  id: "life_in_the_past_emma_sophie",
+  correctOptionQuestions: [{"sentence":"Emma : Could you ___ to the message?\nSophie : No, it's not a phone, Emma.","target":"reply","choices":["reply","apply","rely","fly"],"bonus":{"target":"çağrı ciğazı","choices":["çağrı ciğazı","mikrofon","modem","telgraf makinesi"],"word":"pager"}}],
+  status: "published",
+  rating: 7,
+  videoSrc: "assets/video/life_in_the_past_emma_sophie.mp4",
+  startframe: "00:13.354",
+  title: "The Old Hospital Pager",
+  transcript: "Emma : Mum, what's this thing? Sophie : It's a /pager/, in the past, I received messages from the hospital with it. Emma : Could you reply to the message? Sophie : /No/, it's not a phone, Emma.",
+  answerOptions: [
+    { id: "a", text: "Emma : Anne, bu şey ne? Sophie : O bir /çağrı cihazı/, eskiden onunla hastaneden mesaj alırdım. Emma : Mesaja cevap verebiliyor muydun? Sophie : /Hayır/, o bir telefon değil, Emma." },
+    { id: "b", text: "Emma : Anne, bu şey ne? Sophie : O bir telsiz, eskiden onunla hastaneden mesaj alırdım. Emma : Mesaja cevap verebiliyor muydun? Sophie : Evet, onunla mesajlara cevap verebiliyordum, Emma." }
+  ],
+  easyDistractor: "Emma : Anne, bu küçük şey ne? Sophie : O eski bir radyo, eskiden onunla müzik dinlerdim. Emma : Hâlâ çalışıyor mu? Sophie : Hayır, pilleri bitmiş.",
+  correctOptionId: "a",
+  characterIds: ["emma", "sophie"],
+  grades: [7,8],
+  functions: ["asking_about", "use_of_wh_questions_who_what", "givinginformation", "simple_past_tense", "describing_a_regular_habit", "expressingtime", "use_of_to_be_present", "use_of_object_pronouns"],
+  theme: "life_in_the_past",
+  unit: "",
+
+  evidenceStart: null,
+  evidenceEnd: null,
+
+  evidenceSentence: "Emma : Mum, what's this thing? Sophie : It's a /pager/, in the past, I received messages from the hospital with it. Emma : Could you reply to the message? Sophie : /No/, it's not a phone, Emma.",
+  truefalsequestion: "There is a mobile phone in Emma's hand.",
+  truefalseanswer: false,
 
   
 },

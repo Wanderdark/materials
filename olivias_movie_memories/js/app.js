@@ -289,6 +289,7 @@ function openRosterPicker() { const room = getLockedClassroom(); if (!room) { el
 function prepareFriendMode() {
   if (!friendMode) return;
   document.body.classList.add("omm-friend-mode");
+  $("#video-playback-speed")?.closest("label")?.remove();
   let profile = {}, session = {};
   try {
     profile = JSON.parse(localStorage.getItem("fpStudentProfile") || "{}") || {};
@@ -406,10 +407,18 @@ function beginFirstListen() {
     if (state !== currentState || state.question !== currentQuestion || els.game.hidden) return;
     state.phase = "video"; renderJokers(state); playVideo();
   };
-  if ((!teacherSettingsEnabled && !studentMode) || state.gameMode !== "omni" || wordWarmupQuestion === currentQuestion) return resume();
+  if ((!teacherSettingsEnabled && !studentMode && !friendMode) || state.gameMode !== "omni" || wordWarmupQuestion === currentQuestion) return resume();
   const student = activePlayer(state).student, roomId = classroomId;
   wordWarmup ||= window.LeagueListening.createWordWarmup(els);
   if (wordWarmup.show(currentQuestion, resume, rect => {
+    if (state !== currentState || state.question !== currentQuestion || els.game.hidden) return false;
+    if (friendMode) {
+      const { group, student } = activePlayer(currentState);
+      group.score += 25; student.score += 25;
+      animateScoreAward({ getBoundingClientRect: () => rect }, currentState.groupIndex, 25, group.score);
+      playAnswerSound(true);
+      return 25;
+    }
     if (studentMode) {
       if (!window.StudentGame?.awardListeningBonus) return false;
       window.StudentGame.awardListeningBonus(1);
@@ -522,13 +531,33 @@ async function useEchoJoker() { if (pendingVideoStart || !canUseJoker(state, "ec
 function useTimeFreezeJoker() { if (state?.phase !== "answer" || !state.timerId || !consumeJoker(state, "timeFreeze")) return; state.secondsLeft += GAME_CONFIG.timeFreezeSeconds; setTimer(state.secondsLeft); renderJokers(state); announceToast(`⏱ ${activePlayer(state).group.name}: TIME FREEZE · +${GAME_CONFIG.timeFreezeSeconds} SECONDS!`); }
 function useDoubleOrNothingJoker() { if (state?.phase !== "answer" || state.answered || !consumeJoker(state, "doubleOrNothing")) return; state.doubleOrNothing = true; renderJokers(state); announceToast(`×2 ${activePlayer(state).group.name}: DOUBLE OR NOTHING!`); }
 function useSlowTimeJoker() { if (!state || state.answered || state.slowTime || !(state.phase === "video" || (!studentMode && state.phase === "answer")) || !els.video.paused || !consumeJoker(state, "slowTime")) return; state.slowTime = true; const speed = randomEvents.getEventId() === "rapid-time" ? 1 : .8; window.LeagueListening.setVideoPlaybackBaseRate(speed); renderJokers(state); announceToast(`◔ ${activePlayer(state).group.name}: SLOW TIME · ${Math.round(speed * 100)}% VIDEO SPEED!`); }
-function nextTurn() { cancelPendingVideoStart(); randomEvents.resetTurn(); if (state?.gameMode === "omni") state.omniType = null; if (studentMode) { if (window.OliviaMemoryJourney?.shouldComplete?.()) { clearInterval(state?.timerId); restoreBackgroundMusic(); showScreen("setup"); window.OliviaMemoryJourney.complete(); return; } showAnnouncement(); return; } const next = advanceTurn(state); if (next === "roundComplete") { showScreen("round"); els.roundTitle.textContent = `ROUND ${state.round} COMPLETE`; els.roundMessage.textContent = "Every player has had one turn. Start another round or finish the game."; renderRoundScores(state); } else showAnnouncement(); }
+let roundButtonsTimer = 0;
+function lockRoundButtons() {
+  clearTimeout(roundButtonsTimer);
+  const buttons = [$("#continue-round-button"), $("#finish-game-button")];
+  const roundState = state, round = state.round;
+  buttons.forEach(button => { button.disabled = true; button.style.visibility = "hidden"; });
+  roundButtonsTimer = setTimeout(() => {
+    roundButtonsTimer = 0;
+    if (state !== roundState || state.round !== round || els.round.hidden) return;
+    buttons.forEach(button => { button.disabled = false; button.style.visibility = ""; });
+  }, 1000);
+}
+function nextTurn() { cancelPendingVideoStart(); randomEvents.resetTurn(); if (state?.gameMode === "omni") state.omniType = null; if (studentMode) { if (window.OliviaMemoryJourney?.shouldComplete?.()) { clearInterval(state?.timerId); restoreBackgroundMusic(); showScreen("setup"); window.OliviaMemoryJourney.complete(); return; } showAnnouncement(); return; } const next = advanceTurn(state); if (next === "roundComplete") { showScreen("round"); els.roundTitle.textContent = `ROUND ${state.round} COMPLETE`; els.roundMessage.textContent = "Every player has had one turn. Start another round or finish the game."; renderRoundScores(state); if (friendMode) lockRoundButtons(); } else showAnnouncement(); }
 function finalRosterPointRatio() { const completedRounds = state.round - (state.turnsInRound >= state.turnOrder.length ? 0 : 1); return { ...GAME_CONFIG.rosterPointRatio, gamePoints: completedRounds >= 2 ? 250 : 500 }; }
 function finishGame() { window.LeagueListening.setBackgroundMusicQuestion(false); cancelPendingVideoStart(); omniSelector?.cancel(); randomEvents.resetTurn(); showScreen("final"); renderFinal(state, getRosterPointAwards(state.groups, finalRosterPointRatio())); duckBackgroundMusic(); finalAudio.currentTime = 0; finalAudio.play().catch(() => {}); if (typeof FinalScreen !== "undefined") { FinalScreen.start(); FinalScreen.applyRays(document.querySelector(".winner-ann")); } }
 
 document.querySelectorAll("[data-group-count]").forEach((button) => button.addEventListener("click", () => { groupCount = Number(button.dataset.groupCount); document.querySelectorAll("[data-group-count]").forEach((item) => item.classList.toggle("is-selected", item === button)); syncSetup(); }));
 els.groupNameFields.addEventListener("change", (event) => { if (!event.target.matches("[data-group-name]")) return; groupNames[Number(event.target.dataset.groupName)] = event.target.value.toUpperCase() || `TEAM ${Number(event.target.dataset.groupName) + 1}`; syncSetup(); });
-els.teamEditor.addEventListener("click", (event) => { const picker = event.target.closest("[data-pick-roster]"); if (picker) { openTeamRosterPicker(Number(picker.dataset.pickRoster), picker); return; } const target = event.target.closest("[data-remove-student]"); if (!target) return; const [groupIndex, studentIndex] = target.dataset.removeStudent.split(":").map(Number); setupGroups[groupIndex].splice(studentIndex, 1); syncSetup(); });
+els.teamEditor.addEventListener("click", (event) => { const picker = event.target.closest("[data-pick-roster]"); if (picker) { openTeamRosterPicker(Number(picker.dataset.pickRoster), picker); return; } const move = event.target.closest("[data-move-student]");
+  if (move) {
+    const [group, index] = move.dataset.moveStudent.split(":").map(Number);
+    const source = setupGroups[group], target = setupGroups[(group + 1) % groupCount];
+    if (target[index]) [source[index], target[index]] = [target[index], source[index]];
+    else target.push(source.splice(index, 1)[0]);
+    syncSetup(); return;
+  }
+  const target = event.target.closest("[data-remove-student]"); if (!target) return; const [groupIndex, studentIndex] = target.dataset.removeStudent.split(":").map(Number); setupGroups[groupIndex].splice(studentIndex, 1); syncSetup(); });
 $("#open-roster-button").addEventListener("click", openRosterPicker); document.querySelectorAll("[data-close-roster]").forEach((button) => button.addEventListener("click", () => { els.rosterDialog.hidden = true; }));
 $("#add-student-button").addEventListener("click", () => { const name = els.manualName.value.trim(); const team = Number(els.manualTeam.value); if (!name) return; setupGroups[team].push(name); els.manualName.value = ""; syncSetup(); });
 els.start.addEventListener("click", beginGame); els.difficultyButtons.forEach((button) => button.addEventListener("click", () => { if (setDifficulty(state, button.dataset.difficulty)) { window.LeagueListening.dismissCharacterIntro(() => { setDifficultySelection(state.difficulty); beginFirstListen(); }); } })); els.playVideo.addEventListener("click", () => state?.videoPlays ? playVideo() : beginFirstListen()); els.replay.addEventListener("click", () => playVideo()); els.answerNow.addEventListener("click", finishVideoSegment); els.overrideReplay.addEventListener("click", () => { if (state?.phase === "video" && els.video.paused && !els.decisionOverlay.hidden) playVideo(true); }); els.video.addEventListener("play", () => { duckBackgroundMusic(); els.playVideo.hidden = true; els.fallback.hidden = true; els.replay.disabled = true; els.answerNow.disabled = false; els.overrideReplay.disabled = true; renderJokers(state); }); els.video.addEventListener("ended", finishVideoSegment); els.video.addEventListener("error", () => { stopSegmentMonitor(); restoreBackgroundMusic(); if (!retryVideoFromR2()) replaceMissingVideo(); });

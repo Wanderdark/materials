@@ -8,18 +8,19 @@
   const lockSelector = "[data-radial-lock]";
   // Each game already exposes its setup, play and result screens in the DOM.
   const gameScreens = {
-    "word_master/index.html": { play: "#app", final: "#winner-overlay.open" },
-    "word_overlord/index.html": { play: "#app", final: "#winner-overlay.open" },
-    "word_contest/index.html": { play: "#scores-btn.visible", final: "#winner-overlay.open" },
-    "word_rivals/index.html": { play: "body.game-active", final: "#tb-result-overlay.open" },
-    "word_reveal/index.html": { play: "body.game-active", final: "#winner-overlay.open" },
-    "word_reveal/sp.html": { play: "body.game-active", final: "#final-overlay" },
-    "word_quest/index.html": { play: "body.game-active", final: "#sp-gameover" },
-    "word_duel/index.html": { play: "#game-screen", final: "#win-overlay.open, #tournament-champion" },
+    "word_master/index.html": { play: "#app", final: "#winner-overlay.open", setup: "#main-menu, #student-overlay, #name-overlay, #content-selection-overlay" },
+    "word_overlord/index.html": { play: "#app", final: "#winner-overlay.open", setup: "#main-menu, #student-overlay, #name-overlay" },
+    "word_contest/index.html": { play: "#scores-btn.visible", final: "#winner-overlay.open", setup: "#main-menu, #student-overlay, #name-overlay, #diff-overlay, #content-selection-overlay" },
+    "word_rivals/index.html": { play: "body.game-active", final: "#tb-result-overlay.open", setup: "#main-menu, #student-overlay, #name-overlay, #avatar-select-overlay, #content-selection-overlay" },
+    "word_reveal/index.html": { play: "body.game-active", final: "#winner-overlay.open", setup: "#main-menu, #student-overlay, #name-overlay, #content-selection-overlay" },
+    "word_reveal/sp.html": { play: "body.game-active", final: "#final-overlay", setup: "#main-menu" },
+    "word_quest/index.html": { play: "body.game-active", final: "#sp-gameover", setup: "#main-menu, #sp-mode-overlay, #sp-newgame-overlay" },
+    "word_duel/index.html": { play: "#game-screen", final: "#win-overlay.open, #tournament-champion", setup: "#screen-welcome, #screen-tutorial, #screen-student-select, #screen-tournament" },
     "word_tug_of_war/index.html": { play: "#game-screen", final: "#result-screen" },
     "team_challengers/index.html": { play: "#game-screen, #round-screen", final: "#winner-overlay.open" },
     "olivias_movie_memories/index.html": { play: "#game-screen, #round-screen", final: "#final-screen" },
-    "song_presenter/index.html": { play: "#duelScoreboard", final: "#duelFinalScores" },
+    "quiz_competition/index.html": { play: "#game-screen, #round-screen", final: "#final-screen" },
+    "song_presenter/index.html": { play: "#duelScoreboard", final: "#duelFinalScores", setup: "#duelSetupOverlay, #libraryScreen" },
     "word_hunt/clash_of_words_v7.html": { play: "#screen-game", final: "#overlay-game-over" },
     "word_crush/index.html": { play: "#game-screen, #adv-run-screen", final: "#result-screen" },
     "word_crush/gemoria_class.html": { play: "#game-screen, #adv-run-screen, #overlay-student-current, #auto-lb.show, #result-screen", final: "#overlay-final-scores" },
@@ -573,7 +574,9 @@
     document.addEventListener("selectstart", event => {
       if (hold || launcher?.open) event.preventDefault();
     }, true);
-    const handlesContextMenu = event => triggerMode === "right-click" && !event.defaultPrevented && event.button === 2 && canOpenAt(event.target, event.pointerId);
+    // Page-wide native menu suppression must not disable classroom shortcuts.
+    // Controls with their own right-click actions are excluded by canOpenAt.
+    const handlesContextMenu = event => triggerMode === "right-click" && event.button === 2 && canOpenAt(event.target, event.pointerId);
     window.ClassroomRadial = { ...window.ClassroomRadial, handlesContextMenu };
     document.addEventListener("contextmenu", event => {
       if (!handlesContextMenu(event)) return;

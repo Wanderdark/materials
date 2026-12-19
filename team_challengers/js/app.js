@@ -504,7 +504,15 @@
     const heading = TC.els.teamEditor.children[index]?.querySelector("h3"); if (heading) heading.textContent = groupNames[index];
     const option = TC.els.manualTeam.options[index]; if (option) option.textContent = groupNames[index];
   });
-  TC.els.teamEditor.addEventListener("click", (event) => { const button = event.target.closest("[data-remove-student]"); if (!button) return; setupGroups[Number(button.dataset.removeGroup)].splice(Number(button.dataset.removeStudent), 1); syncSetup(); });
+  TC.els.teamEditor.addEventListener("click", (event) => { const move = event.target.closest("[data-move-student]");
+    if (move) {
+      const group = Number(move.dataset.moveGroup), index = Number(move.dataset.moveStudent);
+      const source = setupGroups[group], target = setupGroups[(group + 1) % groupCount];
+      if (target[index]) [source[index], target[index]] = [target[index], source[index]];
+      else target.push(source.splice(index, 1)[0]);
+      syncSetup(); return;
+    }
+    const button = event.target.closest("[data-remove-student]"); if (!button) return; setupGroups[Number(button.dataset.removeGroup)].splice(Number(button.dataset.removeStudent), 1); syncSetup(); });
   $("#add-student-button").addEventListener("click", addManualStudent); TC.els.manualName.addEventListener("keydown", (event) => { if (event.key === "Enter") addManualStudent(); });
   $("#open-roster-button").addEventListener("click", openRosterPicker); document.querySelectorAll("[data-close-roster]").forEach((button) => button.addEventListener("click", () => { TC.els.rosterDialog.hidden = true; })); document.querySelectorAll("[data-close-award-breakdown]").forEach((button) => button.addEventListener("click", closeAwardBreakdown));
 TC.els.proceed.addEventListener("click", proceedToCurriculum); TC.els.start.addEventListener("click", startGame); $("#back-to-teams-button").addEventListener("click", () => TC.friendMode ? location.assign("../student-zone/index.html") : TC.showScreen("setup")); $("#keep-spin-button").addEventListener("click", keepSpinResult); $("#spin-again-button").addEventListener("click", useSpinAgain); $("#use-joker-button").addEventListener("click", openJokerOverlay); $("#tc-joker-fifty-button").addEventListener("click", useFiftyFifty); $("#tc-joker-double-button").addEventListener("click", useDoublePoints); $("#tc-joker-cancel-button").addEventListener("click", closeJokerOverlay); $("#tc-joker-overlay").addEventListener("click", (event) => { if (event.target.id === "tc-joker-overlay") closeJokerOverlay(); }); $("#next-turn-button").addEventListener("click", handleNextTurn); $("#continue-round-button").addEventListener("click", continueRound); $("#end-round-button").addEventListener("click", finishGame);

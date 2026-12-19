@@ -52,9 +52,12 @@
       options.filter(button => button !== winner).forEach(button => button.classList.add("is-exiting"));
       action.hidden = false; action.textContent = "CONTINUE"; action.disabled = true;
       if (correct) {
-        let awarded = false;
-        try { awarded = award?.(winner.getBoundingClientRect()) === true; } catch (_) {}
-        result.textContent = awarded ? "CORRECT! · +1" : "CORRECT!";
+        let points = 0;
+        try {
+          const earned = award?.(winner.getBoundingClientRect());
+          points = earned === true ? 1 : Number.isFinite(earned) && earned > 0 ? earned : 0;
+        } catch (_) {}
+        result.textContent = points ? "CORRECT! · +" + points : "CORRECT!";
       }
       later(() => { action.disabled = false; action.focus({ preventScroll: true }); }, 1000);
     }
@@ -81,10 +84,20 @@
       question = getWordWarmupQuestion(item);
       if (!question) return false;
       answered = revealed = false; onContinue = complete; award = onAward;
-      root = document.createElement("section"); root.className = "word-warmup";
+      root = document.createElement("section"); root.className = "word-warmup is-preview";
       root.setAttribute("role", "region"); root.setAttribute("aria-label", "Word meaning challenge");
       root.innerHTML = '<header class="ww-heading"><span>WORD CHALLENGE</span><h2></h2></header><div class="ww-clock" role="timer" aria-label="Seconds remaining"><b>10</b></div><div class="ww-options"></div><footer class="ww-footer"><strong class="ww-result" role="status" aria-live="polite"></strong><button type="button" class="ww-action" hidden>REVEAL</button></footer>';
       root.querySelector("h2").textContent = question.word.toUpperCase();
+      const countdown = document.createElement("div"); countdown.className = "ww-preview-countdown";
+      countdown.hidden = true; countdown.setAttribute("role", "timer"); root.append(countdown);
+      let previewStarted = false;
+      function startPreview() {
+        if (previewStarted) return;
+        previewStarted = true; countdown.hidden = false; countdown.textContent = "3";
+        later(() => { countdown.textContent = "2"; }, 1000);
+        later(() => { countdown.textContent = "1"; }, 2000);
+        later(startQuestion, 3000);
+      }
       action = root.querySelector(".ww-action"); result = root.querySelector(".ww-result");
       footer = root.querySelector(".ww-footer");
       const controls = els.videoWrap.closest(".listening-stage")?.querySelector(".video-controls");
@@ -96,11 +109,13 @@
       }
       options = choices.map((choice, index) => {
         const button = document.createElement("button"); button.type = "button"; button.className = "ww-option ww-option-" + index;
+        button.disabled = true;
         button.dataset.correct = String(choice === question.target);
         const letter = document.createElement("span"); letter.className = "ww-letter"; letter.textContent = String.fromCharCode(65 + index);
         const text = document.createElement("strong"); text.textContent = choice;
         button.append(letter, text);
         button.onclick = () => {
+          if (button.disabled) return;
           if (performance.now() >= deadline) finish(null, true); else finish(button);
         };
         root.querySelector(".ww-options").append(button); return button;
@@ -116,9 +131,14 @@
       background.setAttribute("aria-hidden", "true");
       background.style.opacity = "0";
       background.onloadeddata = background.onseeked = () => {
-        if (background && !background.seeking && background.readyState >= 2) background.style.opacity = "1";
+        const position = background && Number.isFinite(background.duration) && startAt >= background.duration ? 0 : startAt;
+        if (background && !background.seeking && background.readyState >= 2 && Math.abs(background.currentTime - position) < .15) {
+          background.style.opacity = "1";
+          startPreview();
+        }
       };
       const startKey = Object.keys(item).find(key => key.toLowerCase() === "startframe");
+      const hasStartFrame = startKey && item[startKey] != null && String(item[startKey]).trim() !== "";
       const startAt = parseWarmupStartFrame(startKey ? item[startKey] : 0);
       const sources = [...new Set([els.video.getAttribute("src") || item.videoSrc || els.video.currentSrc, els.video.dataset.remoteFallbackSrc].filter(Boolean))];
       let sourceIndex = 0;
@@ -133,27 +153,34 @@
       if (sources.length) background.src = sources[0];
       root.prepend(background); els.videoWrap.append(root);
       els.videoStatus.textContent = "";
-      const reduced = document.body.classList.contains("lite-mode") || matchMedia("(prefers-reduced-motion: reduce)").matches;
-      options.forEach((button, index) => {
-        const rect = button.getBoundingClientRect(), right = index % 2 === 1, bottom = index >= 2;
-        const x = right ? innerWidth - rect.left + 32 : -rect.right - 32;
-        const y = bottom ? innerHeight - rect.top + 32 : -rect.bottom - 32;
-        button.style.setProperty("--ww-origin-x", x + "px"); button.style.setProperty("--ww-origin-y", y + "px");
-        if (reduced || !button.animate) return;
-        motions.push(button.animate([{ opacity: 0, transform: "translate(" + x + "px," + y + "px) scale(.7)" }, { opacity: 1, transform: "translate(0,0) scale(1)" }], { duration: 650, delay: index * 55, easing: "cubic-bezier(.16,.8,.22,1)", fill: "backwards" }));
-      });
-      deadline = performance.now() + 10000;
-      const clock = root.querySelector(".ww-clock");
-      const tick = () => {
-        if (!root || answered) return;
-        const remaining = Math.max(0, deadline - performance.now());
-        clock.querySelector("b").textContent = String(Math.ceil(remaining / 1000));
-        clock.style.setProperty("--remaining", String(remaining / 100));
-        clock.classList.toggle("is-urgent", remaining <= 3000);
-        if (!remaining) finish(null, true);
-      };
-      tick(); ticker = setInterval(tick, 100); later(() => finish(null, true), 10000);
-      options[0].focus({ preventScroll: true });
+      if (!hasStartFrame) { previewStarted = true; startQuestion(); }
+      else if (!sources.length) startPreview();
+      else later(startPreview, 5000);
+      function startQuestion() {
+        root.classList.remove("is-preview"); countdown.remove();
+        options.forEach(button => { button.disabled = false; });
+        const reduced = document.body.classList.contains("lite-mode") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        options.forEach((button, index) => {
+          const rect = button.getBoundingClientRect(), right = index % 2 === 1, bottom = index >= 2;
+          const x = right ? innerWidth - rect.left + 32 : -rect.right - 32;
+          const y = bottom ? innerHeight - rect.top + 32 : -rect.bottom - 32;
+          button.style.setProperty("--ww-origin-x", x + "px"); button.style.setProperty("--ww-origin-y", y + "px");
+          if (reduced || !button.animate) return;
+          motions.push(button.animate([{ opacity: 0, transform: "translate(" + x + "px," + y + "px) scale(.7)" }, { opacity: 1, transform: "translate(0,0) scale(1)" }], { duration: 650, delay: index * 55, easing: "cubic-bezier(.16,.8,.22,1)", fill: "backwards" }));
+        });
+        deadline = performance.now() + 10000;
+        const clock = root.querySelector(".ww-clock");
+        const tick = () => {
+          if (!root || answered) return;
+          const remaining = Math.max(0, deadline - performance.now());
+          clock.querySelector("b").textContent = String(Math.ceil(remaining / 1000));
+          clock.style.setProperty("--remaining", String(remaining / 100));
+          clock.classList.toggle("is-urgent", remaining <= 3000);
+          if (!remaining) finish(null, true);
+        };
+        tick(); ticker = setInterval(tick, 100); later(() => finish(null, true), 10000);
+        options[0].focus({ preventScroll: true });
+      }
       return true;
     }
     return { show, cancel, get active() { return Boolean(root); } };

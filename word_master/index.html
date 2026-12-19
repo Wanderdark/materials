@@ -2578,8 +2578,8 @@
     <div class="timer-setting">
       <div class="timer-setting-label">⌨ YAZMA SÜRESİ</div>
       <div class="timer-options">
-        <button class="timer-opt"        id="ttimer-30" onclick="setTypingTimer(30)">30 sn</button>
-        <button class="timer-opt active" id="ttimer-0"  onclick="setTypingTimer(0)">NO TIMER</button>
+        <button class="timer-opt active" id="ttimer-20" onclick="setTypingTimer(20)">20 sn</button>
+        <button class="timer-opt"        id="ttimer-0"  onclick="setTypingTimer(0)">NO TIMER</button>
       </div>
     </div>
 
@@ -3163,7 +3163,7 @@ function _syncTimerBtns() {
     const b = document.getElementById('qtimer-' + v);
     if(b) b.classList.toggle('active', questionTimerSec === v);
   });
-  [30, 0].forEach(v => {
+  [20, 0].forEach(v => {
     const b = document.getElementById('ttimer-' + v);
     if(b) b.classList.toggle('active', typingTimerSec === v);
   });
@@ -3528,8 +3528,7 @@ function applyJokerDegistir() {
 
   const pts = currentPts;
   const idx = Math.floor(Math.random() * questions[pts].length);
-  currentQ  = questions[pts].splice(idx, 1)[0];
-  questionsLeft[pts]--;
+  currentQ = takeQuestion(pts, idx);
   updateUI();
 
   // Hex + tanım + sayaç yenile (q-overlay açık kalsın)
@@ -3547,9 +3546,6 @@ function applyJokerDegistir() {
 /* ── SORUYU GEÇ (öğretmen) ── */
 function skipQuestion() {
   closeOverrideModal();
-  // Mevcut soruyu geçici olarak havuza geri koy — gerçek zorluk seçiminden önce
-  questions[currentPts].push(currentQ);
-  questionsLeft[currentPts]++;
 
   // Önce aynı zorlukta başka soru ara; yoksa diğer mevcut zorluk seviyelerine bak
   const otherLevels = Object.keys(questions).map(Number).filter(l => l !== currentPts);
@@ -3558,15 +3554,10 @@ function skipQuestion() {
   let   targetPool  = null;
   for(const lvl of allLevels) {
     const pool = questions[lvl] || [];
-    // Aynı seviyedeyse currentQ dışında en az 1 soru olmalı
-    const available = lvl === currentPts ? pool.filter(q => q !== currentQ) : pool;
-    if(available.length > 0) { targetPts = lvl; targetPool = available; break; }
+    if(pool.length > 0) { targetPts = lvl; targetPool = pool; break; }
   }
 
   if(!targetPts) {
-    // Hiçbir seviyede başka soru yok — geri al ve uyar
-    questions[currentPts].pop();
-    questionsLeft[currentPts]--;
     showToast('⚠️ Tüm zorluk seviyelerinde başka soru kalmadı!');
     return;
   }
@@ -3577,12 +3568,9 @@ function skipQuestion() {
   if(_mt) { _mt.style.color = ''; _mt.style.textShadow = ''; }
 
   // Yeni soru seç
-  const pick     = targetPool[Math.floor(Math.random() * targetPool.length)];
-  const pickIdx  = questions[targetPts].indexOf(pick);
-  currentQ       = questions[targetPts].splice(pickIdx, 1)[0];
+  currentQ = takeQuestion(targetPts, Math.floor(Math.random() * targetPool.length));
   const prevPts  = currentPts;
   currentPts     = targetPts;
-  questionsLeft[targetPts]--;
 
   // Per-soru state sıfırla (_jokerUsedThisTurn korunmaz — temiz başlangıç)
   isLocked          = false;
@@ -3824,7 +3812,11 @@ function startGameDirect() {
     const pool = quizPool[pts].slice();
     shuffle(pool);
     questions[pts]     = pool.map(p => p[0]);
-    pool.forEach(p => { answers[p[0]] = p[2]; questionTurkish[p[0]] = p[1]; questionHints[p[0]] = p[3]; });
+    pool.forEach(p => {
+      answers[p[0]] = p[2].replace(/[\p{P}\p{S}]/gu, '').replace(/\s+/g, ' ').trim();
+      questionTurkish[p[0]] = p[1];
+      questionHints[p[0]] = p[3];
+    });
     questionsLeft[pts] = pool.length;
     totalQ[pts]        = pool.length;
   });
@@ -3878,7 +3870,7 @@ function updateUI() {
   u.nextBtn.classList.toggle('visible', false);
   // HARF AL butonu
   if(u.harfBtn) {
-    const wordLen = currentQ ? (answers[currentQ] || '').length : 0;
+    const wordLen = (answers[currentQ] || '').replace(/ /g, '').length;
     // ⚡ Challenge: harf al kapalı  |  🕐 cooldown aktif
     u.harfBtn.disabled = !questionShown || revealedIndices.size >= wordLen || _wheelChallengeOn || _harfAlCooldown;
     // Cooldown değilse "HARF AL" label'ını geri yaz (countdown clearlanmış olabilir)
@@ -3945,7 +3937,7 @@ function openLetterOverlay(pts) {
   grid.innerHTML = '';
   const countByLen = {};
   questions[pts].forEach(def => {
-    const len = (answers[def] || '').length;
+    const len = (answers[def] || '').replace(/ /g, '').length;
     if(len > 0) countByLen[len] = (countByLen[len] || 0) + 1;
   });
   const lens = Object.keys(countByLen).map(Number).sort((a, b) => a - b);
@@ -3972,7 +3964,7 @@ function closeLetterOverlay() {
 function pickLetterAndShow(pts, letterCount) {
   closeLetterOverlay();
   // Filter pool by word length
-  const pool = questions[pts].filter(def => (answers[def] || '').length === letterCount);
+  const pool = questions[pts].filter(def => (answers[def] || '').replace(/ /g, '').length === letterCount);
   if(pool.length === 0) { showToast('Bu uzunlukta soru kalmadı!'); return; }
 
   isLocked = true;
@@ -3986,9 +3978,7 @@ function pickLetterAndShow(pts, letterCount) {
   // Pick random, remove from pool
   const pick = pool[Math.floor(Math.random() * pool.length)];
   const idx  = questions[pts].indexOf(pick);
-  if(idx >= 0) questions[pts].splice(idx, 1);
-  currentQ = pick;
-  questionsLeft[pts]--;
+  currentQ = takeQuestion(pts, idx);
 
   updateUI();
   openQOverlay();
@@ -4006,6 +3996,19 @@ function dismissOverlaysNow() {
   if(lb) { clearTimeout(autoLbTimer); lb.classList.remove('show'); }
 }
 
+function takeQuestion(pts, idx) {
+  const question = questions[pts][idx];
+  const key = text => (text || '').trim().replace(/\s+/g, ' ').toUpperCase();
+  const clue = key(question);
+  const answer = key(answers[question]);
+  for(const level of Object.keys(questions)) {
+    questions[level] = questions[level].filter(q =>
+      key(q) !== clue && (!answer || key(answers[q]) !== answer));
+    questionsLeft[level] = questions[level].length;
+  }
+  return question;
+}
+
 // showQuestion: direct — bypasses letter selection (kept for potential internal use)
 function showQuestion(pts) {
   if(isLocked) return;
@@ -4020,8 +4023,7 @@ function showQuestion(pts) {
   stopTimer();
   currentPts = pts;
   const idx = Math.floor(Math.random() * questions[pts].length);
-  currentQ = questions[pts].splice(idx, 1)[0];
-  questionsLeft[pts]--;
+  currentQ = takeQuestion(pts, idx);
   updateUI();
   openQOverlay();
   flashWord(currentQ);
@@ -4495,7 +4497,7 @@ function updateScoreBadge() {
 /* ── TIMER ── */
 let timerMax       = 30; // total seconds for current question
 let questionTimerSec = 45; // ayarlanabilir soru süresi: 30 | 45 | 60
-let typingTimerSec   =  0; // ayarlanabilir yazma süresi: 0 (yok) | 30
+let typingTimerSec   = 20; // ayarlanabilir yazma süresi: 0 (yok) | 20
 
 function startTimer(sec) {
   playTimerMusic();
@@ -6558,9 +6560,9 @@ function handleKbKey(key) {
 
   if(key === '⌫') {
     if(_typedAnswer.length > 0) _typedAnswer = _typedAnswer.slice(0, -1);
-  } else if(key !== ' ' && _typedAnswer.length < maxTyped) {
+  } else if(key !== ' ' && _typedAnswer.length < maxTyped + (nonSpaceLen >= 6 && maxTyped > 0 ? 1 : 0)) {
     _typedAnswer += key;
-    if(_typedAnswer.length === maxTyped) {
+    if(nonSpaceLen < 6 && _typedAnswer.length === maxTyped) {
       const ans = answers[currentQ] || '';
       const typablePositions = [];
       for(let i = 0; i < ans.length; i++) {
@@ -6595,6 +6597,7 @@ function handleKbKey(key) {
 
 function updateHexTyping() {
   const answer = answers[currentQ] || '';
+  const lastTypedIndex = answer.replace(/ /g, '').length - revealedIndices.size - 1;
   let ti = 0; // index into _typedAnswer (skips revealed + space positions)
   for(let i = 0; i < answer.length; i++) {
     if(answer[i] === ' ') continue;
@@ -6605,7 +6608,7 @@ function updateHexTyping() {
     if(ti < _typedAnswer.length) {
       // Yazılmış harf
       inner.className = 'hex-inner typed';
-      ltr.textContent = _typedAnswer[ti];
+      ltr.textContent = ti === lastTypedIndex ? _typedAnswer.slice(ti) : _typedAnswer[ti];
     } else if(ti === _typedAnswer.length) {
       // İmleç pozisyonu — bir sonraki yazılacak hex
       inner.className = 'hex-inner typing-cursor';
@@ -6619,26 +6622,34 @@ function updateHexTyping() {
   }
 }
 
+function isOneTypingEdit(typed, expected) {
+  if(!typed || Math.abs(typed.length - expected.length) > 1) return false;
+  let i = 0;
+  while(i < typed.length && i < expected.length && typed[i] === expected[i]) i++;
+  if(typed.length === expected.length) {
+    return i < typed.length && typed.slice(i + 1) === expected.slice(i + 1);
+  }
+  if(typed.length < expected.length) return typed.slice(i) === expected.slice(i + 1);
+  return typed.slice(i + 1) === expected.slice(i);
+}
+
 function checkTypedAnswer() {
+  if(!_inTypingPhase) return;
   _inTypingPhase = false;
   stopTimer();
   const answer = answers[currentQ] || '';
-  // Revealed + typed harfleri birleştir (boşluk pozisyonları otomatik eklenir)
-  let ti = 0, attempt = '';
+  let expected = '';
   for(let i = 0; i < answer.length; i++) {
-    if(answer[i] === ' ') {
-      attempt += ' '; // boşluk pozisyonu — kullanıcı yazmadan otomatik
-    } else if(revealedIndices.has(i)) {
-      attempt += answer[i];
-    } else {
-      attempt += (_typedAnswer[ti] || '');
-      ti++;
-    }
+    if(answer[i] !== ' ' && !revealedIndices.has(i)) expected += answer[i];
   }
-  const correct = attempt.toUpperCase() === answer.toUpperCase();
+  const typed = _typedAnswer.toUpperCase();
+  expected = expected.toUpperCase();
+  const typoAccepted = answer.replace(/ /g, '').length >= 6 && isOneTypingEdit(typed, expected);
+  const correct = typed === expected || typoAccepted;
   showAnswerStamp(correct);
   if(correct) {
     sfxCorrect();
+    if(typoAccepted) showToast('Spelling corrected: ' + answer);
     revealAllHex(answer, true);
     setTimeout(() => { resolveQuestion(true); closeQOverlay(); }, 2600);
   } else {

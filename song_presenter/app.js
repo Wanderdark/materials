@@ -497,6 +497,7 @@
           duelFinalScoresTransferred = false;
           roster.hidden = !!input.value.trim() || isStudentMode;
           remove.hidden = !input.value.trim();
+          move.hidden = !input.value.trim();
         });
         row.append(input, roster);
         const remove = document.createElement("button");
@@ -513,7 +514,27 @@
           duelFinalScoresTransferred = false;
           renderDuelTeamInputs();
         });
-        row.appendChild(remove);
+        const move = document.createElement("button");
+        move.type = "button";
+        move.className = "duel-student-move";
+        move.textContent = "⇄";
+        move.title = "Swap or move to the other team";
+        move.setAttribute("aria-label", move.title);
+        move.hidden = !name.trim();
+        move.addEventListener("click", () => {
+          const target = duelTeams[1 - team];
+          if (index < target.length) {
+            [duelTeams[team][index], target[index]] = [target[index], duelTeams[team][index]];
+          } else {
+            const empty = target.findIndex(name => !String(name || "").trim());
+            const student = duelTeams[team].splice(index, 1)[0];
+            if (empty >= 0) target[empty] = student;
+            else target.push(student);
+          }
+          duelFinalScoresTransferred = false;
+          renderDuelTeamInputs();
+        });
+        row.append(move, remove);
         column.appendChild(row);
       });
       els.duelTeamInputs.appendChild(column);

@@ -553,12 +553,14 @@
         const opposite = groups[1 - team][index];
         const move = element('button', '⇄');
         move.type = 'button';
-        move.disabled = !opposite;
-        move.setAttribute('aria-label', opposite ? `Swap ${student.name} with ${opposite.name}` : `No student opposite ${student.name} to swap`);
-        move.title = opposite ? `Swap with ${opposite.name}` : 'No student in the opposite row.';
+        move.setAttribute('aria-label', opposite ? `Swap ${student.name} with ${opposite.name}` : `Move ${student.name} to the other team`);
+        move.title = opposite ? `Swap with ${opposite.name}` : 'Move to the other team.';
         move.addEventListener('click', () => {
-          if (!groups[1 - team][index]) return;
-          [students[index], groups[1 - team][index]] = [groups[1 - team][index], students[index]];
+          if (groups[1 - team][index]) {
+            [students[index], groups[1 - team][index]] = [groups[1 - team][index], students[index]];
+          } else {
+            groups[1 - team].push(students.splice(index, 1)[0]);
+          }
           renderTeams();
         });
         const remove = element('button', '×');
