@@ -139,6 +139,8 @@ function renderPreferenceComparison(example) {
     });
     root.append(choices, expressions);
   }
-  els.exampleVisualPanel.replaceChildren(...(visual ? [visual] : []));
+  els.image.classList.add("hidden");
+  els.fallback.classList.add("hidden");
+  if (visual) els.exampleVisualPanel.append(visual);
   els.presenceView.replaceChildren(root);
 }

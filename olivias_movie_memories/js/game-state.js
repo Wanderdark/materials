@@ -33,6 +33,9 @@ function getQuestionAnswerSeconds(item) {
 }
 
 function startQuestion(state, item = state.itemPicker()) {
+  state.hearAndClick = null;
+  state.correctOrderProgress = null; state.wordAttempts = [];
+  if (item?.omniQuestionType === "hear-click") item.hearAndClickSelected = [];
   state.question = item; state.difficulty = null; state.videoPlays = 0; state.subtitlesShown = false; state.answered = false; state.doubleOrNothing = false; state.slowTime = false; state.secondsLeft = getQuestionAnswerSeconds(item); state.phase = "video";
   return state.question;
 }
@@ -55,10 +58,10 @@ function isSingleHelpTranslation(state) {
 function getMixedQuestionPoints(state) {
   if (window.__oliviasMovieMemoriesStudentMode || state.gameMode !== "omni") return null;
   const points = state.mixedTypePoints?.[state.question?.omniQuestionType || state.omniType];
-  return Number.isSafeInteger(points) && points >= 0 ? Math.max(0, points - (state.videoPlays > 1 ? 25 : 0) - (state.subtitlesShown && (state.question?.omniQuestionType || state.omniType) === "translation" ? 25 : 0)) : null;
+  return Number.isSafeInteger(points) && points >= 0 ? Math.max(0, points - (state.subtitlesShown && (state.question?.omniQuestionType || state.omniType) === "translation" ? 25 : 0)) : null;
 }
 function recordMixedVideoType(state) {
-  const types = { translation: "translation", word: "missingword", "true-false": "truefalse", "correct-order": "correctorder" };
+  const types = { "hear-click": "hearandclick", translation: "translation", word: "missingword", "true-false": "truefalse", "correct-order": "correctorder" };
   const id = state.question?.id, type = types[state.question?.omniQuestionType || state.omniType];
   if (window.__oliviasMovieMemoriesStudentMode || state.gameMode !== "omni" || state.question?.isBonusQuestion || typeof id !== "string" || !id.trim() || !Object.values(types).includes(type)) return;
   try {
@@ -73,19 +76,64 @@ function recordMixedVideoType(state) {
   } catch (_) {}
 }
 
-function answerQuestion(state, optionId) {
-  if (state.answered || state.phase !== "answer") return null;
-  state.answered = true; state.phase = "answered";
-  const correct = optionId === state.question.correctOptionId;
+function isTeacherAnswerScoring() {
+  return !window.__oliviasMovieMemoriesStudentMode && !window.__oliviasMovieMemoriesFriendMode;
+}
+function getAnswerBasePoints(state) {
   const basePoints = state.subtitlesShown ? GAME_CONFIG.score.withSubtitles : GAME_CONFIG.score.withoutSubtitles;
   const correctOptionMode = !window.__oliviasMovieMemoriesStudentMode && state.gameMode === "correct-option";
   const omniType = !window.__oliviasMovieMemoriesStudentMode && (state.gameMode === "omni" || state.gameMode === "correct-order") ? state.question.omniQuestionType : null;
   const mixedPoints = getMixedQuestionPoints(state);
-  const studentPoints = correct ? (mixedPoints !== null ? mixedPoints : omniType ? (omniType === "translation" ? (state.subtitlesShown ? 100 : 125) : state.videoPlays > 1 ? 50 : 75) : correctOptionMode ? (state.videoPlays > 1 ? 50 : 100) : basePoints * (GAME_CONFIG.score.difficultyMultiplier[state.difficulty] || 1)) : 0;
-  const points = studentPoints * (state.doubleOrNothing ? 2 : 1);
-  if (correct) { const { group, student } = activePlayer(state); group.score += points; student.score += studentPoints; }
+  return mixedPoints !== null ? mixedPoints : omniType ? (omniType === "translation" ? (state.subtitlesShown ? 100 : 125) : 75) : correctOptionMode ? 100 : basePoints * (GAME_CONFIG.score.difficultyMultiplier[state.difficulty] || 1);
+}
+function correctOrderPointShares(total, count) {
+  total = Math.max(0, Math.round(Number(total) || 0));
+  if (count === 2) return [0, total];
+  if (![3, 4, 5].includes(count)) return [];
+  if (total % count === 0) return Array(count).fill(total / count);
+  const shares = Array(count).fill(Math.floor(total / count / 5) * 5);
+  let remaining = total - shares.reduce((sum, value) => sum + value, 0);
+  for (let index = count - 1; remaining > 0; index -= 1) {
+    const extra = Math.min(5, remaining); shares[index] += extra; remaining -= extra;
+  }
+  return shares;
+}
+function selectCorrectOrderLine(state, id) {
+  if (!isTeacherAnswerScoring() || state?.question?.omniQuestionType !== "correct-order" || state.phase !== "answer" || state.answered) return null;
+  const lines = state.question.correctOrderLines;
+  if (!lines.some(line => line.id === id)) return null;
+  const progress = state.correctOrderProgress ||= { selected: [], points: 0, shares: null };
+  if (progress.selected.includes(id)) return null;
+  if (lines[progress.selected.length]?.id !== id) return { correct: false, points: 0, complete: true };
+  if (!progress.shares) {
+    progress.shares = correctOrderPointShares(getAnswerBasePoints(state), lines.length);
+    progress.multiplier = state.doubleOrNothing ? 2 : 1;
+  }
+  const base = progress.shares[progress.selected.length], points = base * progress.multiplier;
+  const { group, student } = activePlayer(state);
+  group.score += points; student.score += base;
+  progress.selected.push(id); progress.points += points;
+  return { correct: true, points, complete: progress.selected.length === lines.length };
+}
+function answerQuestion(state, optionId) {
+  if (state.answered || state.phase !== "answer") return null;
+  let correct = optionId === state.question.correctOptionId;
+  const wordMode = isTeacherAnswerScoring() && !state.question.isBonusQuestion && Boolean(state.question.correctOptionQuestion);
+  if (wordMode && optionId !== "__timeout__") {
+    const attempts = state.wordAttempts ||= [];
+    if (!state.question.answerOptions.some(option => option.id === optionId) || attempts.includes(optionId)) return null;
+    attempts.push(optionId);
+    if (!correct && attempts.length === 1) return { correct: false, points: 0, retry: true, attemptsLeft: 1 };
+  }
+  const incrementalOrder = isTeacherAnswerScoring() && state.question.omniQuestionType === "correct-order";
+  if (incrementalOrder && correct && state.correctOrderProgress?.selected.length !== state.question.correctOrderLines.length) correct = false;
+  state.answered = true; state.phase = "answered";
+  const studentPoints = correct ? (wordMode && state.wordAttempts.length > 1 ? Math.floor(getAnswerBasePoints(state) / 2) : getAnswerBasePoints(state)) : 0;
+  const points = incrementalOrder ? state.correctOrderProgress?.points || 0 : studentPoints * (state.doubleOrNothing ? 2 : 1);
+  if (correct && !incrementalOrder) { const { group, student } = activePlayer(state); group.score += points; student.score += studentPoints; }
   recordMixedVideoType(state);
-  return { correct, points, correctOptionId: state.question.correctOptionId, doubleOrNothing: state.doubleOrNothing };
+  return { correct, points, correctOptionId: state.question.correctOptionId, doubleOrNothing: state.doubleOrNothing,
+    incrementalOrder, timeBonusAllowed: correct && (!wordMode || state.wordAttempts.length === 1) };
 }
 
 function advanceTurn(state) {
@@ -100,5 +148,5 @@ function advanceTurn(state) {
 
 function continueRound(state) { state.round += 1; state.turnsInRound = 0; state.phase = "announce"; state.groupIndex = state.turnOrder[0]?.groupIndex || 0; state.studentIndexes = state.groups.map(() => 0); resetRoundJokers(state); return state.round <= state.roundLimit; }
 
-Object.assign(window.LeagueListening, { activePlayer, advanceTurn, answerQuestion, getMixedQuestionPoints, isSingleHelpTranslation, getQuestionAnswerSeconds, chooseNoSubtitles, continueRound, createGameState, recordVideoPlay, revealSubtitles, setDifficulty, startQuestion });
+Object.assign(window.LeagueListening, { activePlayer, advanceTurn, answerQuestion, getMixedQuestionPoints, isSingleHelpTranslation, getQuestionAnswerSeconds, recordMixedVideoType, chooseNoSubtitles, continueRound, createGameState, recordVideoPlay, revealSubtitles, setDifficulty, startQuestion, isTeacherAnswerScoring, getAnswerBasePoints, correctOrderPointShares, selectCorrectOrderLine });
 })();

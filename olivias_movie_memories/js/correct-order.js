@@ -50,7 +50,7 @@
       return button;
     }));
   }
-  function showCorrectOrderAnswers(els, item) {
+  function showCorrectOrderAnswers(els, item, onPick = null) {
     clearOrderCooldown();
     els.transcript.hidden = true;
     els.decisionOverlay.hidden = true;
@@ -67,7 +67,7 @@
     const selected = item.correctOrderSelected;
     const hint = document.createElement("p");
     hint.className = "correct-order-hint";
-    hint.textContent = "Tap the lines in the correct order. One wrong choice ends the turn.";
+    hint.textContent = onPick ? (item.correctOrderLines.length === 2 ? "Choose both lines correctly to earn points." : "Each correct line earns points. One wrong choice ends the turn.") : "Tap the lines in the correct order. One wrong choice ends the turn.";
     const list = document.createElement("div");
     list.className = "correct-order-lines";
     function measurePositions() {
@@ -124,8 +124,9 @@
           if (card.disabled || resolved || coolingDown) return;
           const correct = item.correctOrderLines[selected.length].id === line.id;
           const previousPositions = correct ? measurePositions() : null;
+          if (onPick && !onPick(line.id, card)) return;
           selected.push(line.id);
-          if (correct && selected.length === item.correctOrderLines.length - 1) selected.push(item.correctOrderLines[selected.length].id);
+          if (!onPick && correct && selected.length === item.correctOrderLines.length - 1) selected.push(item.correctOrderLines[selected.length].id);
           if (!correct || selected.length === item.correctOrderLines.length) {
             resolved = true;
             card.dataset.answer = correct ? "order-correct" : "order-wrong";
@@ -171,6 +172,7 @@
       }
     });
     els.feedbackTitle.textContent = timedOut ? "TIME'S UP" : result.correct ? `CORRECT! +${result.points}` : "NOT THIS TIME";
+    if (!result.correct && result.points > 0) els.feedbackTitle.textContent += ` · +${result.points}`;
     els.feedbackMessage.textContent = result.teamPenalty ? "TEAM −100 POINTS · DOUBLE JEOPARDY" : "";
     els.feedbackMessage.hidden = !result.teamPenalty;
     els.feedback.classList.toggle("not-this-time", !timedOut && !result.correct);

@@ -1024,7 +1024,7 @@
     yes.type = no.type = "button";
     yes.addEventListener("click", () => {
       const students = presentStudents();
-      students.forEach((student) => { student.points = (Number(student.points) || 0) - 1; });
+      changeStudentPoints(students, -1);
       if (students.length) save({ deferPoints: true, changeType: "decrement" });
       updateHud();
       closeOverlays();
@@ -1079,6 +1079,7 @@
     try { saved = JSON.parse(localStorage.getItem(storageKey) || "null"); } catch { /* corrupt saved roster -> start fresh */ }
     localClassroomStorageKey = storageKey;
     applyStoredState(saved);
+    if (storageKey === CLOUD_STORE_KEY) window.TeacherCloud?.restoreLocalScores?.(state.classrooms);
     rememberClassroomStorage(storageKey);
   }
 
@@ -1153,6 +1154,22 @@
     try { localStorage.setItem(STUDENT_GENDERS_KEY, JSON.stringify(studentGenders)); } catch { /* local storage unavailable */ }
     const storageKey = cloudClassroomsEnabled() ? CLOUD_STORE_KEY : localClassroomStorageKey;
     try { localStorage.setItem(storageKey, JSON.stringify(state)); rememberClassroomStorage(storageKey); } catch { /* local storage unavailable */ }
+  }
+
+  function changeStudentPoints(students, delta, classroomId = state.activeClassroomId) {
+    if (!students.length) return;
+    if (!guidedTutorial?.restoreState && (cloudClassroomsEnabled() || localClassroomStorageKey === CLOUD_STORE_KEY) &&
+        window.TeacherCloud?.recordPointChanges) {
+      try { window.TeacherCloud.recordPointChanges(classroomId, students, delta); }
+      catch (error) {
+        showToast("Could not save points locally. Check device storage.");
+        throw error;
+      }
+      return;
+    }
+    students.forEach(student => {
+      student.points = delta === null ? 0 : (Number(student.points) || 0) + delta;
+    });
   }
 
   function save(options = {}) {
@@ -1989,11 +2006,13 @@
         activateClassroom(classroom.id, false);
         resetRandomPool();
         syncSelectedTrigger();
-        save({ deferPoints: !resetStars });
+        window.TeacherCloud?.recordClassroomChange?.(classroom, "create");
+        save();
         updateHud();
         openRosterEditor(true);
       } else if (current) {
         current.name = name;
+        window.TeacherCloud?.recordClassroomChange?.(current, "rename");
         save();
         openRoster();
       }
@@ -2009,7 +2028,11 @@
     confirmPointsReset("DELETE CLASS?", `${current.name} and every student record in it will be deleted.`, "DELETE CLASS", () => {
       commitActiveClassroom();
       state.classrooms = state.classrooms.filter((classroom) => classroom.id !== current.id);
-      if (!state.classrooms.length) state.classrooms.push(createClassroom());
+      if (!state.classrooms.length) {
+        state.classrooms.push(createClassroom());
+        window.TeacherCloud?.recordClassroomChange?.(state.classrooms[0], "create");
+      }
+      window.TeacherCloud?.recordClassroomChange?.(current, "delete");
       clearClassroomLock();
       activateClassroom(state.classrooms[0].id, false);
       resetRandomPool();
@@ -2297,14 +2320,15 @@
     resetPoints.type = "button";
     resetPoints.addEventListener("click", () => {
       confirmPointsReset("RESET ALL POINTS?", "Every student score in this roster will be reset to 0.", "RESET ALL", () => {
-        state.roster.forEach((student) => { student.points = 0; });
+        changeStudentPoints(state.roster, null);
         save({ deferPoints: true });
         updateHud();
         openRoster();
       }, "RESET STARS TOO", () => {
+        changeStudentPoints(state.roster, null);
         state.roster.forEach((student) => {
-          student.points = 0;
           student.stars = 0;
+          window.TeacherCloud?.recordStudentFields?.(state.activeClassroomId, student, ["stars"]);
         });
         save();
         updateHud();
@@ -2677,9 +2701,12 @@
     reset.addEventListener("click", () => {
       const resetStars = student.stars > 0;
       confirmPointsReset(resetStars ? "RESET STUDENT STARS?" : "RESET STUDENT POINTS?", `${student.name}'s ${resetStars ? "stars" : "points"} will be reset!`, resetStars ? "RESET STARS" : "RESET POINTS", () => {
-        if (resetStars) student.stars = 0;
+        if (resetStars) {
+          student.stars = 0;
+          window.TeacherCloud?.recordStudentFields?.(state.activeClassroomId, student, ["stars"]);
+        }
         else {
-          student.points = 0;
+          changeStudentPoints([student], null);
           resetReachedStudentLevel(student.id);
         }
         save({ deferPoints: !resetStars });
@@ -2738,6 +2765,7 @@
     heading.append(title, createGenderControls(student, (gender) => {
       if (state.activeClassroomId !== classroomId || getStudent(studentId) !== student) return;
       student.gender = gender;
+      if (!guidedTutorial) window.TeacherCloud?.recordStudentFields?.(classroomId, student, ["gender"]);
       document.querySelectorAll("img[data-no-photo-student-id]").forEach((image) => {
         if (image.dataset.noPhotoStudentId === String(student.id)) image.src = noPhotoAvatarPath(student);
       });
@@ -2803,6 +2831,7 @@
             student.points = 10;
             student.stars = 0;
           }
+          if (!guidedTutorial) window.TeacherCloud?.recordStudentFields?.(classroomId, student, ["avatar_id"]);
           save({ changeType: "avatar" });
           const tutorial = guidedTutorial;
           dismissHudOverlay(card.closest(".tc-overlay"), false, () => {
@@ -3104,7 +3133,7 @@
         showToast("Add at least one student first.");
         return;
       }
-      window.TeacherCloud?.recordRosterRemovals?.(state.activeClassroomId, state.roster, nextRoster);
+      if (!guidedTutorial?.restoreState) window.TeacherCloud?.recordRosterRemovals?.(state.activeClassroomId, state.roster, nextRoster);
       state.roster = nextRoster;
       const rosterIds = new Set(state.roster.map((student) => student.id));
       state.absentStudentIds = state.absentStudentIds.filter((id) => rosterIds.has(id));
@@ -3480,7 +3509,7 @@
     const points = Math.min(isAward ? 99 : 10, Math.max(1, Math.floor(Number(amount) || 1)));
     const levels = students.map(studentLevel);
     const previousPoints = students.map(student => student.points);
-    students.forEach(student => { student.points += isAward ? points : -points; });
+    changeStudentPoints(students, isAward ? points : -points);
     save({ deferPoints: true, changeType: isAward ? "increment" : "decrement" });
     updateHud();
     playTeacherFeedback(isAward);
@@ -3879,7 +3908,7 @@
     const awarded = state.pointBank > 0 ? state.pointBank : Math.max(1, Number(manualAmount) || 1);
     const previousLevel = studentLevel(student);
     const previousPoints = student.points;
-    student.points += awarded;
+    changeStudentPoints([student], awarded);
     state.pointBank = 0;
     state.selectedStudentId = "";
     syncSelectedTrigger();
@@ -3897,7 +3926,7 @@
     if (!student || isAbsent(student)) return false;
     const previousLevel = studentLevel(student);
     const previousPoints = Number(student.points) || 0;
-    student.points = previousPoints + 1;
+    changeStudentPoints([student], 1);
     save({ deferPoints: true, changeType: "increment" });
     updateHud();
     playTeacherFeedback(true);
@@ -3930,7 +3959,7 @@
     if (!student) return;
     const removed = Math.min(99, Math.max(1, Math.floor(Number(manualAmount) || 1)));
     const previousPoints = student.points;
-    student.points -= removed;
+    changeStudentPoints([student], -removed);
     save({ deferPoints: true, changeType: "decrement" });
     updateHud();
     playTeacherFeedback(false);
@@ -3982,6 +4011,7 @@
       }
       const previousLevel = studentLevel(student);
       student.stars = Math.max(0, Math.floor(Number(student.stars) || 0)) + stars;
+      window.TeacherCloud?.recordStudentFields?.(classroom.id, student, ["stars"]);
       awarded.push({ name: student.name, stars });
       notifyLevelUp(student, previousLevel);
     });
@@ -4041,8 +4071,7 @@
         return;
       }
       const previousLevel = studentLevel(student);
-      student.points = Number(student.points) || 0;
-      student.points += points;
+      changeStudentPoints([student], points, classroom.id);
       awarded.push({ name: student.name, points });
       notifyLevelUp(student, previousLevel);
     });
@@ -4414,6 +4443,7 @@
       return state;
     },
     applyState: applyCloudState,
+    onScoresMerged() { persistLocal(); updateHud(); },
     onStatusChange: updateHud
   });
   if (standaloneRoster) {

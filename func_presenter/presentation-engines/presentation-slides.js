@@ -72,6 +72,7 @@ function renderExample() {
   clearRecipeQuestionInfo();
   clearLikesDislikesIntro();
   clearPreferenceComparison();
+  clearSourceComparison();
   clearLikesDislikesPopup();
   clearFriendSorter();
   clearInvitationLetter();
@@ -198,7 +199,7 @@ function renderExample() {
     els.timetableReveal.classList.toggle("hidden", !example.answerReveal);
     els.timetableReveal.disabled = false;
   }
-  if (isPresenceSlide && !isPersonalityWordReveal && !isSuggestionDialogue && !isSequentialBoxes && !isFriendSorter && !isInvitationLetter && !isMessageComprehension && !isTestQuestion) renderPresenceSlide(example);
+  if (isPresenceSlide && !isPersonalityWordReveal && !isSuggestionDialogue && !isSequentialBoxes && !isFriendSorter && !isInvitationLetter && !isMessageComprehension && !isTestQuestion && !example.sourceComparison) renderPresenceSlide(example);
   if (isPersonalityWordReveal) renderPersonalityWordReveal(example);
   if (isSuggestionDialogue) renderSuggestionDialogue(example);
   if (isSequentialBoxes) renderSequentialBoxes(example);
@@ -211,6 +212,7 @@ function renderExample() {
   if (isRecipeQuestionInfo) renderRecipeQuestionInfo(example);
   if (isLikesDislikesIntro) renderLikesDislikesIntro(example);
   if (isPreferenceComparison) renderPreferenceComparison(example);
+  if (example.sourceComparison) renderSourceComparison(example);
   if (isLikesDislikesPopup) renderLikesDislikesPopup(example);
   if (isFriendSorter) renderFriendSorter(example);
   if (isInvitationLetter) renderInvitationLetter(example);

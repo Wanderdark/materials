@@ -20,8 +20,8 @@
     const bags = new Map();
     return (mode) => {
       if (!config.enabled || mode === "student" || getCompleted() < 7) return null;
-      const key = mode === "correct-option" || mode === "omni-word" ? "correct-option" : mode === "omni-translation" ? "omni-translation" : "classic";
-      const eligible = EVENTS.filter((event) => getTriggered() >= event.unlockAt && (key === "correct-option" || event.id !== "hidden-word") && (key !== "omni-translation" || event.id !== "complete-silence"));
+      const key = mode === "omni-hear-click" ? "hear-click" : mode === "correct-option" || mode === "omni-word" ? "correct-option" : mode === "omni-translation" ? "omni-translation" : "classic";
+      const eligible = EVENTS.filter((event) => getTriggered() >= event.unlockAt && (key === "correct-option" || event.id !== "hidden-word") && (key !== "omni-translation" || event.id !== "complete-silence") && (key !== "hear-click" || !["complete-silence", "double-jeopardy"].includes(event.id)));
       if (!eligible.length) return null;
       const chance = config.testMode ? config.testChance : config.normalChance;
       if (Math.random() >= chance) return null;

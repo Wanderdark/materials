@@ -2954,18 +2954,24 @@ function showMCOverlay() {
   options.forEach((opt,i) => {
     const btn = document.createElement('button');
     btn.className='mc-btn';
+    btn.disabled = true;
     btn.innerHTML=`<span class="mc-num">${i+1}</span>${opt}`;
     btn.onclick = () => onMCAnswer(opt, correct, btn, container);
     container.appendChild(btn);
   });
   document.getElementById('mc-overlay').classList.add('open');
   const timer = document.getElementById('mc-timer');
-  timer.textContent = '10s';
-  _mcDeadline = Date.now() + 10000;
+  timer.textContent = '…';
+  const readyAt = Date.now() + 600;
   _mcTimer = setInterval(() => {
     if(!gameActive || !document.getElementById('mc-overlay').classList.contains('open')) {
       stopMCTimer();
       return;
+    }
+    if(!_mcDeadline) {
+      if(Date.now() < readyAt) return;
+      _mcDeadline = Date.now() + 10000;
+      container.querySelectorAll('.mc-btn').forEach(b => b.disabled=false);
     }
     const seconds = Math.max(0, Math.ceil((_mcDeadline - Date.now()) / 1000));
     timer.textContent = seconds + 's';

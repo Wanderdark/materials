@@ -12,6 +12,7 @@ function renderSplitImageWordMatch(example) {
   const root = document.createElement("section");
   root.id = "splitImageWordMatch";
   root.className = `split-image-word-match split-image-word-match--items-${data.items.length}`;
+  if (data.imageColumns === 2) root.classList.add("split-image-word-match--two-columns");
   const heading = document.createElement("h2");
   heading.className = "split-image-word-match-title";
   heading.textContent = data.title;

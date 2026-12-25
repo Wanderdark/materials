@@ -45,13 +45,8 @@
       card.append(avatar, element("strong", "", entry.name));
       return card;
     }
-    function show(item, candidates, onComplete) {
+    function show(chosen, candidates, onComplete) {
       if (overlay || els.game.hidden) return;
-      const id = item.characterIds?.find(id => candidates.some(entry => entry.id === id)) || item.characterIds?.[0];
-      const chosen = candidates.find(entry => entry.id === id) || {
-        id: id || item.id, name: id ? id.toUpperCase().replace(/\bamina\b/gi, "Amine") : item.title || "VIDEO SELECTED",
-        avatarPath: id ? `assets/portraits/${encodeURIComponent(id)}.webp` : ""
-      };
       const available = candidates.length ? candidates : [chosen];
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const lite = document.body.classList.contains("lite-mode");

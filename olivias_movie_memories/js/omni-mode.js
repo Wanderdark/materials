@@ -1,19 +1,23 @@
 (() => {
   window.LeagueListening = window.LeagueListening || {};
   const TYPES = Object.freeze([
-    { id: "translation", label: "TRANSLATION", angle: 0, color: "#f6b542" },
+    { id: "hear-click", label: "HEAR AND CLICK", angle: 0, color: "#f6b542" },
     { id: "word", label: "FILL IN BLANK", angle: 90, color: "#63adff" },
     { id: "true-false", label: "TRUE / FALSE", angle: 180, color: "#b984ff" },
     { id: "correct-order", label: "CORRECT ORDER", angle: 270, color: "#50df9a" }
   ]);
   function canUseOmniType(item, type) {
-    if (type === "translation") return true;
+    if (type === "hear-click") return Boolean(window.LeagueListening.hearAndClickWords(item));
+    if (type === "translation") return item.answerOptions?.length === 2 &&
+      item.answerOptions.every(option => option?.text) &&
+      item.answerOptions.some(option => option.id === item.correctOptionId);
     if (type === "correct-order") return Number.isFinite(window.LeagueListening.correctOrderPreference(item));
     if (type === "word") return window.LeagueListening.getCorrectOptionQuestions(item).length > 0;
     return type === "true-false" && typeof item.truefalsequestion === "string" && item.truefalsequestion.trim() !== "" && typeof item.truefalseanswer === "boolean";
   }
   function createOmniQuestion(item, type) {
     if (!item || !canUseOmniType(item, type)) return null;
+    if (type === "hear-click") return window.LeagueListening.createHearAndClickQuestion(item);
     if (type === "word") return { ...window.LeagueListening.createCorrectOptionQuestion(item), omniQuestionType: type };
     if (type === "translation") return { ...item, omniQuestionType: type };
     if (type === "correct-order") return window.LeagueListening.createCorrectOrderQuestion(item);
@@ -61,7 +65,7 @@
   let selectorCount = 0;
   function createOmniSelector() {
     const palette = {
-      translation: ["#ffd08a", "#f59636", "#d5661c", "#281306", "#ffc979"],
+      "hear-click": ["#ffd08a", "#f59636", "#d5661c", "#281306", "#ffc979"],
       word: ["#31588f", "#192f5b", "#081630", "#fff6df", "#80b7ff"],
       "true-false": ["#fff4a8", "#f4d84c", "#d6a520", "#241b03", "#ffe97d"],
       "correct-order": ["#8154c5", "#6840ad", "#3b1d72", "#fff6ff", "#c6a1ff"]
@@ -86,7 +90,7 @@
       const radians = type.angle * Math.PI / 180;
       const x = 300 + Math.sin(radians) * 170, y = 270 - Math.cos(radians) * 170;
       const points = omniRegionPoints(type.angle).map((point) => `${point.x},${point.y}`).join(" ");
-      return `<g class="omni-type" data-omni-type="${type.id}" style="--omni-color:${type.color};--omni-fill:url(#${gradientPrefix}${type.id});--omni-ink:${palette[type.id][3]};--omni-edge:${palette[type.id][4]}"><polygon points="${points}"/><polygon class="omni-type-inset" points="${points}" transform="translate(${x * .12} ${y * .12}) scale(.88)"/><text class="omni-type-label" x="${x}" y="${y + 3}">${type.label}</text><text class="omni-unavailable" x="${x}" y="${y + 24}">NO UNUSED VIDEOS</text><text class="omni-type-icon" x="${x}" y="${y - 32}" aria-hidden="true">${({ translation: "文", word: "Aa", "true-false": "✓ ×", "correct-order": "1·2·3" })[type.id]}</text><text class="omni-type-arc" aria-hidden="true"><textPath href="#${gradientPrefix}arc-${type.id}" startOffset="50%">${type.label}</textPath></text><text class="omni-type-points" x="${x}" y="${y + 61}" hidden></text></g>`;
+      return `<g class="omni-type" data-omni-type="${type.id}" style="--omni-color:${type.color};--omni-fill:url(#${gradientPrefix}${type.id});--omni-ink:${palette[type.id][3]};--omni-edge:${palette[type.id][4]}"><polygon points="${points}"/><polygon class="omni-type-inset" points="${points}" transform="translate(${x * .12} ${y * .12}) scale(.88)"/><text class="omni-type-label" x="${x}" y="${y + 3}">${type.label}</text><text class="omni-unavailable" x="${x}" y="${y + 24}">NO UNUSED VIDEOS</text><text class="omni-type-icon" x="${x}" y="${y - 32}" aria-hidden="true">${({ "hear-click": "♪", word: "Aa", "true-false": "✓ ×", "correct-order": "1·2·3" })[type.id]}</text><text class="omni-type-arc" aria-hidden="true"><textPath href="#${gradientPrefix}arc-${type.id}" startOffset="50%">${type.label}</textPath></text><text class="omni-type-points" x="${x}" y="${y + 61}" hidden></text></g>`;
     }).join("");
     dialog.innerHTML = `<section class="omni-selector-card"><h2 id="omni-selector-title">CHOOSE YOUR CHALLENGE</h2><p class="omni-selector-help">Press STOP to choose. Land in a gap for a random question type.</p><svg class="omni-selector-diagram" viewBox="0 0 600 530" aria-label="Rotating question type selector"><defs>${gradients}${labelArcs}<radialGradient id="${gradientPrefix}core"><stop offset="0" stop-color="#304e7e"/><stop offset=".72" stop-color="#102647"/><stop offset="1" stop-color="#061124"/></radialGradient><linearGradient id="${gradientPrefix}trail" gradientUnits="userSpaceOnUse" x1="210" y1="196" x2="300" y2="154"><stop stop-color="#ffc34d" stop-opacity="0"/><stop offset="1" stop-color="#ffe89b" stop-opacity=".85"/></linearGradient></defs><g class="omni-arena-details" aria-hidden="true"><circle class="omni-arena-rim" cx="300" cy="270" r="244"/><circle class="omni-arena-ticks" cx="300" cy="270" r="232"/><circle class="omni-energy-wave" cx="300" cy="270" r="74"/><circle class="omni-spark" cx="76" cy="141" r="2"/><circle class="omni-spark" cx="520" cy="330" r="2"/><circle class="omni-spark" cx="181" cy="486" r="2"/></g>${pentagons}<circle class="omni-orbit" cx="300" cy="270" r="108"/><g class="omni-countdown" aria-hidden="true"><circle class="omni-countdown-track" cx="300" cy="270" r="76"/><circle class="omni-countdown-progress" cx="300" cy="270" r="76" pathLength="100" transform="rotate(-90 300 270)"/></g><g class="omni-center-button" role="button" tabindex="0" aria-label="STOP"><circle class="omni-core-rim" cx="300" cy="270" r="68" aria-hidden="true"/><circle style="--core-fill:url(#${gradientPrefix}core)" class="omni-center" cx="300" cy="270" r="67"/><text class="omni-center-label" x="300" y="276">STOP</text></g><g class="omni-pointer"><path class="omni-pointer-trail" style="stroke:url(#${gradientPrefix}trail)" d="M211 196 A116 116 0 0 1 300 154"/><path d="M300 154 L284 183 L316 183 Z"/></g></svg><p class="omni-selection-result" aria-live="polite"></p></section>`;
     document.body.append(dialog);
@@ -315,7 +319,7 @@
         node.classList.remove("is-selected", "is-zoom-origin", "is-under-pointer");
         const type = TYPES.find((type) => type.id === node.dataset.omniType);
         const colors = colorsByRegion[index];
-        node.classList.toggle("is-warm-palette", colors === palette.translation || colors === palette["true-false"]);
+        node.classList.toggle("is-warm-palette", colors === palette["hear-click"] || colors === palette["true-false"]);
         dialog.querySelectorAll("#" + gradientPrefix + type.id + " stop").forEach((stop, stopIndex) => stop.setAttribute("stop-color", colors[stopIndex]));
         node.style.setProperty("--omni-ink", colors[3]);
         node.style.setProperty("--omni-edge", colors[4]);

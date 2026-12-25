@@ -45,7 +45,7 @@ function renderPreferenceVideoHub(example) {
     card.type = "button";
     card.dataset.hubVideoNumber = String(index + 1);
     card.className = `preference-video-hub-card${completed ? " is-completed" : ""}${unavailable ? " is-unavailable" : ""}`;
-    card.disabled = completed || unavailable;
+    card.disabled = unavailable;
     card.setAttribute("aria-label", `${character.name}'s preference video`);
 
     const image = document.createElement("img");
@@ -60,7 +60,8 @@ function renderPreferenceVideoHub(example) {
       tick.className = "preference-video-hub-tick";
       tick.textContent = "✓";
       card.append(tick);
-    } else if (!unavailable) {
+    }
+    if (!unavailable) {
       card.addEventListener("click", () => {
         clearPreferenceVideoHubPractice();
         sentencePanel?.classList.remove("hidden");

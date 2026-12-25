@@ -474,9 +474,9 @@ const expressingPreferencesGrade8Function = {
           {
             speaker: "HANNAH",
             parts: [
-              { text: "She would rather " },
-              { answer: "ride her horse", choices: ["riding her horse","play basketball","ride her horse"] },
-              { text: " than cycle." }
+              { text: "Hannah prefers " },
+              { answer: "physical education", choices: ["physical education", "science", "english"] },
+              { text: " to other lessons." }
             ]
           }
         ]

@@ -21,10 +21,12 @@ function dialogueSegments(text) {
 }
 
 function hasCompleteEvidence(question) {
+  if (question?.omniQuestionType === "hear-click") return false;
   return question?.evidenceStart != null || question?.evidenceEnd != null;
 }
 
 function getEvidenceLine(question) {
+  if (question?.omniQuestionType === "hear-click") return String(question.transcript || "");
   const correctOption = question?.correctOptionQuestion;
   if (typeof correctOption?.sentence === "string" && correctOption.sentence.includes("___")) {
     const source = correctOption.sentence;
@@ -69,6 +71,7 @@ function playVideoRange(video, startAt, endAt) {
 }
 
 function playEvidenceSegment(video, question) {
+  if (question?.omniQuestionType === "hear-click") return playVideoRange(video, 0, Infinity);
   const questionStart = parseRangeTime(getField(question, "videoStart")) ?? 0;
   const durationEnd = Number.isFinite(video.duration) ? video.duration : questionStart + 30;
   const questionEnd = Math.min(parseRangeTime(getField(question, "videoEnd")) ?? durationEnd, durationEnd);

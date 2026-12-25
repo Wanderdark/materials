@@ -38,11 +38,9 @@
         const difference = tier(left) - tier(right);
         if (difference) return difference;
       }
-      const priority = item => item.priority != null && String(item.priority).trim() !== "" &&
-        Number.isInteger(Number(item.priority)) && Number(item.priority) >= 0 ? Number(item.priority) : Infinity;
-      const leftPriority = priority(left), rightPriority = priority(right);
-      if (leftPriority !== rightPriority) return leftPriority < rightPriority ? -1 : 1;
-      return Number.isFinite(leftPriority) ? 0 : L.getVideoRating(right) - L.getVideoRating(left);
+      const leftPriority = L.isTopRatedVideo(left), rightPriority = L.isTopRatedVideo(right);
+      if (leftPriority || rightPriority) return Number(rightPriority) - Number(leftPriority);
+      return L.getVideoRating(right) - L.getVideoRating(left);
     }
     function prepareQuestionType() {
       if (!pool.length) pool = refill();

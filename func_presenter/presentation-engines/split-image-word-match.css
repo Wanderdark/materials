@@ -182,6 +182,22 @@
   cursor: default;
 }
 
+
+.split-image-word-match--two-columns .split-image-word-match-images {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.split-image-word-match--two-columns .split-image-word-match-image {
+  width: min(100%, 24vh, 320px);
+  height: auto;
+  min-height: 0;
+  justify-self: center;
+}
+
+.split-image-word-match--two-columns .split-image-word-match-labels {
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
 @media (max-width: 1000px) {
   .split-image-word-match-layout {
     grid-template-columns: 1fr;
@@ -194,6 +210,10 @@
 
   .split-image-word-match--items-10 .split-image-word-match-labels {
     grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+
+  .split-image-word-match--two-columns .split-image-word-match-labels {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 
   .split-image-word-match--items-10 .split-image-word-match-layout {

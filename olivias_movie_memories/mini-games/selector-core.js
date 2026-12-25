@@ -2,7 +2,7 @@
   "use strict";
   const L = window.LeagueListening = window.LeagueListening || {};
   const types = Object.freeze([
-    { id: "translation", label: "TRANSLATION", short: "TRANSLATE", symbol: "文", color: "#ffbd69" },
+    { id: "hear-click", label: "HEAR AND CLICK", short: "HEAR & CLICK", symbol: "♪", color: "#ffbd69" },
     { id: "word", label: "FILL IN BLANK", short: "FILL IN BLANK", symbol: "Aa", color: "#65c7ff" },
     { id: "true-false", label: "TRUE / FALSE", short: "TRUE / FALSE", symbol: "✓ ×", color: "#c8a0ff" },
     { id: "correct-order", label: "CORRECT ORDER", short: "CORRECT ORDER", symbol: "1·2·3", color: "#63e5b2" }

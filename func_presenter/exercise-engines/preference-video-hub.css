@@ -62,7 +62,6 @@
   object-fit: cover;
 }
 
-.preference-video-hub-card.is-completed,
 .preference-video-hub-card.is-unavailable {
   cursor: default;
 }

@@ -1,0 +1,65 @@
+.listening-stage:has(.hear-click-answers){min-width:0}
+.answer-overlay:has(.hear-click-answers) .transcript-panel{display:none!important;transition:none}
+.answer-overlay:has(.hear-click-answers){container-type:size;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;align-content:stretch;padding:clamp(8px,1.5vw,22px);overflow:clip;background:radial-gradient(ellipse at center,#16323c80,#061225d9 78%)}
+.answer-overlay .hear-click-answers:not([hidden]){--ll-motion-scale:1;scale:1;transform:translateY(3%) scale(1.2);transition:none;display:block;position:relative;isolation:isolate;width:min(100%,60vh,680px);width:min(100cqw,100cqh,680px);max-width:calc(100cqw / 1.1);aspect-ratio:1;min-height:0;margin:0!important;padding:0;border:0;background:none}
+.answer-overlay .hear-click-answers:not([hidden]){animation:hear-flower-enter .95s cubic-bezier(.22,.8,.25,1) both;transform-origin:50% 50%}
+@keyframes hear-flower-enter{0%{rotate:-150deg;opacity:0}70%{rotate:7deg;opacity:1}100%{rotate:0deg;opacity:1}}
+.answer-overlay .hear-click-answers.hear-complete:not([hidden]){animation:hear-flower-celebrate 24s linear infinite}
+.answer-overlay .hear-click-answers.hear-exiting:not([hidden]){animation:hear-flower-exit .65s ease-in both;pointer-events:none}
+@keyframes hear-flower-celebrate{from{rotate:0deg}to{rotate:360deg}}
+@keyframes hear-flower-exit{from{rotate:var(--hear-exit-angle,0deg);opacity:1;transform:translateY(3%) scale(1.2)}to{rotate:calc(var(--hear-exit-angle,0deg) + 540deg);opacity:0;transform:translateY(3%) scale(.05)}}
+@media(prefers-reduced-motion:reduce){.answer-overlay .hear-click-answers:not([hidden]){animation:none}}
+.lite-mode .answer-overlay .hear-click-answers:not([hidden]){animation:none}
+@media(prefers-reduced-motion:reduce){.answer-overlay .hear-click-answers.hear-complete:not([hidden]),.answer-overlay .hear-click-answers.hear-exiting:not([hidden]){animation:none}}
+.lite-mode .answer-overlay .hear-click-answers.hear-complete:not([hidden]),.lite-mode .answer-overlay .hear-click-answers.hear-exiting:not([hidden]){animation:none}
+.answer-card.hear-click-choice{position:absolute;left:50%;top:50%;width:22%;height:43%;min-height:0;min-width:0;margin:0;padding:0;display:block;isolation:isolate;transform-origin:50% 110%;transform:translate(-50%,-110%) rotate(var(--petal-angle));border:0;border-radius:0;background:none;color:#f9fbff;box-shadow:none;cursor:pointer;touch-action:manipulation;text-align:center;filter:grayscale(1);transition:filter .8s ease}
+.hear-click-choice::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(50% 0,66% 6%,80% 17%,91% 30%,98% 44%,100% 53%,96% 66%,87% 79%,72% 90%,50% 100%,28% 90%,13% 79%,4% 66%,0 53%,2% 44%,9% 30%,20% 17%,34% 6%);background:linear-gradient(90deg,transparent 49%,#fff9 49%,#fff9 51%,transparent 51%),var(--leaf-pattern-left) left top/50% 100%,var(--leaf-pattern-right) right top/50% 100%,linear-gradient(100deg,#fff2,transparent 40%,#001f2826),var(--petal-color);background-repeat:no-repeat;pointer-events:none}
+.hear-click-choice::after{content:"";position:absolute;z-index:-2;left:calc(50% - 1px);top:96%;width:2px;height:17%;background:linear-gradient(#cbd78a,#527b50);pointer-events:none}
+.hear-click-choice:nth-child(1){--leaf-pattern-left:repeating-linear-gradient(35deg,transparent 0 10px,#e7ffb5a6 11px 12px,transparent 13px 22px);--leaf-pattern-right:repeating-linear-gradient(-35deg,transparent 0 10px,#e7ffb5a6 11px 12px,transparent 13px 22px)}
+.hear-click-choice:nth-child(2){--leaf-pattern-left:repeating-radial-gradient(ellipse at 10% 20%,transparent 0 8px,#ffdf6799 9px 11px,transparent 12px 20px);--leaf-pattern-right:repeating-linear-gradient(-35deg,transparent 0 9px,#ffedf0a6 10px 11px,transparent 12px 19px)}
+.hear-click-choice:nth-child(3){--leaf-pattern-left:repeating-linear-gradient(35deg,transparent 0 10px,#e4fbffa6 11px 16px,transparent 17px 25px);--leaf-pattern-right:repeating-linear-gradient(-35deg,transparent 0 10px,#e4fbffa6 11px 16px,transparent 17px 25px)}
+.hear-click-choice:nth-child(4){--leaf-pattern-left:repeating-linear-gradient(28deg,transparent 0 12px,#ee768a99 13px 16px,transparent 17px 25px);--leaf-pattern-right:repeating-linear-gradient(-28deg,transparent 0 12px,#379e9f99 13px 16px,transparent 17px 25px)}
+.hear-click-choice:nth-child(5){--leaf-pattern-left:repeating-linear-gradient(38deg,transparent 0 6px,#efdcffa6 7px 8px,transparent 9px 15px);--leaf-pattern-right:repeating-linear-gradient(-38deg,transparent 0 6px,#efdcffa6 7px 8px,transparent 9px 15px)}
+.hear-petal-word{position:absolute;z-index:1;left:50%;top:40%;width:max-content;max-width:none;white-space:nowrap;padding:6px 10px;transform:translate(-50%,-50%) rotate(calc(-1 * var(--petal-angle)));border:1px solid #ffffff6b;border-radius:7px;background:#092337e6;color:#fff;font:800 clamp(12px,min(4.5cqmin,calc(40cqmin / var(--word-length,8))),30px)/1.12 Barlow,sans-serif;letter-spacing:.015em;text-align:center;overflow-wrap:anywhere;box-shadow:0 3px 9px #00121f55;pointer-events:none}
+.answer-card.hear-click-choice:hover:not(:disabled){filter:grayscale(1) brightness(1.14);transform:translate(-50%,-110%) rotate(var(--petal-angle));box-shadow:none}
+.answer-card.hear-click-choice:focus-visible{outline:0}
+.answer-card.hear-click-choice:focus-visible .hear-petal-word{outline:3px solid #fff;outline-offset:3px}
+.answer-card.hear-click-choice.correct,.answer-card.hear-click-choice.incorrect{border:0;background:none;box-shadow:none}
+.answer-card.hear-click-choice.correct,.hear-click-answers.hear-complete .hear-click-choice{filter:grayscale(0)}
+.answer-card.hear-click-choice.incorrect{animation:hear-leaf-fall 3.8s linear both,hear-leaf-flutter 3.8s ease-in-out both;pointer-events:none;will-change:translate,rotate,opacity}
+.hear-click-choice:nth-child(even){--fall-turn:-1}
+.hear-click-choice.incorrect::after{opacity:0;transition:opacity .6s .5s}
+.answer-card.hear-click-choice:disabled{opacity:1;cursor:default}
+.hear-flower-core{position:absolute;z-index:3;left:50%;top:50%;width:10%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #b7d47b;border-radius:50%;background:radial-gradient(circle at 40% 35%,#a1bc72,#50764e 65%,#31573d);box-shadow:0 3px 10px #0006;display:grid;place-items:center;font:clamp(17px,7.5cqmin,50px)/1 "Segoe UI Emoji","Apple Color Emoji",sans-serif}
+.hear-flower-core::before{content:"";position:absolute;inset:25%;border:1px solid #d9e9b49c;border-radius:50%;background:#c3d78e66}
+.hear-flower-core:not(:empty)::before{display:none}
+.hear-flower-core:not(:empty){grid-template-columns:minmax(0,1fr)}
+.hear-flower-face{display:block;transform:translateX(-.025em)}
+.hear-complete .hear-flower-core{border-color:#ffe5a1;background:#d5ac48}
+.hear-failed .hear-flower-core{border-color:#c6ced5;background:#677e88}
+@keyframes hear-leaf-fall{
+0%{filter:grayscale(1);translate:0 0;scale:1;opacity:1}
+22%{filter:grayscale(1) sepia(1) saturate(2) brightness(.85);translate:0 0;scale:.98;opacity:1}
+36%{filter:grayscale(1) sepia(1) saturate(1.6) brightness(.72);translate:0 3px;scale:.94;opacity:.94}
+50%{translate:calc(16px * var(--fall-turn,1)) 6cqh;opacity:.92}
+62%{translate:calc(-22px * var(--fall-turn,1)) 13cqh;opacity:.86}
+74%{translate:calc(26px * var(--fall-turn,1)) 24cqh;opacity:.74}
+86%{translate:calc(-20px * var(--fall-turn,1)) 42cqh;opacity:.5}
+100%{filter:grayscale(1) sepia(1) saturate(1.3) brightness(.65);translate:calc(14px * var(--fall-turn,1)) 80cqh;scale:.86;opacity:0}
+}
+@keyframes hear-leaf-flutter{
+0%,22%{rotate:0deg}
+36%{rotate:calc(-12deg * var(--fall-turn,1))}
+50%{rotate:calc(26deg * var(--fall-turn,1))}
+62%{rotate:calc(-32deg * var(--fall-turn,1))}
+74%{rotate:calc(35deg * var(--fall-turn,1))}
+86%{rotate:calc(-27deg * var(--fall-turn,1))}
+100%{rotate:calc(38deg * var(--fall-turn,1))}
+}
+@keyframes hear-leaf-wither{to{filter:grayscale(1) sepia(1) saturate(1.6) brightness(.72);opacity:.3}}
+@media(max-width:650px){.hear-petal-word{padding:5px 7px}.hear-flower-core{border-width:1px}}
+@media(prefers-reduced-motion:reduce){.answer-card.hear-click-choice{transition:none}.answer-card.hear-click-choice.incorrect{animation:hear-leaf-wither .7s ease both}}
+.lite-mode .answer-card.hear-click-choice{transition:none}
+.evidence-overlay .hear-evidence-word{font:inherit;font-weight:900;padding:0;background:none;color:#ffd66b;text-decoration:underline;text-underline-offset:.15em}
+.evidence-overlay .hear-evidence-word-1{color:#76d9ff}
+.evidence-overlay .hear-evidence-word-2{color:#91ffc1}

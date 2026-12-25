@@ -20,8 +20,7 @@
   let hooks = null;
   let syncTimer = 0;
   let pointSyncTimer = 0;
-  let syncing = false;
-  let syncQueued = false;
+  let syncTail = Promise.resolve();
   let knownStudentIds = new Set();
   let knownClassroomIds = new Set();
 
@@ -182,9 +181,107 @@
     return userId ? `fpTeacherSupabaseRosterDeletionsV1:${userId}` : "";
   }
 
+  // Absolute targets make a retry safe even if the previous POST succeeded
+  // but its response was lost. Classroom IDs also survive offline navigation.
+  const POINT_QUEUE_KEY = "fpTeacherPendingScoresV2";
+  const CACHE_OWNER_KEY = "fpTeacherClassroomCacheOwnerV1";
+  const confirmedKey = owner => `fpTeacherConfirmedScoresV2:${owner}`;
+
+  function restoreLocalScores(classrooms) {
+    const owner = localStorage.getItem(CACHE_OWNER_KEY) || read(SESSION_KEY)?.user?.id;
+    const confirmed = read(confirmedKey(owner)) || {};
+    const queue = read(POINT_QUEUE_KEY) || {};
+    for (const room of classrooms) {
+      const pending = queue[room.id];
+      if (pending?.owner && pending.owner !== owner) continue;
+      if (pending?.action === "rename") room.name = pending.name;
+      for (const student of room.roster) {
+        const fields = pending?.fields?.[student.id];
+        if (fields) Object.assign(student, localStudent({ ...cloudStudent(student, 0, room.id), ...fields }));
+        student.points = pending?.scores[student.id]?.points ?? confirmed[student.id] ?? student.points;
+      }
+    }
+  }
+
+  function editRoom(classroomId, edit) {
+    const queue = read(POINT_QUEUE_KEY) || {};
+    const owner = session?.user?.id || localStorage.getItem(CACHE_OWNER_KEY) || read(SESSION_KEY)?.user?.id;
+    const room = queue[classroomId] ||= {
+      owner, name: hooks?.getState?.()?.classrooms?.find(item => item.id === classroomId)?.name, scores: {}
+    };
+    if (room.owner && room.owner !== owner) throw new Error("Classroom account changed.");
+    const result = edit(room);
+    write(POINT_QUEUE_KEY, queue);
+    return result;
+  }
+
+  function recordClassroomChange(classroom, action) {
+    editRoom(classroom.id, room => {
+      room.name = classroom.name;
+      if (action !== "rename" || room.action !== "create") room.action = action;
+    });
+  }
+
+  function recordStudentFields(classroomId, student, fields) {
+    if (!session?.user?.id && !read(SESSION_KEY)?.user?.id) return;
+    editRoom(classroomId, room => {
+      const row = cloudStudent(student, 0, classroomId);
+      const changes = (room.fields ||= {})[student.id] ||= {};
+      for (const field of fields) changes[field] = row[field];
+    });
+  }
+
+  function recordPointChanges(classroomId, students, delta) {
+    const targets = editRoom(classroomId, room => {
+      const confirmed = read(confirmedKey(room.owner)) || {};
+      return students.map(student => {
+        const previous = room.scores[student.id];
+        const current = previous?.points ?? confirmed[student.id] ?? (Number(student.points) || 0);
+        const points = delta === null ? 0 : current + delta;
+        room.scores[student.id] = {
+          points, reset: delta === null || Boolean(previous?.reset),
+          high: Math.max(previous?.high ?? current, current),
+          student: { ...student, points }
+        };
+        return points;
+      });
+    });
+    students.forEach((student, index) => { student.points = targets[index]; });
+  }
+
+  function pendingScores() {
+    const localIds = new Set(localClassrooms(hooks?.getState?.()).map(room => room.id));
+    return Object.entries(read(POINT_QUEUE_KEY) || {}).filter(([id, room]) =>
+      room.owner ? room.owner === session?.user?.id : localIds.has(id));
+  }
+
+  function serializeSync(task) {
+    const version = sessionVersion;
+    const userId = session?.user?.id;
+    const run = () => {
+      if (version !== sessionVersion || userId !== session?.user?.id) throw new Error("Cloud session changed.");
+      return task();
+    };
+    const next = syncTail.then(() => window.navigator?.locks?.request
+      ? window.navigator.locks.request("teacher-classroom-sync", run) : run());
+    syncTail = next.catch(() => {});
+    return next;
+  }
+
   function recordRosterRemovals(classroomId, previousRoster, nextRoster) {
     const key = rosterDeletionKey();
     if (!key || !classroomId) return;
+    const previous = new Map(previousRoster.map((s, i) => [s.id, cloudStudent(s, i, classroomId)]));
+    editRoom(classroomId, room => {
+      nextRoster.forEach((student, index) => {
+        const before = previous.get(student.id);
+        const row = cloudStudent(student, index, classroomId);
+        if (!before) (room.additions ||= {})[student.id] = row;
+        else for (const field of ["name", "gender", "sort_order"]) {
+          if (row[field] !== before[field]) ((room.fields ||= {})[student.id] ||= {})[field] = row[field];
+        }
+      });
+    });
     const remaining = new Set(nextRoster.map(student => student.id));
     const removed = previousRoster.filter(student => student.id && !remaining.has(student.id));
     if (!removed.length) return;
@@ -216,98 +313,185 @@
     return classrooms;
   }
 
-  async function ensureClassroomsAndHydrate() {
+  async function ensureClassroomsAndHydrate(manual = false) {
     const version = sessionVersion;
     const userId = session?.user?.id;
     if (!userId) throw new Error("Your session is missing a user.");
-    const localState = hooks?.getState?.() || {};
+    const owner = localStorage.getItem(CACHE_OWNER_KEY);
+    const switching = owner && owner !== userId;
+    const localState = switching ? {} : hooks?.getState?.() || {};
     // Point updates are stored locally immediately. Flush them before reading the
     // cloud snapshot so a closed tab cannot lose an unsent score update.
-    if (read(POINTS_DIRTY_KEY) || Object.keys(read(rosterDeletionKey()) || {}).length) await pushState(localState);
-    let classrooms = await readCloudClassrooms();
+    const hasChanges = () => pendingScores().length || (!switching && read(POINTS_DIRTY_KEY)) ||
+      Object.keys(read(rosterDeletionKey()) || {}).length;
+    let classrooms = hasChanges() ? await pushState(localState, true) : await readCloudClassrooms();
     if (version !== sessionVersion) return;
+    if (hasChanges()) return ensureClassroomsAndHydrate(manual);
     const localRooms = localClassrooms(localState);
     const cloudHasStudents = classrooms.some((classroom) => classroom.roster.length);
     const localHasStudents = localRooms.some((classroom) => classroom.roster?.length);
 
-    if (!classrooms.length) {
-      await pushState(localState);
-      classrooms = await readCloudClassrooms();
-    } else if (!cloudHasStudents && localHasStudents) {
+    if (!classrooms.length && (switching || owner)) {
+      classrooms = await pushState({ classrooms: [{ id: crypto.randomUUID(), name: "My Classroom", roster: [] }] }, true, 0, true);
+    } else if (!classrooms.length && localRooms.length) {
+      classrooms = await pushState(localState, true, 0, true);
+    } else if (!owner && !cloudHasStudents && localHasStudents && !read(confirmedKey(userId))) {
       const merged = localRooms.map((classroom, index) => index === 0
         ? { ...classroom, id: classrooms[0].id, name: classrooms[0].name }
         : classroom);
       hooks?.applyState?.({ classrooms: merged, activeClassroomId: merged[0]?.id || "" });
-      await pushState(hooks?.getState?.());
-      classrooms = await readCloudClassrooms();
+      classrooms = await pushState(hooks?.getState?.(), true, 0, true);
     }
 
-    if (version === sessionVersion && classrooms.length && !read(POINTS_DIRTY_KEY)) {
-      const storedId = localStorage.getItem(CLASSROOM_KEY) || "";
+    if (version === sessionVersion && !classrooms.length) throw new Error("No classroom available for this account.");
+    if (version === sessionVersion && !hasChanges()) {
+      const storedId = (manual && localState.activeClassroomId) || localStorage.getItem(CLASSROOM_KEY) || "";
       const activeClassroomId = classrooms.some((classroom) => classroom.id === storedId) ? storedId : classrooms[0].id;
       localStorage.setItem(CLASSROOM_KEY, activeClassroomId);
+      localStorage.setItem(CACHE_OWNER_KEY, userId);
+      write(confirmedKey(userId), Object.fromEntries(classrooms.flatMap(room => room.roster.map(s => [s.id, s.points]))));
       hooks?.applyState?.({ classrooms, activeClassroomId });
     }
   }
 
-  async function pushState(state) {
-    if (!session?.access_token) return false;
-    if (syncing) { syncQueued = true; return false; }
-    syncing = true;
+  async function pushState(state, hydrate = false, attempt = 0, bootstrap = false) {
+    if (!session?.access_token) throw new Error("Please sign in first.");
+    const version = sessionVersion;
+    const scoresMarker = localStorage.getItem(POINT_QUEUE_KEY);
+    const scores = new Map(pendingScores());
     const dirtyMarker = localStorage.getItem(POINTS_DIRTY_KEY);
     const explicitMarker = localStorage.getItem(EXPLICIT_CHANGE_KEY);
     const deletionKey = rosterDeletionKey();
+    const deletionMarker = localStorage.getItem(deletionKey);
     const deletions = read(deletionKey) || {};
-    const markersChanged = () => localStorage.getItem(POINTS_DIRTY_KEY) !== dirtyMarker ||
+    const markersChanged = () => version !== sessionVersion || localStorage.getItem(deletionKey) !== deletionMarker ||
+      localStorage.getItem(POINT_QUEUE_KEY) !== scoresMarker ||
+      localStorage.getItem(POINTS_DIRTY_KEY) !== dirtyMarker ||
       localStorage.getItem(EXPLICIT_CHANGE_KEY) !== explicitMarker;
+    const checkCurrent = () => {
+      if (markersChanged()) throw new Error("Scores changed during sync. Please retry.");
+    };
     try {
       const userId = session.user.id;
+      const confirmedScores = read(confirmedKey(userId)) || {};
       const allClassrooms = localClassrooms(state);
       const activeClassroomId = state?.activeClassroomId || allClassrooms[0]?.id || "";
-      const classrooms = allClassrooms.filter((classroom) => classroom.id === activeClassroomId);
-      if (!classrooms.length) return false;
-      const activeClassroom = classrooms[0];
+      const legacyDirty = hydrate && dirtyMarker && !scores.size && !Object.keys(confirmedScores).length;
+      const classrooms = allClassrooms.filter(room => bootstrap || legacyDirty || room.id === activeClassroomId || scores.has(room.id));
+      for (const [id, entry] of scores) {
+        if (!classrooms.some(room => room.id === id) && entry.name) classrooms.push({ id, name: entry.name, roster: [] });
+      }
+      if (!classrooms.length || [...scores.keys()].some(id => !classrooms.some(room => room.id === id))) {
+        throw new Error("A classroom with pending points is unavailable. Scores are still saved locally.");
+      }
       for (const [roomId, students] of Object.entries(deletions)) {
         for (const studentId of Object.keys(students)) {
+          checkCurrent();
           const filter = `classroom_id=eq.${encodeURIComponent(roomId)}&id=eq.${encodeURIComponent(studentId)}`;
           await rest(`classroom_students?${filter}`, { method: "DELETE" });
           const remaining = await rest(`classroom_students?select=id&${filter}`);
           if (remaining.length) throw new Error("Student removal was not accepted by the cloud. Please check database delete permissions.");
         }
       }
-      const cloudStudents = await rest(`classroom_students?select=id,name,points,stars,avatar_id,gender,sort_order&classroom_id=eq.${encodeURIComponent(activeClassroom.id)}&order=sort_order.asc`);
-      if (markersChanged()) { syncQueued = true; return false; }
-      const localTotal = (activeClassroom.roster || []).reduce((sum, student) => sum + (Number(student.points) || 0), 0);
-      const cloudTotal = (Array.isArray(cloudStudents) ? cloudStudents : []).reduce((sum, student) => sum + (Number(student.points) || 0), 0);
-      const explicitChange = read(EXPLICIT_CHANGE_KEY);
-      if (cloudStudents.length && cloudTotal > localTotal && !explicitChange && !deletions[activeClassroom.id]) {
-        const cloudClassroom = {
-          ...activeClassroom,
-          roster: cloudStudents.map(localStudent)
-        };
-        hooks?.applyState?.({
-          classrooms: allClassrooms.map((classroom) => classroom.id === activeClassroom.id ? cloudClassroom : classroom),
-          activeClassroomId
-        });
-        clear(POINTS_DIRTY_KEY);
-        return true;
+      const studentRows = [];
+      const verifyPoints = new Set();
+      const updates = [];
+      const inserts = [];
+      for (const room of classrooms) {
+        checkCurrent();
+        const entry = scores.get(room.id) || {};
+        const roomFilter = `id=eq.${encodeURIComponent(room.id)}&owner_id=eq.${encodeURIComponent(userId)}`;
+        if (entry.action === "delete") {
+          await rest(`classrooms?${roomFilter}`, { method: "DELETE" });
+          if ((await rest(`classrooms?select=id&${roomFilter}`)).length) throw new Error("Classroom removal failed.");
+          continue;
+        }
+        if (entry.action === "create" || bootstrap) {
+          await rest("classrooms?on_conflict=id", {
+            method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+            body: JSON.stringify([{ id: room.id, owner_id: userId, name: entry.name || room.name || "My Classroom" }])
+          });
+        }
+        if (entry.action === "rename" || entry.action === "create") {
+          const result = await rest(`classrooms?${roomFilter}&select=id,name`, {
+            method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ name: entry.name })
+          });
+          if (result[0]?.name !== entry.name) throw new Error("Classroom name could not be verified.");
+        }
+        const cloudStudents = await rest(`classroom_students?select=id,name,points,stars,avatar_id,gender,sort_order&classroom_id=eq.${encodeURIComponent(room.id)}&order=sort_order.asc`);
+        checkCurrent();
+        const remote = new Map(cloudStudents.map(student => [student.id, student]));
+        const local = new Map(room.roster.map((student, index) => [student.id, cloudStudent(student, index, room.id)]));
+        const ids = new Set([...local.keys(), ...Object.keys(entry.scores || {}), ...Object.keys(entry.fields || {}), ...Object.keys(entry.additions || {})]);
+        for (const id of ids) {
+          if (deletions[room.id]?.[id]) continue;
+          const saved = remote.get(id);
+          const change = entry.scores?.[id];
+          const fields = { ...entry.fields?.[id] };
+          // A missing remote row may have been deleted in another tab or device.
+          // Only an explicit addition or first-time import can create a student.
+          if (!saved) {
+            const added = entry.additions?.[id] || (bootstrap && local.get(id));
+            if (added) {
+              const row = { ...added, ...fields, points: change?.points ?? added.points };
+              inserts.push(row);
+              verifyPoints.add(id);
+              studentRows.push(row);
+            }
+            continue;
+          }
+          const remotePoints = Number(saved.points) || 0;
+          let points = remotePoints;
+          if (change) points = change.reset || remotePoints <= change.high ? change.points : Math.max(remotePoints, change.points);
+          else if (legacyDirty && local.has(id)) points = Math.max(remotePoints, local.get(id).points);
+          if (points !== remotePoints) fields.points = points;
+          if (change || "points" in fields) verifyPoints.add(id);
+          for (const key of Object.keys(fields)) if (fields[key] === saved[key]) delete fields[key];
+          if (Object.keys(fields).length) updates.push({ id, roomId: room.id, fields, saved });
+          studentRows.push({ id, classroom_id: room.id, points });
+        }
       }
-      const classroomRows = classrooms.map((classroom) => ({ id: classroom.id, owner_id: userId, name: classroom.name || "My Classroom" }));
-      await rest("classrooms?on_conflict=id", {
-        method: "POST",
-        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify(classroomRows)
-      });
-
-      const studentRows = classrooms.flatMap((classroom) => (classroom.roster || []).filter(student => !deletions[classroom.id]?.[student.id]).map((student, index) => cloudStudent(student, index, classroom.id)));
-      if (studentRows.length) {
-        await rest("classroom_students?on_conflict=id", {
-          method: "POST",
-          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify(studentRows)
+      if (inserts.length) {
+        checkCurrent();
+        const added = await rest("classroom_students?on_conflict=id&select=id,classroom_id,points", {
+          method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+          body: JSON.stringify(inserts)
         });
+        if (added.length !== inserts.length || inserts.some(row => !added.some(item =>
+          item.id === row.id && item.classroom_id === row.classroom_id && Number(item.points) === row.points))) {
+          throw new Error("New students could not be verified. Local changes are pending.");
+        }
+      }
+      // Compare and update in one server operation. A concurrent change yields
+      // zero rows, so retry against a fresh snapshot without clearing the queue.
+      for (const { id, roomId, fields, saved } of updates) {
+        checkCurrent();
+        let filter = `id=eq.${encodeURIComponent(id)}&classroom_id=eq.${encodeURIComponent(roomId)}`;
+        if ("points" in fields) filter += saved.points == null ? "&points=is.null" : `&points=eq.${Number(saved.points)}`;
+        const written = await rest(`classroom_students?${filter}&select=id,${Object.keys(fields).join(",")}`, {
+          method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(fields)
+        });
+        if (!written.length && attempt < 3) {
+          checkCurrent();
+          return pushState(state, hydrate, attempt + 1, bootstrap);
+        }
+        if (written[0]?.id !== id || Object.keys(fields).some(key => written[0][key] !== fields[key])) {
+          throw new Error("Cloud changes could not be verified. Local changes are pending.");
+        }
       }
 
+      checkCurrent();
+      const snapshot = hydrate ? await readCloudClassrooms() : null;
+      checkCurrent();
+      if (snapshot) {
+        const received = new Map(snapshot.flatMap(room => room.roster.map(s => [s.id, s.points])));
+        if (studentRows.some(row => verifyPoints.has(row.id) && received.get(row.id) !== row.points)) {
+          throw new Error("Cloud scores could not be verified. Local changes are pending.");
+        }
+        for (const row of studentRows) if (received.has(row.id)) row.points = received.get(row.id);
+      }
+      for (const row of studentRows) confirmedScores[row.id] = row.points;
+      write(confirmedKey(userId), confirmedScores);
       const pending = read(deletionKey) || {};
       for (const [roomId, students] of Object.entries(deletions)) {
         for (const [studentId, marker] of Object.entries(students)) {
@@ -320,17 +504,31 @@
         else clear(deletionKey);
       }
       knownStudentIds = new Set([...knownStudentIds, ...studentRows.map((student) => student.id)]);
-      knownClassroomIds.add(classrooms[0].id);
-      localStorage.setItem(CLASSROOM_KEY, classrooms[0].id);
-      if (markersChanged()) syncQueued = true;
-      else {
-        clear(EXPLICIT_CHANGE_KEY);
-        clear(POINTS_DIRTY_KEY);
+      classrooms.forEach(room => knownClassroomIds.add(room.id));
+      localStorage.setItem(CLASSROOM_KEY, activeClassroomId);
+      const queue = read(POINT_QUEUE_KEY) || {};
+      for (const id of scores.keys()) delete queue[id];
+      if (Object.keys(queue).length) write(POINT_QUEUE_KEY, queue);
+      else clear(POINT_QUEUE_KEY);
+      clear(EXPLICIT_CHANGE_KEY);
+      clear(POINTS_DIRTY_KEY);
+      const merged = new Map(studentRows.map(row => [row.id, row.points]));
+      let changed = false;
+      for (const room of classrooms) {
+        for (const student of room.roster) {
+          if (!merged.has(student.id) || student.points === merged.get(student.id)) continue;
+          student.points = merged.get(student.id);
+          changed = true;
+        }
       }
-      return true;
-    } finally {
-      syncing = false;
-      if (syncQueued) { syncQueued = false; scheduleSync(hooks?.getState?.()); }
+      if (changed) hooks?.onScoresMerged?.();
+      return snapshot || true;
+    } catch (error) {
+      if (version === sessionVersion && attempt < 3 && markersChanged() &&
+          (!localStorage.getItem(CACHE_OWNER_KEY) || localStorage.getItem(CACHE_OWNER_KEY) === session?.user?.id)) {
+        return pushState(hooks?.getState?.() || state, hydrate, attempt + 1, bootstrap);
+      }
+      throw error;
     }
   }
 
@@ -372,7 +570,7 @@
         write(SESSION_KEY, session);
         await requireApprovedTeacher();
         if (version !== sessionVersion) return false;
-        await ensureClassroomsAndHydrate();
+        await serializeSync(ensureClassroomsAndHydrate);
         if (version !== sessionVersion) return false;
         cloudAvailable = window.navigator?.onLine !== false;
         reconnectAttempts = 0;
@@ -393,7 +591,7 @@
     session = { ...payload, expires_at: Math.floor(Date.now() / 1000) + (payload.expires_in || 3600) };
     write(SESSION_KEY, session);
     await requireApprovedTeacher();
-    await ensureClassroomsAndHydrate();
+    await serializeSync(ensureClassroomsAndHydrate);
     cloudAvailable = window.navigator?.onLine !== false;
     clearTimeout(reconnectTimer);
     reconnectTimer = 0;
@@ -488,10 +686,16 @@
     return syncState(state);
   }
 
-  async function syncState(state) {
+  async function syncState(state, manual = false) {
     if (!canSync()) await restoreSession();
     if (!canSync()) throw new Error("Cloud connection is unavailable. Reconnecting automatically.");
-    try { return await pushState(state); }
+    try {
+      return await serializeSync(async () => {
+        if (!manual) return pushState(hooks?.getState?.() || state);
+        await ensureClassroomsAndHydrate(true);
+        return true;
+      });
+    }
     catch (error) { cloudConnectionFailed(error); throw error; }
   }
 
@@ -515,10 +719,14 @@
     updatePassword,
     signOut,
     scheduleSync,
+    restoreLocalScores,
+    recordClassroomChange,
+    recordStudentFields,
+    recordPointChanges,
     recordRosterRemovals,
     schedulePointSync,
     syncPointsNow,
-    syncNow: () => syncState(hooks?.getState?.()),
+    syncNow: () => syncState(hooks?.getState?.(), true),
     canSync,
     getAccount,
     isSignedIn: () => Boolean(session?.access_token)
