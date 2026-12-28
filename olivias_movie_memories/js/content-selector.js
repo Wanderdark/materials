@@ -164,12 +164,12 @@ function createRandomItemPicker(items, options = {}) {
   pick.canSelectCharacter = () => options.characterSelection === true || (options.characterSelection !== false && shownVideoIds.size >= 50);
   const canonicalCandidates = (characterId, candidates) => pick.canSelectCharacter() && ((characterSelections[characterId] || 0) + 1) % 4 === 0
     ? candidates.filter(item => item.canonical === true && item.characterIds?.includes(characterId) && !shownVideoIds.has(item.id) && !watched(item)) : [];
-  const recordCharacterSelection = (characterId) => {
+  const recordCharacterSelection = (characterId, selectionOptions) => {
     if (pick.canSelectCharacter()) {
       characterSelections[characterId] = Math.min(Number.MAX_SAFE_INTEGER, (characterSelections[characterId] || 0) + 1);
       try { saveHistory(); } catch (_) {}
     }
-    window.LeagueListening.recordCharacterSelection(characterId);
+    window.LeagueListening.recordCharacterSelection(characterId, selectionOptions);
   };
   pick.recordShown = (id) => {
     if (!playable.some((item) => item.id === id) || excluded.has(id)) return false;
@@ -204,7 +204,7 @@ function createRandomItemPicker(items, options = {}) {
     if (correctOptionMode) refillCorrectOptionPool(); else refillRegularPool();
     return new Set([...priorityPool, ...pool].flatMap((item) => Array.isArray(item.characterIds) ? item.characterIds : []));
   };
-  pick.pickForCharacter = (characterId) => {
+  pick.pickForCharacter = (characterId, type, selectionOptions) => {
     if (correctOptionMode) refillCorrectOptionPool(); else refillRegularPool();
     const matchingItems = [...new Set([...priorityPool, ...pool])].filter((item) => item.characterIds?.includes(characterId));
     const canonical = canonicalCandidates(characterId, matchingItems);
@@ -215,7 +215,7 @@ function createRandomItemPicker(items, options = {}) {
     const item = choices[Math.floor(Math.random() * choices.length)] || null;
     if (!item) return null;
     selectedCharacterVideoId = item.id;
-    recordCharacterSelection(characterId);
+    recordCharacterSelection(characterId, selectionOptions);
     pool = pool.filter((candidate) => candidate.id !== item.id);
     priorityPool = priorityPool.filter((candidate) => candidate.id !== item.id);
     return item;
@@ -279,7 +279,7 @@ function createRandomItemPicker(items, options = {}) {
       selectedCharacterVideoId = null;
       return takeOmniItem(omniCandidates(type)[0] || null);
     };
-    pick.pickForCharacter = (characterId, type = options.correctOrder ? "correct-order" : undefined) => {
+    pick.pickForCharacter = (characterId, type = options.correctOrder ? "correct-order" : undefined, selectionOptions) => {
       const matching = omniCandidates(type).filter((item) => item.characterIds?.includes(characterId));
       const canonical = canonicalCandidates(characterId, omniCandidates(type, true)).filter(item => type !== "correct-order" || window.LeagueListening.correctOrderPreference(item) === window.LeagueListening.correctOrderPreference(matching[0]));
       if (!matching.length && !canonical.length) return null;
@@ -292,7 +292,7 @@ function createRandomItemPicker(items, options = {}) {
       const choices = canonical.length ? canonical : candidates;
       const item = choices[Math.floor(Math.random() * choices.length)];
       selectedCharacterVideoId = item.id;
-      recordCharacterSelection(characterId);
+      recordCharacterSelection(characterId, selectionOptions);
       return takeOmniItem(item);
     };
   }

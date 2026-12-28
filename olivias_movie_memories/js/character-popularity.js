@@ -5,17 +5,23 @@
   function readPopularity() {
     try {
       const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      return { completedVideos: count(data?.completedVideos), selections: data?.selections && typeof data.selections === "object" && !Array.isArray(data.selections) ? data.selections : {} };
-    } catch (_) { return { completedVideos: 0, selections: {} }; }
+      return { completedVideos: count(data?.completedVideos), selections: data?.selections && typeof data.selections === "object" && !Array.isArray(data.selections) ? data.selections : {},
+        randomSelections: data?.randomSelections && typeof data.randomSelections === "object" && !Array.isArray(data.randomSelections) ? data.randomSelections : {} };
+    } catch (_) { return { completedVideos: 0, selections: {}, randomSelections: {} }; }
   }
   function savePopularity(data) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
   }
-  function recordCharacterSelection(id) {
+  function recordCharacterSelection(id, { random = false } = {}) {
     if (typeof id !== "string" || !/^[a-z]+$/.test(id)) return;
     const data = readPopularity();
-    data.selections[id] = count(data.selections[id]) + 1;
+    const selections = random ? data.randomSelections : data.selections;
+    selections[id] = count(selections[id]) + 1;
     savePopularity(data);
+  }
+  function getCharacterSelectionCount(id) {
+    const data = readPopularity();
+    return count(data.selections[id]) + count(data.randomSelections[id]);
   }
   function recordCharacterVideoCompletion() {
     const data = readPopularity();
@@ -43,5 +49,5 @@
       return '<span class="character-popularity-star' + color + '" aria-hidden="true" style="left:' + left + '%;top:' + top + '%">★</span>';
     }).join("");
   }
-  Object.assign(window.LeagueListening, { recordCharacterSelection, recordCharacterVideoCompletion, getCharacterPopularity, renderCharacterPopularityStars, resetCharacterPopularity });
+  Object.assign(window.LeagueListening, { recordCharacterSelection, getCharacterSelectionCount, recordCharacterVideoCompletion, getCharacterPopularity, renderCharacterPopularityStars, resetCharacterPopularity });
 })();

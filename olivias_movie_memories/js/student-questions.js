@@ -55,7 +55,7 @@
       if (!candidates.length) candidates = playable.filter(item => !excluded.has(item.id) && eligible(item, type));
       return candidates;
     }
-    function take(item, type, characterId = null) {
+    function take(item, type, characterId = null, selectionOptions) {
       if (!item) return null;
       const question = L.createOmniQuestion(item, type);
       if (!question) return null;
@@ -63,7 +63,7 @@
       bag = bag.filter(entry => entry !== type); saveBag();
       pendingType = null;
       selectedCharacterVideoId = characterId ? item.id : null;
-      if (characterId) L.recordCharacterSelection(characterId);
+      if (characterId) L.recordCharacterSelection(characterId, selectionOptions);
       return question;
     }
     function pick() {
@@ -74,9 +74,9 @@
     pick.canSelectCharacter = () => true;
     pick.availableCharacterIds = (type = prepareQuestionType()) => new Set(candidatesFor(type).flatMap(item => item.characterIds || []));
     pick.pickForQuestionType = type => take(L.shuffleMiniGameItems(candidatesFor(type)).sort((left, right) => compare(left, right, type))[0], type);
-    pick.pickForCharacter = (characterId, type = prepareQuestionType()) => {
+    pick.pickForCharacter = (characterId, type = prepareQuestionType(), selectionOptions) => {
       const candidates = candidatesFor(type).filter(item => item.characterIds?.includes(characterId));
-      return take(L.shuffleMiniGameItems(candidates).sort((left, right) => compare(left, right, type))[0], type, characterId);
+      return take(L.shuffleMiniGameItems(candidates).sort((left, right) => compare(left, right, type))[0], type, characterId, selectionOptions);
     };
     pick.complete = id => {
       if (!playable.some(item => item.id === id)) return;

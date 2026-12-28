@@ -46,6 +46,7 @@ function renderPreferenceTableTest(example) {
     const cell = document.createElement("th");
     cell.scope = "col";
     cell.textContent = column;
+    if (data.columnFontSize) cell.style.fontSize = data.columnFontSize;
     header.append(cell);
   });
   head.append(header);
@@ -69,7 +70,7 @@ function renderPreferenceTableTest(example) {
         const mark = document.createElement("span");
         mark.className = preference ? "preference-table-tick" : "preference-table-cross";
         mark.textContent = preference ? "✓" : "✕";
-        mark.setAttribute("aria-label", preference ? "likes" : "does not like");
+        mark.setAttribute("aria-label", preference ? (data.markLabels?.positive || "likes") : (data.markLabels?.negative || "does not like"));
         cell.append(mark);
       }
       tableRow.append(cell);

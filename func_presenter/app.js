@@ -715,7 +715,7 @@ function renderPresenceSlide(example) {
   }
   if (example.note) {
     const note = document.createElement("p");
-    note.className = "presence-note";
+    note.className = example.noteClass || "presence-note";
     note.textContent = example.note;
     els.presenceView.append(note);
   }

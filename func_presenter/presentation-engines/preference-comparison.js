@@ -11,7 +11,7 @@ function renderPreferenceComparison(example) {
   if (visual) {
     visual.className = "preference-comparison-scene";
     visual.src = data.scenePath;
-    visual.alt = "Amusement park";
+    visual.alt = data.sceneAlt || "Amusement park";
   }
 
   const root = document.createElement("section");

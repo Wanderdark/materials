@@ -226,7 +226,7 @@ function getVideoDialoguePortrait(speaker) {
   return characters.has(name) ? `../olivias_movie_memories/assets/portraits/${name}.webp` : "";
 }
 
-function setupVideoHubPlayback(visual, video, speakers, stopAt) {
+function setupVideoHubPlayback(visual, video, speakers, stopAt, startAt = 0) {
   const expand = document.createElement("button");
   expand.type = "button";
   expand.className = "video-dialogue-open-practice";
@@ -270,7 +270,7 @@ function setupVideoHubPlayback(visual, video, speakers, stopAt) {
     replay.hidden = true;
     video.hidden = false;
     expand.hidden = false;
-    video.currentTime = 0;
+    video.currentTime = startAt;
     video.play().catch(showReplay);
   });
   visual.append(expand, replay);
@@ -291,7 +291,16 @@ function renderVideoDialoguePractice(example) {
   const video = document.createElement("video");
   video.id = "videoDialoguePracticeVideo";
   video.className = "video-dialogue-video";
-  video.src = data.videoUrl;
+  const startAt = Math.max(0, Number(data.videoStartAt) || 0);
+  video.src = data.videoUrl + (startAt ? `#t=${startAt}` : "");
+  if (startAt) {
+    const enforceStart = () => {
+      if (video.currentTime < startAt) video.currentTime = startAt;
+    };
+    video.addEventListener("loadedmetadata", enforceStart);
+    video.addEventListener("seeking", enforceStart);
+    video.addEventListener("play", enforceStart);
+  }
   video.controls = true;
   video.controlsList = "nodownload";
   video.disablePictureInPicture = true;
@@ -346,9 +355,11 @@ function renderVideoDialoguePractice(example) {
   const createLine = (line, onAnswer) => {
     const row = document.createElement("p");
     row.className = "video-dialogue-line";
-    const speaker = document.createElement("strong");
-    speaker.textContent = `${line.speaker}:`;
-    row.append(speaker, " ");
+    if (!line.hideSpeaker) {
+      const speaker = document.createElement("strong");
+      speaker.textContent = `${line.speaker}:`;
+      row.append(speaker, " ");
+    }
     (line.parts || []).forEach((part) => {
       const isChoice = Boolean(part.choices || part.imageChoices);
       if (isChoice && !isSequential) choiceCount += 1;
@@ -481,7 +492,7 @@ function renderVideoDialoguePractice(example) {
   if (data.hubPlaybackSpeakers && !speakerClassification) {
     els.exampleCard.classList.add("video-dialogue-practice-open");
     practice.classList.remove("hidden");
-    setupVideoHubPlayback(visual, video, data.hubPlaybackSpeakers, data.videoStopAt);
+    setupVideoHubPlayback(visual, video, data.hubPlaybackSpeakers, data.videoStopAt, startAt);
   } else if (!speakerClassification) {
     let practiceOpened = false;
     const openButton = document.createElement("button");

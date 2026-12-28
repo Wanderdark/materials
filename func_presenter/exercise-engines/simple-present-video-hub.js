@@ -51,7 +51,6 @@ function renderSimplePresentVideoHub(example) {
     card.type = "button";
     card.dataset.hubVideoNumber = String(index + 1);
     card.className = `simple-present-video-hub-card${completed ? " is-completed" : ""}${portraitSpeakers.length === 1 ? " is-solo" : ""}`;
-    card.disabled = completed;
     card.classList.toggle("is-highlighted", Boolean(item.highlighted));
     card.setAttribute("aria-label", `${portraitSpeakers.join(" and ") || "Video"} video`);
 
@@ -74,8 +73,8 @@ function renderSimplePresentVideoHub(example) {
       tick.className = "simple-present-video-hub-tick";
       tick.textContent = "✓";
       card.append(tick);
-    } else {
-      card.addEventListener("click", () => {
+    }
+    card.addEventListener("click", () => {
         clearSimplePresentVideoHubPractice();
         sentencePanel?.classList.remove("hidden");
         els.exampleCard.classList.remove("no-visual-slide", "simple-present-video-hub-slide");
@@ -94,8 +93,7 @@ function renderSimplePresentVideoHub(example) {
             }
           }
         });
-      });
-    }
+    });
     grid.append(card);
   });
 

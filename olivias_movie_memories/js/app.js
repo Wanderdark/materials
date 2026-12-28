@@ -631,14 +631,14 @@ els.characterRandom.addEventListener("click", () => {
   if (!state || !isCharacterBasedMode() || els.characterDialog.hidden || characterRandomSelector.isActive()) return;
   const candidates = [...els.characterGrid.querySelectorAll("[data-character-id]:not(:disabled)")].map(button => ({
     id: button.dataset.characterId, name: button.querySelector("strong").textContent, avatarPath: button.querySelector("img").src,
-    selections: window.LeagueListening.getCharacterPopularity(button.dataset.characterId).selections
+    selections: window.LeagueListening.getCharacterSelectionCount(button.dataset.characterId)
   }));
   if (!candidates.length) return;
   const lowestCounts = [...new Set(candidates.map(entry => entry.selections))].sort((a, b) => a - b).slice(0, 5);
   const pool = candidates.filter(entry => lowestCounts.includes(entry.selections));
   const chosen = pool[Math.floor(Math.random() * pool.length)];
   const type = state.gameMode === "omni" ? state.omniType : undefined;
-  const item = state.itemPicker.pickForCharacter?.(chosen.id, type);
+  const item = state.itemPicker.pickForCharacter?.(chosen.id, type, { random: true });
   if (!item) return showCharacterSelection("No unused videos remain for that character. Choose another one.");
   els.characterDialog.hidden = true;
   if (window.__oliviasMovieMemoriesFriendMode) return loadCurrentQuestion(startQuestion(state, item));
